@@ -1,0 +1,130 @@
+%-----------------------------------------------------------------------------
+%
+%               Template for LaTeX Class/Style File
+%
+% Name:         sigplanconf-template.tex
+% Purpose:      A template for sigplanconf.cls, which is a LaTeX 2e class
+%               file for SIGPLAN conference proceedings.
+%
+% Author:       Paul C. Anagnostopoulos
+%               Windfall Software
+%               978 371-2316
+%               paul@windfall.com
+%
+% Created:      15 February 2005
+%
+%-----------------------------------------------------------------------------
+
+\documentclass[10pt]{book}
+%% \bibpunct{[}{]}{,}{a}{}{;}
+
+% force pdflatex to use A4 paper
+\setlength{\pdfpagewidth}{210mm}
+\setlength{\pdfpageheight}{297mm}
+
+\usepackage[authoryear]{natbib}
+\usepackage[pdftex]{graphicx}
+\usepackage{amsmath}
+\usepackage{color}
+\usepackage{enumerate}
+\usepackage{listings}
+\usepackage{longtable}
+\usepackage{multicol}
+\usepackage{pgf}
+\usepackage{tikz}
+\usepackage{url}
+\usepackage{hyperref}
+
+\usetikzlibrary{calc}
+\usetikzlibrary{positioning}
+\usetikzlibrary{decorations.pathreplacing,%
+  decorations.pathmorphing}
+\usetikzlibrary{shadows,backgrounds}
+\usetikzlibrary{shapes.callouts}
+\usetikzlibrary{shapes.geometric}
+\usetikzlibrary{patterns}
+
+\graphicspath{{../cloud2011/} {../cgc2012/} {../cloudcom2012/} {../devicemapper/tex/lisa2013/} {../cgc2013/} {../dreamserver/tex/vee2014/}}
+
+\begin{document}
+
+\newcommand{\high}[1]{{\color{red}#1}}
+%%\title{Energy-Conscious Scheduling within Virtualized Data Centers}
+%%\title{Techniques for Improving the Energy Efficiency in Virtualized Data Centers}
+\title{Energy Efficient Computing: Techniques and Practices}
+\date{July 2013}
+\author{Thomas Knauth}
+
+\maketitle
+\tableofcontents
+
+\input{ch1.tex}
+
+\chapter{VM-enabled Elasticity}
+
+%% \input{../cloud2011/intro.tex}
+%% \input{../cloud2011/problem.tex}
+%% \input{../cloud2011/eval.tex}
+%% \input{../cloud2011/relwork.tex}
+%% \input{../cloud2011/conclusion.tex}
+
+\chapter{On-demand Scheduling with Known Resource Lease Times}
+\label{chapter:lease-times}
+
+New related work:
+
+\begin{enumerate}
+\item \cite{birke2013state}
+\end{enumerate}
+
+% \input{../ieee-cloud2012/intro.tex}
+% \input{../ieee-cloud2012/problem.tex}
+% \input{../ieee-cloud2012/eval.tex}
+% \input{../ieee-cloud2012/relwork.tex}
+% \input{../ieee-cloud2012/conclusion.tex}
+
+\newcommand{\sched}{OptSched}
+% \input{../cloudcom2012/intro.tex}
+% \input{../cloudcom2012/problem.tex}
+% \input{../cloudcom2012/scheduler.tex}
+% \input{../cloudcom2012/eval.tex}
+% \input{../cloudcom2012/relwork.tex}
+% \input{../cloudcom2012/conclusion.tex}
+
+\chapter{Efficient Synchronization of Binary Data}
+\label{chapter:dsync}
+
+\newcommand{\sysname}{dsync}
+% \input{../devicemapper/tex/lisa2013/intro.tex}
+% \input{../devicemapper/tex/lisa2013/problem.tex}
+% \input{../devicemapper/tex/lisa2013/implementation.tex}
+% \input{../devicemapper/tex/lisa2013/eval.tex}
+% \input{../devicemapper/tex/lisa2013/relwork.tex}
+% \input{../devicemapper/tex/lisa2013/conclusion.tex}
+
+\chapter{On-Demand Resource Provisioning}
+\label{chapter:dreamserver}
+
+% \input{../cgc2013/main.tex}
+% \input{../cgc2013/eval.tex}
+% \input{../cgc2013/rwork.tex}
+% \input{../cgc2013/conclusion.tex}
+
+\newcommand{\sn}{DreamServer}
+% \input{../dreamserver/tex/vee2014/intro.tex}
+% \input{../dreamserver/tex/vee2014/problem.tex}
+% \input{../dreamserver/tex/vee2014/arch.tex}
+% \input{../dreamserver/tex/vee2014/eval.tex}
+% \input{../dreamserver/tex/vee2014/rwork.tex}
+
+\chapter{Conclusion}
+
+\appendix
+\section{Appendix Title}
+
+This is the text of the appendix, if you need one.
+
+\bibliographystyle{plain}
+\bibliography{refs}    
+
+\end{document}

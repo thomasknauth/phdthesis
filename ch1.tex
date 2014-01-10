@@ -1,0 +1,87 @@
+\chapter{Introduction}
+
+\section{Cloud Computing}
+
+Cloud Computing heavily relies on operating system level virtualization.
+It allows to ``chop up'' powerful servers into smaller, more manageable units.
+The smaller units are rented out -- in the form of virtual machines -- to customer's big and small:
+from agile start-ups, such as SnapChat, to mature companies, such as the New York Times.
+
+The degree with which cloud computing has permeated the IT industry becomes especially visible when a large cloud computing provider fails.
+As a result of the outage, many of the relying companies with inadequate backup strategies will not be reachable anymore.
+While outages are less frequent,
+because the cloud providers have a vested business interest in making the infrastructure as reliable as possible,
+they are, at the same time, more visible as outages affect many cloud customers simultaneously.
+Also, the cloud does not relief the system designer from incorporating fault tolerance into the deployed applications.
+
+To summarize: OS-level virtualization is one of the core building blocks in modern cloud data centers.
+Virtual machines allow secure and easy sharing of monolithic physical resources by multiple parties.
+Cloud customers rent compute resources,
+delivered in the form of virtual machines,
+for indefinite periods of time.
+In Chapter~\ref{chapter:lease-times} of this thesis,
+we investigate how specifying the lease time when acquiring the resource helps to optimize the mapping of virtual to physical resources.
+In order to save energy,
+the ultimate goal is to power off servers frequently and for as long as possible.
+To which degree knowledge of the resource lease time helps with this objective,
+is discussed in Chapter~\ref{chapter:lease-times}.
+
+Among the resources rented out in cloud computing,
+some are easier to share and multiplex between different parties than others.
+For example, the CPU is very amenable to sharing and processor time-sharing has been developed early on in the computing history.
+Other resources, such as main memory, are much harder to share.
+While it is possible to switch the threads executing on a CPU millions of times per second,
+the same is not true when it comes to memory.
+Evacuating gigabtyes of memory by, for example, writing them to stable storage,
+takes on the order of seconds;
+ages in terms of unused CPU cycles.
+
+Chapter~\ref{chapter:dreamserver} describes a system which alleviates some of the paint points with multiplexing memory between multiple cloud customers.
+When persisting memory to disk to swap out idle tenants, for example,
+it is important to ensure swift reaction times when re-activating the tenant again.
+Chapter~\ref{chapter:dreamserver} presents the design, architecture, and implementation of a set of related technologies to suspend idle virtual machines while ensuring their speedy reactivation on incoming requests.
+The main papers relevant for this part of the thesis are~\cite{knauth2013fast-resume} and \cite{knauth2014dreamserver}.
+
+A related problem with virtual machines and their assignments to physical servers is the local state they leave behind.
+Virtual, just like physical machines, must store their data somewhere.
+If the infrastructure is designed with locally attached storage the state associated with the virtual machine must be moved along with the VM.
+Chapter~\ref{chapter:dsync} presents an extension to the Linux kernel to support the swift and efficient migration of block-oriented storage.
+The relevant publication for Chapter~\ref{chapter:dsync} is~\cite{knauth2013dsync}.
+
+\section{Energy Efficiency and Green Computing}
+
+%% Introductory paragraph
+
+%% PUE
+One way to specify the energy efficiency of an entire data center is a metric called power usage effectiveness~(PUE).
+Dividing a data centers total power consumption by the power consumption of the computing equipment,
+the PUE gives an indication of the data centers ``power overhead''.
+For example, in a data center with a PUE of 2 for each Watt consumed by the IT equipment and additional Watt is consumed by all the other infrastructure pieces required to keep the data center operational.
+Supporting equipment includes, but is not limited to, chillers, power distribution, ventilation, and transformers.
+
+Modern data centers, applying and combining best practices to reduce the extraneous consumption,
+boast PUEs of 1.05, i.e., very close to the optimal value~\cite{cloud-factories, economist2011social-desert}.
+This is possible because the big players have enough resources to design custom hardware, e.g.,
+motherboards operating at a higher voltage thus saving power on transformers.
+Not every company or data center operator enjoys these economies of scale,
+let alone the freedom to chose a temperate climate to save on cooling costs.
+This is why the industrie's average PUE is still much closer to 2, around 1.8,
+than to the theoretical minimum.
+
+While the power usage effectiveness is useful and easy for comparing the different data centers with respect to their energy efficiency,
+it only tells a part of the entire story.
+While the PUE tells how much power is consumed by non-IT equipment within the data center,
+it tells nothing about the operating efficiency of the essential IT equipment, i.e.,
+the networking switches, servers, and disks.
+That is, a data center with a close to ideal PUE of 1.05 can still be wholly inefficient because most of its computational resources are powered on but are performing very little useful work.
+
+The problem is variously know as overprovisioning or under-utilization and is pervasive in the industry.
+Studies show that servers sometimes have a utilization as low as 10\%~\cite{barroso2007case, barroso2009datacenter, cloud-factories}.
+The reasons for overprovisioning and/or underutilization are manyfold.
+
+\subsection{Low Server Utilization}
+
+
+
+\section{Data Center Trends}
+
