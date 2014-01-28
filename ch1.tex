@@ -79,9 +79,180 @@ The problem is variously know as overprovisioning or under-utilization and is pe
 Studies show that servers sometimes have a utilization as low as 10\%~\cite{barroso2007case, barroso2009datacenter, cloud-factories}.
 The reasons for overprovisioning and/or underutilization are manyfold.
 
+\begin{itemize}
+\item cheap clean power renders energy efficiency moot
+\end{itemize}
+
 \subsection{Low Server Utilization}
 
+\subsubsection{Unequal resource utilization}
 
+Talks about low server utilization usually only refers to a server's central processing unit~(CPU).
+While the CPU may be the most well-known among the resources,
+there are other resources that are also necessary for the machine to perform useful work.
+In a standard commodity server also contains disks, memory, and network interfaces.
+While it is easy and convenient to generalize from low CPU utilization to an underutilized machine,
+but in reality all components must work together to deliver results.
+
+A machine may have a low CPU utilization because it is being used as part of an in-memory caching system.
+Looking at the memory utilization of the very same machine we realize that the memory is in fact 100\% utilized.
+Even though the server puts very little burden on the CPU,
+the machine very much utilizes all its available memory.
+
+In an ideal world, all the resources a server has to offer,
+would be used equally.
+In reality this is rarely the case.
+A recent study by IBM~\cite{birke2012datacenters} confirms the unequal usage of different resources.
+The authors monitored a fleet of several thousand servers across multiple data centers over a two year period.
+Even though the CPUs only show an average utilization of 18\% across all servers during the entire period,
+memory and disk show average utilization values of 78\% and 75\%, respectively.
+Focusing only on CPU utilization it may look like there is a potential to achieve a 5x improvement in utilization, i.e.,
+by consolidating the workloads on 1/5th the physical resources, increasing average utilization to 5*18\% = 90\%.
+But even in this simplistic case, regarding only the CPU, temporal changes in utilization restrict the consolidation factor to below the theoretical limit of 5x.
+The same study reports CPU utilization peaks of 50\% for some servers.
+Considering this, a consolidation factor of 2x seems more realistic:
+capacity planning must leave some headroom for sudden load peaks.
+The question then becomes how much headroom do we need and what kind of insurance does it buy for handling load surges.
+
+% Now take into account the workload mix in a large data center,
+% with multiple tenants/customers executing a multitude of programs,
+% the problem of homogenizing the used resources becomes ever more intractable.
+
+\subsubsection{Predicting Application Performance}
+
+Another challenging problem complicating the capacity planning and resource provisioning task is predicting the application level performance.
+The IBM study from the previous paragraph duely mentioned the absence of any performance related metrics.
+Without any metrics to determine the performance it is hard to reason about the potential, let alone the effects, of workload consolidation.
+As with the overall server utilization,
+applications have different demands when it comes to individual resources.
+Some applications lends themselves more easily to consolidation than others.
+For example, I/O-heavy applications are well suited to run alongside compute-intensive applications.
+However, co-locating two I/O-intensive applications will likely decrease the performance of both applications due to interference.
+
+Even though interference between applications running on the same CPU core may be minimal,
+when it comes to contention on disk accesses,
+the situation is typically much worse.
+Assuming that two servers with a disk I/O utilization of 50\% can be ``merged'' without any adverse effects on performance is naive.
+Non-linearities in the way workloads interact and interfere with each other,
+paint a much more complex picture than simply adding up utilization percentages.
+Any sensible consolidation system must also monitor and asses applicaton level performance.
+
+Just one more aspect to consider when talking about workload consolidation are long-tailed distributions.
+As with any imperically collected metric the performance related measurements form a distribution.
+One such important metric in distributed systems is latency, i.e.,
+how fast does a response to the client's request arrive.
+Talking about average response latency may be an indicator of the system's performance,
+but typically we are also interested in the 90th, 95th, and 99th percentile latency.
+While consolidation may only maginally change the average latency,
+the tail latencies may be see a much larger change~\cite{dean2013tail}.
+As service level agreements are often specified with respect to latencies for the $n$th percentile,
+a change in the distributions tail is much more significant.
+
+\subsection{Power Saving Techniques}
+
+We will discuss some relevant techniques for saving energy in the following sections.
+
+\subsubsection{Active versus Idle Low Power Modes}
+
+While unequal resource usage occurs across a large fleet of servers and applications,
+it can also be a characteristic of a single application.
+Google, also working intensly on becoming more energy efficient,
+reported that straightforward low-power idle modes do not work for them~\cite{meisner2011power}.
+
+The two possible modes for saving power on servers are \emph{active} and \emph{idle} low power modes.
+While active low power modes allow the component, whether an entire server or only part of thereof,
+to perform useful work, an idle low power mode means that no useful work can be accomplished.
+Active low power modes offer a middle ground between saving energy and still being able to perform work while in this mode.
+Idle low power modes may reduce the energy consumption even more,
+it is not possible to do any work while in this mode though.
+
+For example, using the suspend-to-memory functionality of modern servers,
+transitions the server from an active full power mode into an idle low power mode.
+While the server is suspended, it cannot perform any useful work, e.g.,
+answer requests coming in over the network.
+At the same time, its power consumption is reduced from more than 100~W, depending on configuration,
+to 10-20~W, a significant reduction.
+Active low power modes include, for example, the possibility to dynamically adapt the processor's frequency.
+In times of low demand, the frequency can be varied in fixed, discrete steps.
+This technique is know as dynamic voltage frequency scaling~(DVFS).
+However, DVFS only reduces the power consumption by tens of Watts.
+Also, the savings are limited to a single server component, the CPU,
+while other components are not designed to operate at different activity levels.
+
+The question of whether active or idle power modes can be applied boils down to how fast the system/component can transition between the full power and low power states.
+Suspending a physical server takes on the order of a few seconds,
+as does resuming the server.
+Because suspending can usually no be interrupted,
+the minimum delay once a suspend was initiated is a few seconds.
+If the services running on that server have to guarantee latencies in the millisecond range,
+resume delays of multiple seconds are unacceptable.
+
+In general, for every device that offers power saving modes there is a trade-off between the \emph{transition time}, \emph{energy savings}, and \emph{reduced performance}.
+As pointed out by \citeauthor{meisner2011power}, the application of certain power saving modes my be prohibited by unacceptably high transition times.
+In the case of Google's web search, the trade-off between energy savings gained by full-system low power modes are ``not enticing'' with respect to the impact they have on the request latency.
+
+\subsection{Saving Energy in Clusters of Desktop Machines}
+
+Although not strictly related to energy savings in and around the data center,
+similar approaches based on consolidation have been pursued for clusters of desktop machines.
+As the PC is now a pervasive tool in offices of enterprises, government agencies, and universities,
+there is a potential to power off machines when they are not used, i.e., over night.
+While leaving the desktop machines powered on over night may, at least partly,
+is an issue of habit and workplace culture,
+having an unobtrusive and automated system that switches idle desktops off is enticing~\cite{agarwal2010sleepserver, bila2010case, bila2012jettison}.
+
+As opposed to the data center, full-system low-power idles modes are very well applicable to reduce the power consumption of a desktop cluster.
+Idle intervals last on the order of minutes, e.g., lunch break, to hours, e.g., over night,
+unlike inside data centers where inactivity intervals are in the sub-second range.
+The general idea is to consolidate virtualize each desktop machine,
+such that the system can be moved from the desktop to a centralized server using standard VM migration functionality~\cite{bila2012jettison, bila2010case}.
+Forgoing virtualization, alternative solutions propose to create a minimal proxy for each desktop~\cite{agarwal2010sleepserver}.
+The proxy consumes up significantly fewer resources than a fully virtualized desktop,
+while its main job is to maintain the network presence of the original desktop.
+The proxy participates in basic network protocols such as ARP,
+extending the periods during which the desktop is turned off.
+Whenever the proxy cannot handle a request,
+it wakes up the desktop and forwards the network packets such that the desktop can process them.
+
+For small to medium sized enterprises with a few hundred desktops,
+the savings due to energy costs can easily reach a few thousand USD/EUR.
+However, the cost/benefit calculation usually never involves additional costs imposed by maintaining the additional hardware, e.g.,
+servers to consolidate the desktops on,
+nor any human related costs, such as paying the developer to implement such a system.
+Those costs may well nullify any energy-related savings.
+
+\subsection{Component-wise Energy Savings}
+
+Besides research into full-system low-power modes the same concept is of course applicable to individual components within the server.
+The most prominent components to consider here are CPU, memory, disks, and network cards.
+
+Processors have long supported multiple power modes. C-states, lowering voltage and frequency, switching of cores/caches, turbo boost
+
+While there has also been innovation for memory, the more energy efficient RAM modules are used primarily in mobile devices.
+Their higher production cost, also due to lower volume, makes them less appealing for use in servers.
+The increase in purchasing cost may not be made up for by the savings acrued due to lower energy consumption.
+On mobile devices, where lower power directly translates into longer lasting battery charges,
+consumers do appreciate their benefit.
+Time will tell whether memory chips including power saving provions will also make it into the server market.
+
+Recently, also the disk drive industry started to jump on the green computing bandwagon.
+Disk drives used to only support a single speed at which the motor rotates the spindles,
+allowing two operational modes: spinning or stationary.
+While the disk is spinning, a typical model consumes less than 10~W.
+At least theoretically researchers have investigated the potential benefit of varying spinning speeds~\cite{...},
+but currently there are very few disk drives that support this.
+As with the other components, transitioning the drive between active and idle mode takes on the order of seconds.
+The motor must first spin up the idle platters to 7200 rounds per minutes before the disk can service any requests again.
+
+Solid state disks~(SSDs) are a less power hungry alternative to spinning hard disks.
+SSDs save power by not having any moving parts, i.e.,
+they do not require a motor to keep the spindles rotating.
+Hence, an SSD uses around 5~W while being fully operational.
+
+http://www.anandtech.com/show/6326/additional-details-on-microns-ddr3lrs-ddr4rs-and-other-memory
+http://www.micron.com/products/dram/ddr3-sdram#fullPart&236=3&173=2
+http://www.samsung.com/global/business/semiconductor/file/product/mobile_tcsr_rev0-2.pdf
+http://www.anandtech.com/show/6297/iphone-5-memory-size-and-speed-revealed-1gb-lpddr21066
+http://news.cnet.com/8301-1001_3-57465460-92/micron-to-buy-major-apple-supplier-elpida-takes-on-samsung/
 
 \section{Data Center Trends}
-
