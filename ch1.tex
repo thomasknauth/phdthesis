@@ -238,21 +238,43 @@ Time will tell whether memory chips including power saving provions will also ma
 Recently, also the disk drive industry started to jump on the green computing bandwagon.
 Disk drives used to only support a single speed at which the motor rotates the spindles,
 allowing two operational modes: spinning or stationary.
-While the disk is spinning, a typical model consumes less than 10~W.
-At least theoretically researchers have investigated the potential benefit of varying spinning speeds~\cite{...},
-but currently there are very few disk drives that support this.
+While the disk is busy, a typical model,
+for example the WD RE 4 TB SATA Hard Drives (WD4000FYYZ)\footnote{\url{http://www.wdc.com/wdproducts/library/?id=384&type=8}},
+consumes around 10~W.
+Using simulations researchers have, at least theoretically,
+investigated the potential benefit of variable spinning speeds~\cite{zhu2005hibernator}.
+However, there are still very few disk drives that support adjusting the rotational speed.
 As with the other components, transitioning the drive between active and idle mode takes on the order of seconds.
 The motor must first spin up the idle platters to 7200 rounds per minutes before the disk can service any requests again.
 
 Solid state disks~(SSDs) are a less power hungry alternative to spinning hard disks.
 SSDs save power by not having any moving parts, i.e.,
 they do not require a motor to keep the spindles rotating.
-Hence, an SSD uses around 5~W while being fully operational.
+Hence, an SSD uses less than 1~W while being fully operational.
+For example, a recent model from Samsung, the SSD 840 EVO,
+only consumes 0.1~W when busy, and even less when idle
+\footnote{\url{http://www.samsung.com/global/business/semiconductor/minisite/SSD/global/download/Samsung_SSD_840_EVO_Data_Sheet_rev_1_1.pdf}}.
+Probably more realistic are the numbers from a recent Intel data-center grade SSD.
+This consumes around 6~W during typical operation and 0.6~W when idle
+\footnote{\url{http://www.intel.com/content/dam/www/public/us/en/documents/product-specifications/ssd-dc-s3700-spec.pdf}}.
 
-http://www.anandtech.com/show/6326/additional-details-on-microns-ddr3lrs-ddr4rs-and-other-memory
-http://www.micron.com/products/dram/ddr3-sdram#fullPart&236=3&173=2
-http://www.samsung.com/global/business/semiconductor/file/product/mobile_tcsr_rev0-2.pdf
-http://www.anandtech.com/show/6297/iphone-5-memory-size-and-speed-revealed-1gb-lpddr21066
-http://news.cnet.com/8301-1001_3-57465460-92/micron-to-buy-major-apple-supplier-elpida-takes-on-samsung/
+The last component worth mentioning inside the server is the network card.
+For our purposes we only focus on conventional one gigabit networking equipment.
+Although 10 gigabit network cards and switches are available and offer 10x the throughput of 1 gigabit network cards per port,
+the cards themselves are also at least ten times as expensive.
+As far as power goes, a typical one gigabit network card consumes around 2~W.
+While some cards consume less power when idle,
+for other cards there is virtually no difference~\cite{haehnel2013gige-networking}.
+According to the study by \citet{haehnel2013gige-networking} network cards are also not power-proportional.
+One model used in their study had a baseline idle consumption of 1.4~W,
+while consuming 1.75~W under full load.
+That is, the baseline consumption is equivalent to 80\% of the peak,
+clearly far from power-proportional.
+
+%http://www.anandtech.com/show/6326/additional-details-on-microns-ddr3lrs-ddr4rs-and-other-memory
+%http://www.micron.com/products/dram/ddr3-sdram#fullPart&236=3&173=2
+%http://www.samsung.com/global/business/semiconductor/file/product/mobile_tcsr_rev0-2.pdf
+%http://www.anandtech.com/show/6297/iphone-5-memory-size-and-speed-revealed-1gb-lpddr21066
+%http://news.cnet.com/8301-1001_3-57465460-92/micron-to-buy-major-apple-supplier-elpida-takes-on-samsung/
 
 \section{Data Center Trends}
