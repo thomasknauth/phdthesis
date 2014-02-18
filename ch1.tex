@@ -85,7 +85,7 @@ The reasons for overprovisioning and/or underutilization are manyfold.
 
 \subsection{Low Server Utilization}
 
-\subsubsection{Unequal resource utilization}
+\subsection{Unequal resource utilization}
 
 Talks about low server utilization usually only refers to a server's central processing unit~(CPU).
 While the CPU may be the most well-known among the resources,
@@ -118,7 +118,7 @@ The question then becomes how much headroom do we need and what kind of insuranc
 % with multiple tenants/customers executing a multitude of programs,
 % the problem of homogenizing the used resources becomes ever more intractable.
 
-\subsubsection{Predicting Application Performance}
+\subsection{Predicting Application Performance}
 
 Another challenging problem complicating the capacity planning and resource provisioning task is predicting the application level performance.
 The IBM study from the previous paragraph duely mentioned the absence of any performance related metrics.
@@ -152,7 +152,7 @@ a change in the distributions tail is much more significant.
 
 We will discuss some relevant techniques for saving energy in the following sections.
 
-\subsubsection{Active versus Idle Low Power Modes}
+\subsection{Active versus Idle Low Power Modes}
 
 While unequal resource usage occurs across a large fleet of servers and applications,
 it can also be a characteristic of a single application.
@@ -278,3 +278,71 @@ clearly far from power-proportional.
 %http://news.cnet.com/8301-1001_3-57465460-92/micron-to-buy-major-apple-supplier-elpida-takes-on-samsung/
 
 \section{Data Center Trends}
+
+\begin{itemize}
+\item micro-data centers to reuse heat
+\item build DCs in cooler climate
+\item improve cooling infrastructure to use natural cooling as much as possible
+\item shut DCs down if getting too hot
+\end{itemize}
+
+\subsection{How to measure energy efficiency?}
+
+Constant basline consumption and variable offset.
+can optimize operations per Joule
+lower consumption is not necessarily more efficient, cite FAWN, energy efficient key-value store, race to idle paper
+
+\subsection{Virtual Machine Migration}
+
+\cite{sapuntzakis2002optimizing} migrating ``capsules'' for convenient
+workspace migration. Introducing many of the ideas used routinely in
+practice now, i.e., memory ballooning, compression, copy-on-write
+disk, and demand page fetching.
+
+\cite{clark2005livemigration} first paper on live virtual machine migration.
+Live migration aims to keep the VM running while copying the state in the background.
+Can move a VM between different server with minimal service downtime,
+sometimes as low as hundreds of milliseconds.
+Exact time depends on the \emph{dirty rate}, i.e.,
+the rate at which processes within the VM cause memory writes.
+
+\cite{wood2007black} employs VM migration to resolve hot spots.
+VMs are moved away from oversubscribed hosts.
+
+\cite{jin2009adaptive} use adaptive, varying with similarity, memory
+compression to reduce the migration data volume.
+
+\cite{svard2011evaluation} use delta compression, only transmit
+differences between consecutive transfer rounds instead of whole pages.
+
+\cite{riteau2011shrinker} optimizes the migration of a virtual machine
+cluster over wide area networks.
+
+\cite{liu2009trace} new twist on virtual machine migration. Migration
+based on checkpoint/recovery and trace/replay. Record events at
+migration source and replay them at migration destination.
+
+\cite{voorsluys2009cost} reporting experimental results for live migration of three-tiered web service.
+Observed multi-second unavailability of the service.
+
+\cite{hines2009post} replaced pre-copy live migration with post-copy live migration.
+Post-copy transfers execution to the destination very early in the migration process.
+Missing pages are copied from source on-demand and in the background terminate migration eventually.
+
+\cite{hirofuchi2010enabling} describes a post-copy live migration implementation on qemu/kvm.
+
+\cite{checconi2010real} investigating live migration in the context of soft real time environments.
+Migration must finish until a certain point in time.
+Resources must be reserved prior to the migration to meet the deadline.
+
+\cite{akoush2010predicting} modeling of live migration performance.
+Link rate and page dirty rate are the two major factor impacting migration behavior.
+
+\cite{wood2011cloudnet} migrating virtual machines between data centers connected via wide area networks.
+Besides dealing with the ``state problem'' also proposes a solution regarding a seamless network connectivity.
+
+\cite{haselhorst2011efficient} migrating storage and memory state.
+
+\cite{breitgand10cost} metrics other than the total migration duration are important too, i.e.,
+want to minimize SLA violations for the applications running inside the VM.
+Proposes cost model and algorithms to ensure SLA during migration.

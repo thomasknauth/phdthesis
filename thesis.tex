@@ -15,17 +15,17 @@
 %
 %-----------------------------------------------------------------------------
 
-\documentclass[10pt]{book}
+\documentclass{tufte-book}
 %% \bibpunct{[}{]}{,}{a}{}{;}
 
 % force pdflatex to use A4 paper
 \setlength{\pdfpagewidth}{210mm}
 \setlength{\pdfpageheight}{297mm}
 
-\usepackage[numbers]{natbib}
-\usepackage[pdftex]{graphicx}
-\usepackage{amsmath}
-\usepackage{color}
+%\usepackage[numbers]{natbib}
+%\usepackage[pdftex]{graphicx}
+%\usepackage{amsmath}
+%\usepackage{color}
 \usepackage{enumerate}
 \usepackage{listings}
 \usepackage{longtable}
@@ -46,14 +46,15 @@
 
 \graphicspath{{../cloud2011/} {../cgc2012/} {../cloudcom2012/} {../devicemapper/tex/lisa2013/} {../cgc2013/} {../dreamserver/tex/vee2014/}}
 
-\begin{document}
-
-\newcommand{\high}[1]{{\color{red}#1}}
 %%\title{Energy-Conscious Scheduling within Virtualized Data Centers}
 %%\title{Techniques for Improving the Energy Efficiency in Virtualized Data Centers}
 \title{Energy Efficient Computing: Techniques and Practices}
 \date{July 2013}
 \author{Thomas Knauth}
+
+\begin{document}
+
+\newcommand{\high}[1]{{\color{red}#1}}
 
 \maketitle
 \tableofcontents
