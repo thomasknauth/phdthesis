@@ -1,10 +1,92 @@
-\chapter{Efficient Synchronization of Binary Data}
+\chapter{Efficient Block-Level Synchronization of Binary Data}
 \label{chapter:dsync}
 
-\newcommand{\sysname}{dsync}
+\newcommand{\dsync}{dsync}
 
-\newthought{In the context of virtualized data centers,}
-large binary data volumes predominantly arise in two forms:
+\newthought{The efficient periodic transfer} of large binary data sets is the topic of this chapter.
+In the context of virtualized data centers, large binary data predominantly arise in two forms:
 virtual machine checkpoints and virtual machine disks.
-Periodically transferring large binary data sets efficiently is the topic of this chapter.
+Checkpoints are the result of suspending VMs, i.e., writing their in-memory state to disk,
+while VM disks are just like normal physical hard disks.
+They allow the VM to store information persistently.
+
+From time to time the data must be copied between two locations, for example,
+backups for disaster recovery or migration of virtual machines.
+While in the former case the source and destination will sit in different data centers,
+the latter may only involve servers in the same rack or data center.
+Indiscriminately copying the all the data is one option to synchronize the two replica.
+However, because we perform the synchronization periodically, e.g., once per day,
+only a fraction of the data will have changed since the last synchronization.
+
+A plain copy might be acceptable if the data sets were small,
+but today even a single consumer hard disk stores up to 4~TB of data.
+Just sequentially reading through the content of a single disk,
+takes more than six hours~\footnote{Assuming an ideal sequential read throughput of 170~MB/s,
+which is only possible at the outer tracks of a disk due to the constant angular velocity. $4*10^{12} bytes/170 MiB/s = 6.23 hours$}.
+The trend of ever more digitized information, whether in personal or business related contexts,
+is expected to continue if not accelerate even more.
+Hence the importance of reducing the overall volume of data which must be moved during synchronization.
+
+Because only a subset of the data changed between to subsequent synchronizations,
+the copied data volume can be reduced by only transferring the differences.
+The question then becomes, how to identify the differences.
+Common tools, like the command line program \emph{rsync},
+compute checksums to determine the changed parts.
+Checksums are used to detect changes \emph{after the fact} and the whole data set must be read to compute the checksums.
+If, instead, it were possible to track modifications as they happen,
+checksums would no longer be required.
+
+Unfortunately, modern Linux systems have no support to record modifications at the block device layer.
+The remainder of this chapter presents a system called \emph{dsync}.
+It combines a Linux kernel extension with complementary userspace tools for the efficient, periodic synchronization of binary block-level data.
+The following sections will expand and clarify the problem definition,
+present the design and implementation of our solution,
+provide experimental validation as to the benefits of \emph{dsync},
+before concluding with related work.
+
+\section{Problem and Motivation} \label{sec:dsync:problem}
+
+The task at hand is to periodically synchronize two data sets and to do so efficiently.
+The qualifier ``periodically'' is important because there is little to optimize for a one-off synchronization,
+except, possibly, compressing the data.
+With periodic synchronizations, on the other hand,
+we can exploit the typical case where the majority data is unchanged between two successive synchronization runs.
+
+In the personal computing sphere there exist many solutions to perform backups of personal data.
+For example, Dropbox~\footnote{\url{http://www.dropbox.com}}, a recent, popular service to replicate directory structures between devices,
+is one such available solution.
+Dropbox hooks into the operating system to receive notifications of file-system related events.
+Using the OS-provided hooks, any application can get notified of files being created, read, updated or deleted.
+On Linux, the subsystem responsible for registering changes and notifying applications is called \emph{inotify}.
+Similar functionality exists for other operating systems too.
+However, even using the file-system level notification services provided by modern operating systems,
+the application must still determine exactly which parts of modified file have changed.
+
+Change detection typically involves the computation of checksums for a given input.
+For example, the modified file is split into non-overlapping 4~KiB blocks and a checksum computed for each block.
+By comparing the checksums block by block between the file's old and new version,
+we can determine the modified blocks.
+Merkle trees are a generalization of the same concept,
+which combines the per-block checksums into a hierarchical \emph{hash tree}.
+
+Even if modifications of individual files can be detected,
+computing checksums for multi-gigabyte files is costly and takes time.
+To compute the checksums, the entire file must be read from disk.
+This potentially destroys the system's file cache, consumes disk I/O bandwidth, and CPU cycles.
+While daemon-like applications, such as Dropbox, can rely on storing checksums locally between sync operations,
+on-demand tools, such as \emph{rsync},
+must effectively compute the checksums twice, i.e., at the source and destination.
+
+The task of monitoring individual files for changes can be generalized to monitoring directories, directory trees or even entire file systems.
+Because a file system is an abstraction built on top of block devices,
+we decided to monitor changes at this most generic of interfaces -- the block device level.
+By modifying a subsystem of the Linux kernel,
+we are able to track modifications for arbitrary block devices.
+The tracked modifications, essentially a list of block numbers, is exported to userspace.
+Two complementary tools, called \emph{dmextract} and \emph{dmmerge},
+use the tracking information to extract and merge modified blocks from the source and destination block devices.
+
+%% file system alternatives
+
+\section{Design and Implementation}
 
