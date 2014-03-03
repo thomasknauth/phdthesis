@@ -96,52 +96,67 @@ any scheme that avoids checksums will save resources twice.
 \label{fig:dsync:rsync-vs-blockmd5-bytes-transferred}
 \end{marginfigure}
 
-\paragraph{Blockwise checksums ({\tt blockmd5sync})}
+\newthought{rsync's performance is limited} by its effort to detect shifted contents.
+If we discard this requirement,
+a simpler and faster approach to checksum-based synchronization is feasible.
+We compute checksums only for non-overlapping blocks at the sender and receiver.
+If the checksums for block $B_i$ match, nothing is sent.
+Only for blocks with mismatching checksums does the source send the block to the destination.
+An input of $N$ bytes, requires $\lceil{N/B}\rceil$ checksums to be computed at the source and target.
+For example, if the block size $B$ is 4~KiB, our algorithm splits a 32~GiB input into  $(32*2^{30}/4*2^{10})=8*2^{20}$ blocks and computes as many checksums.
 
-\verb+rsync+'s performance is limited by its use of rolling checksums at the sender.
-If we discard the requirement to detect shifted content,
-a much simpler and faster approach to checksum-based synchronization becomes feasible.
-We compute checksums only for non-overlapping 4KiB blocks at the sender and receiver.
-If the checksums for block $B_i$ do not match, this block is transferred.
-For an input size of $N$ bytes, $\lceil{N/B}\rceil$ checksums are computed at the source and target,
-where $B$ is the block size, e.g., 4~kilobytes.
-The functionality is implemented as a mix of Python and bash scripts,
-interleaving the checksum computation with the transmission of updated blocks.
+We implemented this lightweight rsync alternative as a mix of Python and bash scripts.
+Checksum computation is interleaved with the transmission of modified blocks to speed up the whole process.
 We do not claim our implementation is the most efficient,
 but the performance advantages over \verb+rsync+ will become apparent in the evaluation section.
+As a lower bound on the synchronization speed,
+we expect blockmd5sync to take as long as the initial phase of rsync.
+During its initial phase, rsync computes checksums for non-overlapping blocks at the destination.
+blockmd5sync, just like rsync's initial phase, must read the entire input once,
+hence they should progress at the same rate.
+Any difference in turnaround time is either due to the computational complexity of the hash,
+MD5 vs. rsync's rolling checksum, or the additional time required by blockmd5sync to transmit the data for blocks with mismatching checksums.
 
-% I think it's worth pointing out that this system is also directly comparable to dsync; 
-% it is block-based for starters, and in taking a simple but obvious approach to 
-% synchronisation by transferring the entire file, it actually provides a worst-case bound
-% on dsync performance.
+Comparing blockmd5sync to dsync, we expect dsync to synchronize faster because it does not compute any checksums.
+On the other hand, checksum computation is performed in parallel to the data transfer and computation may have a negligible impact on the net synchronization time.
+In this case, we point to the secondary effects of not requiring any checksum computations:
+reduced disk I/O traffic and saved CPU resources.
 
+\newthought{Approaching the problem} from a different level,
+the functionality to synchronize files and directories can also be integrated directly into the file system,
+instead of relying on userspace tools.
+By recording the right kind of meta-data at the file system level,
+efficient snapshot extract and merge operations are feasible.
+The ZFS file system~\cite{wantanabe2009zfs-essentials},
+originally developed by Sun for their Solaris operating system,
+is one file system to support this~\footnote{Another file system implementing similar functionality is \emph{btrfs}.}.
+Additionally, ZFS combines many advanced features,
+such as logical volume management and capacity re-allocation,
+which are commonly handled by different tools in a traditional Linux environment.
 
-\paragraph{ZFS}
-
-The file system ZFS was originally developed by Sun for their Solaris operating system.
-%% Citation??
-It combines many advanced features, such as logical volume management, which are commonly handled by different tools 
-in a traditional Linux environment.
-Among these advanced features is snapshot support;
-along with extracting the difference between two snapshots.
 We include ZFS in our comparison because it offers the same functionality as {\dsync} albeit implemented at a different abstraction level.
 Working at the file system layer allows access to information unavailable at the block level.
-For example, updates to paths for temporary data, such as \verb+/tmp+, may be ignored during synchronization.
-On the other hand, advanced file systems, e.g., like ZFS, may not be available on the target platform and {\dsync} may be a viable alternative.
-As ZFS relies on a copy-on-write mechanism to track changes between snapshots,
-the resulting disk space overhead must also be considered.
+For example, ZFS may chose to ignore updates to paths containing temporary data, such as \verb+/tmp+, during synchronization.
+Other kinds of meta-data, e.g., modification time stamps,
+unavailable at the block device layer,
+may be used as modification heuristics.
 
-Because of its appealing features,
-ZFS has been ported to systems other than Solaris (\cite{LinuxZFS}, \cite{FreeBSD-ZFS}.
-We use version 0.6.1 of the ZFS port available from \url{http://zfsonlinux.org} packaged for Ubuntu.
+On the other hand, although ZFS has many desirable features, it is not equally available on all platforms.
+As already mentioned, ZFS is tightly integrated with the Solaris operating system.
+Hence, alternatives, like {\dsync}, constitute an alternative on platforms where ZFS is unavailable.
+Also, as ZFS relies on copy-on-write snapshots to identify deltas,
+it incurs a disk space overhead proportional to amount of modified data.
+
+Because of its many appealing features,
+ZFS has been ported to systems other than Solaris~\cite{LinuxZFS, FreeBSD-ZFS}.
+For our evaluation, we use version 0.6.1 of the ZFS port available from \url{http://zfsonlinux.org} packaged for Ubuntu.
 It supports the necessary \emph{send} and \emph{receive} operations to extract and merge snapshot deltas, respectively.
 While ZFS is available on platforms other than Solaris,
-the port's maturity and reliability may discourage administrators from adopting it.
+the port's maturity and reliability may be lacking with respect to the original implementation and discourage administrators from using it.
 We can only add anecdotal evidence to this, by reporting one failed benchmark run due to issues within the ZFS kernel module.
 
-\paragraph{dsync}
-
-Our synchronization tool, {\dsync}, differs from \verb+rsync+ in two main aspects:
+\newthought{Last but not least}, we present our alternative {\dsync} and its defining characteristics.
+{\dsync} differs from the previously mentioned solutions in two main aspects:
 \begin{enumerate}[(a)] %label=\alph*]
 \item {\dsync} is file-system agnostic because it operates on the block-level.
 While being file-system agnostic makes {\dsync} more versatile,
@@ -150,12 +165,12 @@ it also constrains the operation of {\dsync} at the same time.
 All the file-system level meta-data, e.g., modification time stamps,
 which are available to tools like, e.g., \verb+rsync+,
 are unavailable to {\dsync}.
-{\dsync} implicitly assumes that the synchronization target is older than the source.
+The synchronization target is tacitly assumed to be older than the source.
 
 
 \item Instead of computing block-level checksums at the time of synchronization,
 {\dsync} tracks the per-block modification status at runtime.
-This obviates the need for checksum calculation between two subsequent synchronizations.
+This obviates the need for checksum calculation between two subsequent synchronizations at the expense of some tracking meta-data.
 \end{enumerate}
 
 \noindent %
@@ -198,7 +213,7 @@ rsync has a high computational overhead due to the checksum computation.
   \begin{tabular}{lllll}
     Tool & Layer & Platform & CPU & Net\\
     \hline
-    scp          & file & universal & high & high\\
+    scp          & file & universal & low & high\\
     rsync        & file & universal & high & high\\
     blockmd5sync & file & universal & medium & low\\
     ZFS          & block device & Solaris & low & low\\
