@@ -62,7 +62,7 @@ disabling encryption may be unacceptable in production environments.
 Encryption not only prevents third parties from reading the original data, among other things,
 but also helps to detect in-flight data corruption.
 
-\newthought{The tool rsync} also operates on the file-system level and synchronizes two directory trees.
+\newthought{The tool rsync} also operates at the file-system level and synchronizes two directory trees.
 The source and destination can be remote, in which case data is transferred over the network.
 In case of remote synchronization,
 rsync uses the secure shell protocol (ssh) to securely establish an encrypted network connection.
@@ -71,31 +71,30 @@ there are two options:
 replace ssh by its insecure and unencrypted sibling, rsh.
 Alternatively, use the drop-in ssh replacement mentioned earlier which supports unencrypted transfers.
 
-{\color{red}continue from here!}
-
-While rsync and scp share similarities in their transport mechanisms,
+While rsync and scp share the same transport mechanism,
 rsync is much smarter than scp when it comes to minimizing the amount of information exchanged to synchronize the two directories.
 To this end, rsync employs several heuristics:
 for example, two files are assumed unchanged if their modification time stamp and size match.
 For potentially updated files, \verb+rsync+ computes block-wise checksums at the source and destination.
 In addition to block-wise checksums, the sender computes rolling checksums.
 This allows \verb+rsync+ to efficiently handle shifted content, e.g., a line deleted from a configuration file.
-However, for binary files this creates a huge computational overhead.
-Only if the checksums for a block are different is that block transferred to the destination.
-For an in-depth description of the algorithm please refer to the work of~\citet{tridgell1996rsync}.
-While \verb+rsync+ minimizes the amount of data sent over the network,
-computing checksums for large files poses a high CPU overhead.
-Also note, that the checksum computation takes place at both the source \emph{and} destination,
-although only the source computes rolling checksums.
+However, for binary files the checksum computation and detection of shifted content creates a huge computational overhead.
+For example, computing the non-overlapping checksums for a single 32~GiB input file takes more than 8 minutes on our test setup.
+The interested reader can find an in-depth description of the rsync algorithm in~\citet{tridgell1996rsync}.
 
-%%% Ummm...  that's not strictly true.  For the rolling checksums, 
-%%% the destination computes rolling checksums, but for each /block/.
-%%% The source computes the rolling checksum for each /byte/ in 
-%%% the input -- it has to do this to allow detection of moved
-%%% blocks (e.g. lines added/deleted) as you note in the next subsubsection.
-%%% For blocks where the rolling checksum is the same, the
-%%% disambiguation checksum is calculated by both sides.
-%%%    [[ See Tridge's thesis, pp53 ]]
+While \verb+rsync+ does an excellent job at minimizing the amount of data transferred to synchronize two files,
+we posit that an increase in transferred data is acceptable if it reduces the synchronization time.
+rsync was initially developed with high latency and low bandwidth links in mind.
+At least within a single data center links are low latency and high bandwidth,
+such that it is affordable to trade a slight increase in data volume for faster synchronization.
+Also note that the checksum computation consumes I/O and CPU resources at the source \emph{and} destination, i.e.,
+any scheme that avoids checksums will save resources twice.
+
+\begin{marginfigure}
+\includegraphics{figs/dsync/rsync-vs-blockmd5-bytes-transferred}
+\caption{message: rsync sends less data, but also requires more CPU.}
+\label{fig:dsync:rsync-vs-blockmd5-bytes-transferred}
+\end{marginfigure}
 
 \paragraph{Blockwise checksums ({\tt blockmd5sync})}
 
