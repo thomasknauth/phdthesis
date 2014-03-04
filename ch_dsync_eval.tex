@@ -14,8 +14,10 @@ We used loopback devices because it eased setting up the experimental environmen
 CPU utilization measurements include the loopback device overhead as we recorded system-wide utilization values.
 
 \begin{marginfigure}
-\includegraphics{figs/dsync/loopback-cpu-overhead}
-\caption{message: loopback device adds significant CPU overhead.}
+\includegraphics{figs/dsync/loopback-cpu-overhead-fig}
+\caption{Average CPU utilization for updating 10\% random 4~KiB blocks of a 32~GiB file.
+Putting a loopback device on the file, impose some noticeable CPU overhead for this workload.
+25\% utilization is equivalent to one core completely busy.}
 \label{fig:dsync:loopback-cpu-overhead}
 \end{marginfigure}
 
@@ -42,7 +44,7 @@ For example, on our setup the application level throughput of the parallelized a
 Switching to a different cipher, for example, aes128-cbc, gives an average throughput of 100~MB/s.
 
 \begin{marginfigure}
-\includegraphics{figs/dsync/ssh-cipher-throughput}
+\includegraphics{figs/dsync/ssh-cipher-throughput-fig}
 \caption{message: ciphers have varying computational complexity.}
 \label{fig:dsync:ssh-cipher-throughput}
 \end{marginfigure}
@@ -686,6 +688,27 @@ The relative order of synchronization times does not change when we swap HDDs fo
 Absolute synchronization times improve for each synchronization method.
 {\tt blockmd5sync} sees the largest decrease as its performance is I/O bound on our setup:
 the SSD offers faster sequential read speeds than the HDD, 230~MB/s vs 130~MB/s.
+
+\begin{figure*}
+  \begin{tabular}{cc}
+    \begin{minipage}[t]{0.45\columnwidth}
+      \includegraphics{figs/dsync/synctime-bar-hdd}
+      \caption{Synchronization times for realistic block-level update patterns on HDDs.
+        Lower is better.
+        The results for the remaining days 3-6 are identical to the first.}
+      \label{fig:synctime-bar-hdd}
+    \end{minipage}
+    &
+    \begin{minipage}[t]{0.45\columnwidth}
+      \includegraphics{figs/dsync/synctime-bar-ssd}
+      \caption{Synchronization times for realistic block-level update patterns on SSDs.
+        Lower is better.
+        The results for the remaining days 3-6 are identical to the first.}
+      \label{fig:synctime-bar-ssd}
+    \end{minipage}
+  \end{tabular}
+\end{figure*}
+
 
 \subsection{Discussion}
 
