@@ -193,7 +193,7 @@ In this sense, dsync presents a novel way to periodically synchronize two block 
 
 \begin{table*}
   \begin{tabular}{lllll}
-    Tool & Layer & Platform & CPU & Net\\
+    Tool & Layer & Platform & CPU utilization & Network utilization\\
     \hline
     scp          & file & universal & low & high\\
     rsync        & file & universal & high & high\\
@@ -205,19 +205,20 @@ In this sense, dsync presents a novel way to periodically synchronize two block 
 \label{tab:dsync:tools}
 \end{table*}
 
-\subsection{Setup}
+\subsection{Experimental Setup}
 
-Our benchmark setup consisted of two machines: one sender and one receiver.
+Our experimental setup consisted of two machines: one sender and one receiver.
 The two machines had slightly different processor and memory configurations.
 While the sender was equipped with a 6-core AMD Phenom II processor and 12~GiB RAM,
 the receiver only had a 4-core Phenom II processor and 8~GiB RAM.
-Both units had a 2~TB spinning disk (Samsung HD204UI) as well as a 128~GB SSD (Intel SSDSC2CT12).
-Both disks were attached via the Serial ATA~(SATA) revision 2.
-The spinning disk had a 300~GB ``benchmark'' partition at an outer zone for maximum sequential performance.
+Both units had two disks: a 2~TB spinning disk (Samsung HD204UI) as well as a 128~GB SSD (Intel SSDSC2CT12),
+both attached via Serial ATA~(SATA) revision 2.
+The spinning disk had a dedicated 300~GB ``benchmark'' partition at an outer zone for maximum sequential I/O performance,
+while we formatted the SSD with a single partition spanning the entire disk.
 Except for the ZFS experiments, we formatted the benchmark partition with an ext3 file system.
 All benchmarks started and ended with a cold buffer cache.
 We flushed the buffer cache before each run and ensured that all cached writes are flushed to disk before declaring the run finished.
-The machines had a PCIe Gigabit Ethernet card which was connected to a gigabit switch.
+The machines had a PCIe gigabit Ethernet card which was connected to a gigabit switch.
 We ran a recent version of Ubuntu (12.04) with a 3.2 kernel.
 Unless otherwise noted, each data point is the mean of three runs.
 The synchronized data set consisted of a single file of the appropriate size, e.g., 16~GiB,
@@ -237,11 +238,11 @@ the realistic benchmarks show expected performance for more typical scenarios.
 
 In our synthetic benchmark, we randomly modified varying percentages of data blocks.
 Each block had the same probability to be modified.
-Random modification is a worst case scenario because there is little spatial locality.
+Random modification is a worst case scenario because the modification pattern has little spatial locality.
 Real world applications, on the other hand, usually exhibit spatial locality with respect to the data they read and write.
 Random read/write accesses decrease the effectiveness of data prefetching and write coalescing.
 Because conventional spinning hard disks have a tight limit on the number of input/output operations per second~(IOPS),
-random update patterns are ill suited for them.
+random update patterns severely limit their I/O performance.
 
 \paragraph{RUBiS}
 
@@ -276,11 +277,11 @@ Each operation in the original trace was assigned to exactly one range,
 depending on the operation's offset.
 Further analysis showed that the first range, i.e., the first 32~GiB of the original volume,
 had the highest number of write operations, close to 1.1~million;
-more than double of the second ``busiest'' range.
+more than twice as many operations than the second ``busiest'' range.
 
 In addition to splitting the original trace along the space axis,
 we also split it along the time axis.
-The trace covers over a period of seven days,
+The trace covers a period of seven days,
 which we split into 24 hour periods.
 
 To summarize: for our analysis we use the block modification pattern for the first 32~GiB of the print server's data volume.
@@ -291,63 +292,21 @@ The relative number of modified blocks is between 1\% and 2\% percent for each p
 
 \paragraph{Random modifications}
 
-\begin{figure*}
+\begin{figure*}[t]
   \begin{tabular}{cc}
-    \begin{minipage}[t]{0.45\columnwidth}
+    \begin{minipage}[t]{0.5\columnwidth}
       \includegraphics{figs/dsync/rsync-1373558022-1375372816-synctime-vs-size-hdd}
-      % \caption{.}
-      % \label{fig:dsync:synctime-vs-size-hdd}
     \end{minipage}
     &
-    \begin{minipage}[t]{0.45\columnwidth}
-      \includegraphics{figs/dsync/rsync-1373558022-1375372816-synctime-vs-size-ssd}
-      % \caption{.}
-      % \label{fig:dsync:synctime-vs-size-ssd}
-    \end{minipage}
-    \\
-    \begin{minipage}[t]{0.45\columnwidth}
+    \begin{minipage}[t]{0.5\columnwidth}
       \includegraphics{figs/dsync/rsync-1373558022-1375372816-synctime-vs-size-hdd-without-rsync}
-      \caption{Synchronization time for five different synchronization techniques.
-Lower is better. Data on the source and target was stored on HDD.}
-      \label{fig:dsync:synctime-vs-size-hdd}
-    \end{minipage}
-    &
-    \begin{minipage}[t]{0.45\columnwidth}
-      \includegraphics{figs/dsync/rsync-1373558022-1375372816-synctime-vs-size-ssd-without-rsync}
-      \caption{Synchronization time for five different synchronization techniques.
-Lower is better. Data on the source and target was stored on SSD.}
-      \label{fig:dsync:synctime-vs-size-ssd}
     \end{minipage}
   \end{tabular}
+  \caption{Synchronization time for five different synchronization techniques.
+    Lower is better. Data on the source and target was stored on HDD.}
+  \label{fig:dsync:synctime-vs-size-hdd}
 \end{figure*}
 
-
-\begin{figure*}
-  \begin{tabular}{cc}
-    \begin{minipage}[t]{0.5\columnwidth}
-      \includegraphics{figs/dsync/cpu-utilization}
-      \caption{CPU utilization for a sample run of three synchronization tools.
-100\% means all cores are busy.
-%% Measurement is for the entire system including all processes/threads.
-%% Includes time spent in user and kernel mode as well as waiting for I/O.
-      }
-      \label{fig:dsync:cpu-utilization}
-    \end{minipage}
-    &
-    \begin{minipage}[t]{0.5\columnwidth}
-      \includegraphics{figs/dsync/net-tx}
-      \caption{Network transmit traffic on the sender side measured for the entire system.
-rsync and dsync transmit about the same amount of data in total, although the effective throughput of {\tt rsync} is much lower.
-%% copy transmits much more data than dsync and achieves throughput rates of 80~MB/s.
-      }
-      \label{fig:dsync:net-tx}
-    \end{minipage}
-  \end{tabular}
-\end{figure*}
-
-%% Being fussy, but using `copy' in main text makes it difficult to differentiate
-%% between `copy' the method and `copy' the activity.  Similar for blockmd5sync.
-%% ZFS doesn't have this problem because it's capitalised.  Perhaps {\sc copy} or {\tt copy}?
 We start the evaluation by looking at how the data set size affects the synchronization time.
 The size varies between 1 and 32~GiB for which we randomly modified 10\% of the blocks.
 The first set of results is shown in Figure~\ref{fig:dsync:synctime-vs-size-hdd}.
@@ -403,6 +362,21 @@ SSDs enable all other methods to finish faster.
 %% {\dsync}'s throughput with ca. 4~MB/s,
 %% is worse than for \verb+rsync+.
 
+\begin{figure*}[t]
+  \begin{tabular}{cc}
+    \begin{minipage}[t]{0.5\columnwidth}
+      \includegraphics{figs/dsync/rsync-1373558022-1375372816-synctime-vs-size-ssd}
+    \end{minipage}
+    &
+    \begin{minipage}[t]{0.5\columnwidth}
+      \includegraphics{figs/dsync/rsync-1373558022-1375372816-synctime-vs-size-ssd-without-rsync}
+    \end{minipage}
+  \end{tabular}
+  \caption{Synchronization time for five different synchronization techniques.
+    Lower is better. Data on the source and target was stored on SSD.}
+  \label{fig:dsync:synctime-vs-size-ssd}
+\end{figure*}
+
 Intrigued by the trade-off between hard disk and solid state drives,
 we measured the read and write rate of our drives outside the context of {\dsync}.
 When extracting or merging modified blocks they are processed in increasing order by their block number.
@@ -438,6 +412,47 @@ sequentially going through the data on HDD is much faster than selectively readi
 %% After identifying the bottleneck,
 %% we performed a second benchmark run,
 %% where all data was stored on a solid state disk.
+
+%% \begin{figure*}
+%%   \begin{tabular}{cc}
+%%     \begin{minipage}[t]{0.5\columnwidth}
+%%       \includegraphics{figs/dsync/cpu-utilization}
+%% %%       \caption{CPU utilization for a sample run of three synchronization tools.
+%% %% 100\% means all cores are busy.
+%% %% Measurement is for the entire system including all processes/threads.
+%% %% Includes time spent in user and kernel mode as well as waiting for I/O.
+%%       %% }
+%%       %% \label{fig:dsync:cpu-utilization}
+%%     \end{minipage}
+%%     &
+%%     \begin{minipage}[t]{0.5\columnwidth}
+%%       \includegraphics{figs/dsync/net-tx}
+%%     \end{minipage}
+%%   \end{tabular}
+%%   \caption{Network transmit traffic on the sender side measured for the entire system.
+%%     rsync and dsync transmit about the same amount of data in total, although the effective throughput of {\tt rsync} is much lower.
+%%     %% copy transmits much more data than dsync and achieves throughput rates of 80~MB/s.
+%%   }
+%%   \label{fig:dsync:net-tx}
+%% \end{figure*}
+
+\begin{figure}[t]
+  \includegraphics{figs/dsync/cpu-utilization}
+  \caption{CPU utilization for a sample run of three synchronization tools.
+    100\% means all cores are busy.
+    Measurement is for the entire system including all processes/threads.
+    Includes time spent in user and kernel mode as well as waiting for I/O.}
+  \label{fig:dsync:cpu-utilization}
+\end{figure}
+
+\begin{figure}[b]
+  \includegraphics{figs/dsync/net-tx}
+  \caption{Network transmit traffic on the sender side measured for the entire system.
+    rsync and dsync transmit about the same amount of data in total, although the effective throughput of {\tt rsync} is much lower.
+    %% copy transmits much more data than dsync and achieves throughput rates of 80~MB/s.
+  }
+  \label{fig:dsync:net-tx}
+\end{figure}
 
 To better highlight the differences between the methods,
 we also present CPU and network traffic traces for three of the five methods.
@@ -476,7 +491,7 @@ The data size was fixed at 8~GiB and we randomly modified 10\%, 50\%, and 90\% p
 %%%% or did you deliberately remove a block from the random pool once it had been modified once?
 %%%% The reason for detailing this is that in the former case, as the percentage increases, 
 %%%% it's less likely that you actually changed 90% of the blocks.  
-Figure~\ref{fig:dsync:synctime-vs-randomupdates-hdd} and \ref{fig:dsync:synctime-vs-randomupdates-ssd} shows the timings for spinning and solid-state disks.
+Figure~\ref{fig:dsync:synctime-vs-randomupdates} and \ref{fig:dsync:synctime-vs-randomupdates-ssd} shows the timings for spinning and solid-state disks.
 On HDD, interestingly, even though the amount of data sent across the network increases,
 the net synchronization time stays almost constant for ZFS and {\tt blockmd5sync};
 it even \emph{decreases} for {\dsync}.
@@ -511,12 +526,24 @@ ZFS is not affected by this phenomenon, as ZFS employs a copy-on-write strategy 
 %% \end{tabular}
 %% }
 
-\begin{figure}[t]
-  \includegraphics{figs/dsync/rsync-1375124511-synctime-vs-randomupdates-hdd}
-  \caption{For comparison, {\tt rsync} synchronizes the same data set 6, 21, and 41 minutes, respectively.
-{\tt copy} took between 1.5 and 2~minutes.}
-  \label{fig:dsync:synctime-vs-randomupdates-hdd}
-\end{figure}
+\begin{figure*}[t]
+  \begin{tabular}{cc}
+    \begin{minipage}[t]{0.5\columnwidth}
+      \includegraphics{figs/dsync/rsync-1375124511-synctime-vs-randomupdates-hdd}
+      %% \caption{For comparison, {\tt rsync} synchronizes the same data set in 6, 21, and 41 minutes, respectively.
+      %%   {\tt copy} took between 1.5 and 2~minutes.}
+      %% \label{fig:dsync:synctime-vs-randomupdates-hdd}
+    \end{minipage}
+    &
+    \begin{minipage}[t]{0.5\columnwidth}
+      \includegraphics{figs/dsync/rsync-1375124511-synctime-vs-randomupdates-ssd}
+    \end{minipage}
+  \end{tabular}
+  \caption{Varying the percentage of modified blocks for an 8~GiB file/device stored on HDD (left) and SSD (right).
+    For comparison, {\tt rsync} synchronizes the same data stored on SSD in 5, 21, and 41 minutes for 10\%, 50\%, and 90\% updated blocks, respectively.
+    A plain copy consistently took 1.5-2.0 minutes (HDD) and 1.5 minutes (SSD).}
+  \label{fig:dsync:synctime-vs-randomupdates}
+\end{figure*}
 
 \paragraph{RUBiS results}
 
@@ -548,15 +575,6 @@ the total number of modified blocks jumps from 2k to 15k moving from 4 to 5 cons
 %% about 60\% of the modifications involved four consecutive blocks.
 %% 16 kilobyte happens to be the size of the XXX data structure,
 %% which is likely responsible for the high percentage of 4 consecutive blocks.
-
-\begin{figure}[t]
-  \includegraphics{figs/dsync/rsync-1375124511-synctime-vs-randomupdates-ssd}
-  \caption{Varying the percentage of modified blocks for an 8~GiB file/device.
-For comparison, {\tt rsync} synchronizes the same data set in 5, 21, and 41 minutes, respectively.
-A plain copy consistently took 1.5 minutes.}
-  \label{fig:dsync:synctime-vs-randomupdates-ssd}
-\end{figure}
-
 
 \begin{figure}
   \includegraphics{figs/dsync/consecutive-blocks-frequency-vs-totalblocks}
@@ -694,11 +712,11 @@ As illustrated and mentioned in the capture for Figure~\ref{fig:dsync:cpu-utiliz
 For identical input sizes, the execution time of \verb+rsync+ grows with the number of updated blocks.
 
 The speed at which {\dsync} synchronizes depends to a large degree on the spatial distribution of the modified blocks.
-This is most visible in Figures~\ref{fig:dsync:synctime-vs-randomupdates-hdd}.
+This is most visible in Figure~\ref{fig:dsync:synctime-vs-randomupdates} (left).
 Even though the data volume increases by 5x, going from 10\% randomly modified blocks to 50\%,
 the synchronization takes \emph{less} time.
 For the scenarios evaluated in this paper,
-a simple copy typically (cf. Figure~\ref{fig:dsync:synctime-vs-randomupdates-hdd}, \ref{fig:dsync:synctime-vs-size-hdd}) took at least as long as {\dsync}.
+a simple copy typically (cf. Figure~\ref{fig:dsync:synctime-vs-size-hdd}) took at least as long as {\dsync}.
 While {\dsync} may not be faster than a plain copy in all scenarios,
 it definitely reduces the volume of transmitted data.
 
