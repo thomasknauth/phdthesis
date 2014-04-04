@@ -6,6 +6,7 @@ import numpy as np
 import pylab
 import sys
 import subprocess as sp
+import colorscheme as cs
 
 fontsize = 7
 
@@ -48,7 +49,6 @@ def get_block_count(block_file) :
     return int(out.strip())
 
 plot_order = ['rsync', 'dsync', 'copy', 'blockmd5sync', 'zfs']
-method2color={'rsync' : '#222222', 'dsync' : '#555555', 'copy' : '#777777', 'blockmd5sync' : '#999999', 'zfs' : '#BBBBBB'}
 hatch=['', '/', '\\', 'x', '']
 # xs may be a list of list. This creates a multi-plot figure.
 def plot_single_figure(bars, disk, xlabel='', ylabel='') :
@@ -59,7 +59,7 @@ def plot_single_figure(bars, disk, xlabel='', ylabel='') :
     bar_width = 0.15
     rects = []
     for (i, k) in enumerate(plot_order) :
-        plt.bar(ind+bar_width*i, bars[k], bar_width, color=method2color[k], label=k,
+        plt.bar(ind+bar_width*i, bars[k], bar_width, color=cs.method2color[k], label=k,
                 hatch=hatch[i], linewidth=0.5)
         
 

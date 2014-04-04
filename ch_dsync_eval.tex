@@ -45,7 +45,8 @@ Switching to a different cipher, for example, aes128-cbc, gives an average throu
 
 \begin{marginfigure}
 \includegraphics{figs/dsync/ssh-cipher-throughput-fig}
-\caption{message: ciphers have varying computational complexity.}
+\caption{Throughput over a single SSH connection also depends on the used cipher.
+Throughput is CPU-bound as some ciphers are more computationally demanding than others.}
 \label{fig:dsync:ssh-cipher-throughput}
 \end{marginfigure}
 
@@ -169,7 +170,6 @@ which are available to tools like, e.g., \verb+rsync+,
 are unavailable to {\dsync}.
 The synchronization target is tacitly assumed to be older than the source.
 
-
 \item Instead of computing block-level checksums at the time of synchronization,
 {\dsync} tracks the per-block modification status at runtime.
 This obviates the need for checksum calculation between two subsequent synchronizations at the expense of some tracking meta-data.
@@ -185,31 +185,11 @@ The stream is merged with the target block device.
 The actual network transfer is handled either by \verb+ssh+, if encryption is required,
 or \verb+nc+, if encryption is unnecessary.
 
-%% \begin{table}
-%%   \begin{center}
-%%     \begin{tabular}{l|l|l}
-%%                    & unencrypted & encrypted \\
-%%       \hline
-%%        copy        & netcat & scp \\
-%%        rsync       & rsh    & ssh \\
-%%        {\dsync}  & netcat & ssh \\
-%%     \end{tabular}
-%%   \end{center}
-%%   \caption{Linux tool used for unencrypted and encrypted network transfer.}
-%%   \label{tab:transfer-matrix}
-%% \end{table}
-
-%% \begin{figure}
-%%   \includegraphics{figs/dsync/synctime-vs-size}
-%%   \caption{Synchronization time for three different synchronization techniques.
-%% Lower is better. {\dsync} is the best in all cases.
-%% The gap widens with increasing data set sizes.}
-%%   \label{fig:rsync-time}
-%% \end{figure}
-
-\newthought{The tools compared in the evaluation} are summarized in Table~\ref{tab:dsync:tools} according to some defining attributes.
+\newthought{The tools compared in the evaluation} are summarized in Table~\ref{tab:dsync:tools} according to their defining attributes.
 While ZFS, for example, is tightly bound to the Solaris platform,
 rsync has a high computational overhead due to the checksum computation.
+For any job, picking the right tool is important.
+In this sense, dsync presents a novel way to periodically synchronize two block devices with low overhead.
 
 \begin{table*}
   \begin{tabular}{lllll}
@@ -226,14 +206,6 @@ rsync has a high computational overhead due to the checksum computation.
 \end{table*}
 
 \subsection{Setup}
-
-%%%% Need to include RAM size in test machine specifications
-%%%% in order to eliminate buffering effects from consideration
-%%%% Linux will use as much RAM as it can to buffer.
-%%%% Similarly, it's worth mentioning how the disks were connected 
-%%%% (SATA II/III) and whether the network card was PCIe 
-%%%% Most of these are unlikely to be limiting or enchancing factors 
-%%%% but it won't hurt to be complete with respect to specification.
 
 Our benchmark setup consisted of two machines: one sender and one receiver.
 The two machines had slightly different processor and memory configurations.
@@ -324,27 +296,27 @@ The relative number of modified blocks is between 1\% and 2\% percent for each p
     \begin{minipage}[t]{0.45\columnwidth}
       \includegraphics{figs/dsync/rsync-1373558022-1375372816-synctime-vs-size-hdd}
       % \caption{.}
-      % \label{fig:synctime-vs-size-hdd}
+      % \label{fig:dsync:synctime-vs-size-hdd}
     \end{minipage}
     &
     \begin{minipage}[t]{0.45\columnwidth}
       \includegraphics{figs/dsync/rsync-1373558022-1375372816-synctime-vs-size-ssd}
       % \caption{.}
-      % \label{fig:synctime-vs-size-ssd}
+      % \label{fig:dsync:synctime-vs-size-ssd}
     \end{minipage}
     \\
     \begin{minipage}[t]{0.45\columnwidth}
       \includegraphics{figs/dsync/rsync-1373558022-1375372816-synctime-vs-size-hdd-without-rsync}
       \caption{Synchronization time for five different synchronization techniques.
 Lower is better. Data on the source and target was stored on HDD.}
-      \label{fig:synctime-vs-size-hdd}
+      \label{fig:dsync:synctime-vs-size-hdd}
     \end{minipage}
     &
     \begin{minipage}[t]{0.45\columnwidth}
       \includegraphics{figs/dsync/rsync-1373558022-1375372816-synctime-vs-size-ssd-without-rsync}
       \caption{Synchronization time for five different synchronization techniques.
 Lower is better. Data on the source and target was stored on SSD.}
-      \label{fig:synctime-vs-size-ssd}
+      \label{fig:dsync:synctime-vs-size-ssd}
     \end{minipage}
   \end{tabular}
 \end{figure*}
@@ -359,7 +331,7 @@ Lower is better. Data on the source and target was stored on SSD.}
 %% Measurement is for the entire system including all processes/threads.
 %% Includes time spent in user and kernel mode as well as waiting for I/O.
       }
-      \label{fig:cpu-utilization}
+      \label{fig:dsync:cpu-utilization}
     \end{minipage}
     &
     \begin{minipage}[t]{0.5\columnwidth}
@@ -368,7 +340,7 @@ Lower is better. Data on the source and target was stored on SSD.}
 rsync and dsync transmit about the same amount of data in total, although the effective throughput of {\tt rsync} is much lower.
 %% copy transmits much more data than dsync and achieves throughput rates of 80~MB/s.
       }
-      \label{fig:net-tx}
+      \label{fig:dsync:net-tx}
     \end{minipage}
   \end{tabular}
 \end{figure*}
@@ -378,7 +350,7 @@ rsync and dsync transmit about the same amount of data in total, although the ef
 %% ZFS doesn't have this problem because it's capitalised.  Perhaps {\sc copy} or {\tt copy}?
 We start the evaluation by looking at how the data set size affects the synchronization time.
 The size varies between 1 and 32~GiB for which we randomly modified 10\% of the blocks.
-The first set of results is shown in Figure~\ref{fig:synctime-vs-size-hdd}.
+The first set of results is shown in Figure~\ref{fig:dsync:synctime-vs-size-hdd}.
 First of all,
 we observe that the synchronization time increases linearly with the data set size;
 irrespective of the synchronization method.
@@ -395,7 +367,7 @@ compared with 400 seconds for {\dsync} and 420 seconds for ZFS.
 We concluded that the random I/O operations were inhibiting {\dsync} performance.  
 % to really shine.
 Hence, we performed a second set of benchmarks where we used SSDs instead of HDDs.
-The results are shown in Figure~\ref{fig:synctime-vs-size-ssd}.
+The results are shown in Figure~\ref{fig:dsync:synctime-vs-size-ssd}.
 While the increased random I/O performance of SSDs does not matter for \verb+rsync+,
 its synchronization time is identical to the HDD benchmark,
 SSDs enable all other methods to finish faster.
@@ -412,7 +384,7 @@ SSDs enable all other methods to finish faster.
 %% we modified 10\% of the blocks,
 %% hence the processed data size is $1/10$th of the input data.
 %% In this light,
-%% the throughput based on the processed data is $1/10$th of the throughput shown for {\dsync} in Figure~\ref{fig:tput-vs-size-nocache-nossd}.
+%% the throughput based on the processed data is $1/10$th of the throughput shown for {\dsync} in Figure~\ref{fig:dsync:tput-vs-size-nocache-nossd}.
 %% For example, at 32~GB the throughput for {\dsync} based on the input size is ca. 40~MB/s.
 %% Based on the data actually transmitted over the network,
 %% the throughput is only 4~MB/s, however.
@@ -469,7 +441,7 @@ sequentially going through the data on HDD is much faster than selectively readi
 
 To better highlight the differences between the methods,
 we also present CPU and network traffic traces for three of the five methods.
-Figure~\ref{fig:cpu-utilization} shows the CPU utilization while Figure~\ref{fig:net-tx} shows the outgoing network traffic at the sender.
+Figure~\ref{fig:dsync:cpu-utilization} shows the CPU utilization while Figure~\ref{fig:dsync:net-tx} shows the outgoing network traffic at the sender.
 The trace was collected at the sender while synchronizing 32~GiB from/to SSD.
 The CPU utilization includes the time spent in kernel and user space, as well as waiting for I/O.
 We observe that \verb+rsync+ is CPU-bound by its single-threaded rolling checksum computation.
@@ -504,7 +476,7 @@ The data size was fixed at 8~GiB and we randomly modified 10\%, 50\%, and 90\% p
 %%%% or did you deliberately remove a block from the random pool once it had been modified once?
 %%%% The reason for detailing this is that in the former case, as the percentage increases, 
 %%%% it's less likely that you actually changed 90% of the blocks.  
-Figure~\ref{fig:synctime-vs-randomupdates-hdd} and \ref{fig:synctime-vs-randomupdates-ssd} shows the timings for spinning and solid-state disks.
+Figure~\ref{fig:dsync:synctime-vs-randomupdates-hdd} and \ref{fig:dsync:synctime-vs-randomupdates-ssd} shows the timings for spinning and solid-state disks.
 On HDD, interestingly, even though the amount of data sent across the network increases,
 the net synchronization time stays almost constant for ZFS and {\tt blockmd5sync};
 it even \emph{decreases} for {\dsync}.
@@ -517,7 +489,7 @@ ZFS is not affected by this phenomenon, as ZFS employs a copy-on-write strategy 
 
 %% The CPU utilization of copy is more erratic than both \verb+rsync+'s and dsync's.
 %% The performance of copy is bound by the sequential disk read speed.
-%% Looking at the network traffic, Figure~\ref{fig:net-tx},
+%% Looking at the network traffic, Figure~\ref{fig:dsync:net-tx},
 %% it is evident that copy uses a lot more network bandwidth than either {\dsync} or rsync.
 %% At ca. 10~MB/s {\dsync}'s network throughput is only 1/10th of the theoretical maximum.
 %% The random disk I/O is the limiting factor for {\dsync}.
@@ -543,7 +515,7 @@ ZFS is not affected by this phenomenon, as ZFS employs a copy-on-write strategy 
   \includegraphics{figs/dsync/rsync-1375124511-synctime-vs-randomupdates-hdd}
   \caption{For comparison, {\tt rsync} synchronizes the same data set 6, 21, and 41 minutes, respectively.
 {\tt copy} took between 1.5 and 2~minutes.}
-  \label{fig:synctime-vs-randomupdates-hdd}
+  \label{fig:dsync:synctime-vs-randomupdates-hdd}
 \end{figure}
 
 \paragraph{RUBiS results}
@@ -559,9 +531,9 @@ Although we already observed a 5x improvement in total synchronization time over
 the gain over {\tt copy} was less impressive.
 To highlight the difference in spatial locality between the synthetic and RUBiS benchmark,
 we plotted the number of consecutive modified blocks for each;
-this is illustrated in Figure~\ref{fig:consecutive-blocks-cdf}.
+this is illustrated in Figure~\ref{fig:dsync:consecutive-blocks-cdf}.
 
-We observe that 80\% of the modifications involve only a single block (36k blocks at $x=1$ in Figure~\ref{fig:consecutive-blocks-cdf}).
+We observe that 80\% of the modifications involve only a single block (36k blocks at $x=1$ in Figure~\ref{fig:dsync:consecutive-blocks-cdf}).
 In comparison, there are no single blocks for the RUBiS benchmark.
 Every modification involves at least two consecutive blocks (1k blocks at $x=2$).
 At the other end of the spectrum,
@@ -582,7 +554,7 @@ the total number of modified blocks jumps from 2k to 15k moving from 4 to 5 cons
   \caption{Varying the percentage of modified blocks for an 8~GiB file/device.
 For comparison, {\tt rsync} synchronizes the same data set in 5, 21, and 41 minutes, respectively.
 A plain copy consistently took 1.5 minutes.}
-  \label{fig:synctime-vs-randomupdates-ssd}
+  \label{fig:dsync:synctime-vs-randomupdates-ssd}
 \end{figure}
 
 
@@ -593,11 +565,11 @@ A plain copy consistently took 1.5 minutes.}
   For the synthetic benchmark 80\% are isolated individual blocks (36k at x=1).
   The realistic benchmark shows a higher degree of spatial locality, as observed, for example,
   by the jump from 2.5k (x=3) to 15k (x=4) blocks.}
-  \label{fig:consecutive-blocks-cdf}
+  \label{fig:dsync:consecutive-blocks-cdf}
 \end{figure}
 
 Now that we have highlighted the spatial distribution of updates,
-Figure~\ref{fig:synctime-vs-blocks-rubis-hdd} illustrates the results for our RUBiS workload.
+Figure~\ref{fig:dsync:synctime-vs-blocks-rubis-hdd} illustrates the results for our RUBiS workload.
 We present numbers for the HDD case only because this workload is less constrained by the number of I/O operations per second.
 %% This time, we present numbers only for the HDD case.
 %% The numbers for SSDs are almost identical and show the same trends.
@@ -613,7 +585,7 @@ Actions that modify the database increase the modified block count.
   \includegraphics{figs/dsync/synctime-vs-blocks-rubis}
   \caption{Synchronization time for (a) {\tt copy}, (b) {\tt rsyn}c, and (c) {\tt dsync}.
 Block modifications according to the RUBiS workload.}
-  \label{fig:synctime-vs-blocks-rubis-hdd}
+  \label{fig:dsync:synctime-vs-blocks-rubis-hdd}
 \end{figure}
 
 %% Looking at each synchronization tool in isolation reveals little difference in synchronization time based on the number of modified blocks.
@@ -623,7 +595,7 @@ There should, in fact, be no difference based on the number of modifications.
 \verb+rsync+'s execution time is dominated by checksum calculations.
 %% Calculating checksums is also independent of the modified block count.
 \verb+dsync+, however, transfers only modified blocks and should show variations.
-The relationship between modified block count and synchronization time is just not discernible in Figure~\ref{fig:synctime-vs-blocks-rubis-hdd}.
+The relationship between modified block count and synchronization time is just not discernible in Figure~\ref{fig:dsync:synctime-vs-blocks-rubis-hdd}.
 Alternatively, we calculated the correlation coefficient for {\dsync} which is 0.54.
 This suggests a positive correlation between the number of modified blocks and synchronization time.
 The correlation is not perfect because factors other than the raw modified block count affect the synchronization time,
@@ -649,7 +621,7 @@ Table~\ref{tab:performance-summary} summarizes these results.
 %%       \caption{Synchronization time for (a) copy, (b) rsync, and (c) dsync.
 %% Block modifications according to the RUBiS workload.
 %% Backing storage is a spinning disk (HDD).}
-%%       \label{fig:synctime-vs-size-rubis-hdd}
+%%       \label{fig:dsync:synctime-vs-size-rubis-hdd}
 %%     \end{minipage}
 %%     &
 %%     \begin{minipage}[t]{\columnwidth}
@@ -657,7 +629,7 @@ Table~\ref{tab:performance-summary} summarizes these results.
 %%       \caption{Synchronization time for (a) copy, (b) rsync, and (c) dsync.
 %% Block modifications according to the RUBiS workload.
 %% Backing storage is a solid-state disk (SDD).}
-%%       \label{fig:synctime-vs-size-rubis-ssd}
+%%       \label{fig:dsync:synctime-vs-size-rubis-ssd}
 %%     \end{minipage}
 %%   \end{tabular}
 %% \end{figure*}
@@ -667,7 +639,7 @@ Table~\ref{tab:performance-summary} summarizes these results.
 %% \begin{figure}
 %%   \includegraphics{figs/dsync/lorem}
 %%   \caption{Impact of (1)~rsync and (2)~{\dsync} on request throughput running on the synchronization source. Throughput drops by xx \% for rsync, but only yy \% for {\dsync}.}
-%%   \label{fig:rsync-progress}
+%%   \label{fig:dsync:rsync-progress}
 %% \end{figure}
 
 %% Show impact of rsync and {\dsync} on workload running in parallel on the synchronization source/target.
@@ -681,10 +653,10 @@ Because of the homogeneous run times, we only plot three days out of the total s
 
 \verb+rsync+ is slowest, taking more than 900 seconds (15 minutes) to synchronize 32~GiB of binary data.
 The small number of updated blocks (between 1-2\%) decreases the runtime of \verb+rsync+ noticeably.
-Previously, with 10\% updated blocks \verb+rsync+ took 35 minutes (cf. Figure~\ref{fig:synctime-vs-size-hdd}) for the same data size.
+Previously, with 10\% updated blocks \verb+rsync+ took 35 minutes (cf. Figure~\ref{fig:dsync:synctime-vs-size-hdd}) for the same data size.
 {\tt copy} and {\tt blockmd5sync} finish more than twice as fast as \verb+rsync+,
 but are still considerably slower than either ZFS or {\dsync}.
-The relative order of synchronization times does not change when we swap HDDs for SSDs (Figure~\ref{fig:synctime-bar-ssd}).
+The relative order of synchronization times does not change when we swap HDDs for SSDs (Figure~\ref{fig:dsync:synctime-bar-ssd}).
 Absolute synchronization times improve for each synchronization method.
 {\tt blockmd5sync} sees the largest decrease as its performance is I/O bound on our setup:
 the SSD offers faster sequential read speeds than the HDD, 230~MB/s vs 130~MB/s.
@@ -696,7 +668,7 @@ the SSD offers faster sequential read speeds than the HDD, 230~MB/s vs 130~MB/s.
       \caption{Synchronization times for realistic block-level update patterns on HDDs.
         Lower is better.
         The results for the remaining days 3-6 are identical to the first.}
-      \label{fig:synctime-bar-hdd}
+      \label{fig:dsync:synctime-bar-hdd}
     \end{minipage}
     &
     \begin{minipage}[t]{0.45\columnwidth}
@@ -704,7 +676,7 @@ the SSD offers faster sequential read speeds than the HDD, 230~MB/s vs 130~MB/s.
       \caption{Synchronization times for realistic block-level update patterns on SSDs.
         Lower is better.
         The results for the remaining days 3-6 are identical to the first.}
-      \label{fig:synctime-bar-ssd}
+      \label{fig:dsync:synctime-bar-ssd}
     \end{minipage}
   \end{tabular}
 \end{figure*}
@@ -718,15 +690,15 @@ In fact, we believe, that {\dsync} will always be faster than \verb+rsync+.
 Our reasoning is that the operations performed by \verb+rsync+ are a superset of {\dsync}'s operations.
 \verb+rsync+ must read, transmit, and merge all the updated blocks; as does {\dsync}.
 However, to determine the updated blocks \verb+rsync+ must read \emph{every} block and compute its checksum at the source \emph{and} destination.
-As illustrated and mentioned in the capture for Figure~\ref{fig:cpu-utilization}, the computational overhead varies with the number of modified blocks.
+As illustrated and mentioned in the capture for Figure~\ref{fig:dsync:cpu-utilization}, the computational overhead varies with the number of modified blocks.
 For identical input sizes, the execution time of \verb+rsync+ grows with the number of updated blocks.
 
 The speed at which {\dsync} synchronizes depends to a large degree on the spatial distribution of the modified blocks.
-This is most visible in Figures~\ref{fig:synctime-vs-randomupdates-hdd}.
+This is most visible in Figures~\ref{fig:dsync:synctime-vs-randomupdates-hdd}.
 Even though the data volume increases by 5x, going from 10\% randomly modified blocks to 50\%,
 the synchronization takes \emph{less} time.
 For the scenarios evaluated in this paper,
-a simple copy typically (cf. Figure~\ref{fig:synctime-vs-randomupdates-hdd}, \ref{fig:synctime-vs-size-hdd}) took at least as long as {\dsync}.
+a simple copy typically (cf. Figure~\ref{fig:dsync:synctime-vs-randomupdates-hdd}, \ref{fig:dsync:synctime-vs-size-hdd}) took at least as long as {\dsync}.
 While {\dsync} may not be faster than a plain copy in all scenarios,
 it definitely reduces the volume of transmitted data.
 

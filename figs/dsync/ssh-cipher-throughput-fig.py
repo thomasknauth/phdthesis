@@ -91,4 +91,4 @@ ys = [33.388, 18.958, 116.56]
 ys = map(lambda x : 2*1024/x, ys)
 
 plot_single_figure(ys, ['aes128-ctr', 'arcfour128', '3des-cbc'],
-                   '', 'CPU util [\%]')
+                   '', 'Throughput [MB/s]')
