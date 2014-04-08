@@ -115,8 +115,8 @@ for (i, method) in enumerate(plot_order) :
 
 plot_single_figure(xs, multi_plot_ys,
                    'synctime-vs-blocks-rubis',
-                   xlabel='\# modified blocks',
-                   ylabel='synchronization time [s]',
+                   xlabel='Number of modified blocks',
+                   ylabel='Synchronization time [s]',
                    labels=plot_order)
 
 throughput_multi_ys = []
@@ -127,8 +127,8 @@ for ys in multi_plot_ys :
     throughput_multi_ys.append(tput_ys)
 
 plot_single_figure(xs, throughput_multi_ys,
-                   'tput-vs-blocks-rubis', xlabel='\# modified blocks',
-                   ylabel='throughput [MB/s]', labels=plot_order)
+                   'tput-vs-blocks-rubis', xlabel='Number of modified blocks',
+                   ylabel='Throughput [MB/s]', labels=plot_order)
 
 xs = []
 ys = []
@@ -141,8 +141,8 @@ print map(type, ys), len(ys)
 
 plot_single_figure(xs, [ys],
                    'synctime-vs-blocks-rubis-hdd-dsync',
-                   xlabel='\# modified blocks',
-                   ylabel='synchronization time [s]',
+                   xlabel='Number of modified blocks',
+                   ylabel='Synchronization time [s]',
                    labels=['dsync'])
 print np.corrcoef(xs, ys)
 

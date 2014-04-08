@@ -143,7 +143,7 @@ def customize_net_plot(plt, ax) :
 xs = map(range, map(len, multi_plot_ys))
 plot_single_figure(xs, multi_plot_ys,
                    'cpu-utilization',
-                   xlabel='time [s]',
+                   xlabel='Time [s]',
                    ylabel='CPU utilization [\%]',
                    labels=[""]*3,
                    customize=customize_cpu_plot)
@@ -159,7 +159,7 @@ for method in plot_order :
 print multi_plot_ys[0][0:10], multi_plot_ys[1][0:10]
 plot_single_figure(xs, multi_plot_ys,
                    'net-tx',
-                   xlabel='time [s]',
+                   xlabel='Time [s]',
                    ylabel='Network transmit traffic [MB/s]',
                    labels=[""]*3,
                    customize=customize_net_plot)

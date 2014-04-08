@@ -114,4 +114,4 @@ for disk in ['hdd', 'ssd'] :
             print disk, method, block_file, synctime_sec
         bars[method] = synctimes_per_blockfile
 
-    plot_single_figure(bars, disk, 'day of block-level trace', 'time [s]')
+    plot_single_figure(bars, disk, 'Day of block-level trace', 'Time [s]')

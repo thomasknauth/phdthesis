@@ -127,6 +127,6 @@ for disk in ['hdd', 'ssd'] :
 
     plot_single_figure(xs, multi_plot_ys,
                        '%s-synctime-vs-randomupdates-%s'%(filename_base, disk),
-                       xlabel='percentage randomly updated blocks',
-                       ylabel='synchronization time [min]',
+                       xlabel='Percentage randomly updated blocks',
+                       ylabel='Synchronization time [min]',
                        labels=labels)

@@ -125,13 +125,13 @@ for disk in ['hdd', 'ssd'] :
     plot_order = ['rsync', 'dsync', 'copy', 'blockmd5sync', 'zfs']
     plot_single_figure(xs, [multi_plot_ys[method] for method in plot_order],
                        '%s-synctime-vs-size-%s'%(filename_base, disk),
-                       xlabel='state size [GiB]',
-                       ylabel='synchronization time [min]',
+                       xlabel='State size [GiB]',
+                       ylabel='Synchronization time [min]',
                        labels=plot_order)
 
     plot_order.remove('rsync')
     plot_single_figure(xs, [multi_plot_ys[method] for method in plot_order],
                        '%s-synctime-vs-size-%s-without-rsync'%(filename_base, disk),
-                       xlabel='state size [GiB]',
-                       ylabel='synchronization time [min]',
+                       xlabel='State size [GiB]',
+                       ylabel='Synchronization time [min]',
                        labels=plot_order)
