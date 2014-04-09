@@ -293,15 +293,8 @@ The relative number of modified blocks is between 1\% and 2\% percent for each p
 \paragraph{Random modifications}
 
 \begin{figure*}[t]
-  \begin{tabular}{cc}
-    \begin{minipage}[t]{0.5\columnwidth}
-      \includegraphics{figs/dsync/rsync-1373558022-1375372816-synctime-vs-size-hdd}
-    \end{minipage}
-    &
-    \begin{minipage}[t]{0.5\columnwidth}
-      \includegraphics{figs/dsync/rsync-1373558022-1375372816-synctime-vs-size-hdd-without-rsync}
-    \end{minipage}
-  \end{tabular}
+  \includegraphics{figs/dsync/rsync-1373558022-1375372816-synctime-vs-size-hdd}
+  \includegraphics{figs/dsync/rsync-1373558022-1375372816-synctime-vs-size-hdd-without-rsync}
   \caption{Synchronization time for five different synchronization techniques.
     Lower is better. Data on the source and target was stored on HDD.}
   \label{fig:dsync:synctime-vs-size-hdd}
@@ -363,15 +356,8 @@ SSDs enable all other methods to finish faster.
 %% is worse than for \verb+rsync+.
 
 \begin{figure*}[t]
-  \begin{tabular}{cc}
-    \begin{minipage}[t]{0.5\columnwidth}
-      \includegraphics{figs/dsync/rsync-1373558022-1375372816-synctime-vs-size-ssd}
-    \end{minipage}
-    &
-    \begin{minipage}[t]{0.5\columnwidth}
-      \includegraphics{figs/dsync/rsync-1373558022-1375372816-synctime-vs-size-ssd-without-rsync}
-    \end{minipage}
-  \end{tabular}
+  \includegraphics{figs/dsync/rsync-1373558022-1375372816-synctime-vs-size-ssd}
+  \includegraphics{figs/dsync/rsync-1373558022-1375372816-synctime-vs-size-ssd-without-rsync}
   \caption{Synchronization time for five different synchronization techniques.
     Lower is better. Data on the source and target was stored on SSD.}
   \label{fig:dsync:synctime-vs-size-ssd}
@@ -436,27 +422,27 @@ sequentially going through the data on HDD is much faster than selectively readi
 %%   \label{fig:dsync:net-tx}
 %% \end{figure*}
 
-\begin{figure}[t]
-  \includegraphics{figs/dsync/cpu-utilization}
-  \caption{CPU utilization for a sample run of three synchronization tools.
-    100\% means all cores are busy.
-    Measurement is for the entire system including all processes/threads.
-    Includes time spent in user and kernel mode as well as waiting for I/O.}
-  \label{fig:dsync:cpu-utilization}
-\end{figure}
+% \begin{figure}[t]
+%   \includegraphics{figs/dsync/cpu-utilization}
+%   \caption{CPU utilization for a sample run of three synchronization tools.
+%     100\% means all cores are busy.
+%     Measurement is for the entire system including all processes/threads.
+%     Includes time spent in user and kernel mode as well as waiting for I/O.}
+%   \label{fig:dsync:cpu-utilization}
+% \end{figure}
 
-\begin{figure}[b]
-  \includegraphics{figs/dsync/net-tx}
-  \caption{Network transmit traffic on the sender side measured for the entire system.
-    rsync and dsync transmit about the same amount of data in total, although the effective throughput of {\tt rsync} is much lower.
-    %% copy transmits much more data than dsync and achieves throughput rates of 80~MB/s.
-  }
-  \label{fig:dsync:net-tx}
-\end{figure}
+% \begin{figure}[b]
+%   \includegraphics{figs/dsync/net-tx}
+%   \caption{Network transmit traffic on the sender side measured for the entire system.
+%     rsync and dsync transmit about the same amount of data in total, although the effective throughput of {\tt rsync} is much lower.
+%     %% copy transmits much more data than dsync and achieves throughput rates of 80~MB/s.
+%   }
+%   \label{fig:dsync:net-tx}
+% \end{figure}
 
 To better highlight the differences between the methods,
 we also present CPU and network traffic traces for three of the five methods.
-Figure~\ref{fig:dsync:cpu-utilization} shows the CPU utilization while Figure~\ref{fig:dsync:net-tx} shows the outgoing network traffic at the sender.
+Figure~\ref{fig:dsync:cpu-and-net} shows the system-wide CPU utilization and outgoing network traffic at the sender.
 The trace was collected at the sender while synchronizing 32~GiB from/to SSD.
 The CPU utilization includes the time spent in kernel and user space, as well as waiting for I/O.
 We observe that \verb+rsync+ is CPU-bound by its single-threaded rolling checksum computation.
@@ -473,6 +459,18 @@ On the other hand, it can be visually determined that {\tt copy} generates much 
 but only incurs a fraction of the network traffic.
 {\dsync}'s network throughput is limited by the random read-rate at the sender side.
 
+\begin{figure*}[t]
+  \includegraphics{figs/dsync/cpu-utilization}
+  \includegraphics{figs/dsync/net-tx}
+  \caption{System-wide CPU utilization and outgoing network traffic as measured on the synchronization source.
+    100\% CPU utilization is equivalent to all six cores completely busy.
+    Includes time spent in user and kernel mode as well as waiting for I/O.
+    rsync and dsync transmit about the same amount of data in total,
+    although the effective throughput of {\tt rsync} is much lower.
+  }
+  \label{fig:dsync:cpu-and-net}
+\end{figure*}
+
 %% Suggest:  22.5k random 4k reads~\cite{intel330ssd-specification}, about 90MiB/s,
 Even though the SSD's specification promises 22.5k random 4~KiB reads~\cite{intel330ssd-specification},
 about 90~MiB/s,
@@ -483,6 +481,13 @@ In this particular scenario {\dsync}'s performance is read-limited.
 Anything that would help with reading the modified blocks from disk faster,
 would decrease the synchronization time even further.
 
+\begin{marginfigure}
+  \includegraphics{figs/dsync/ssd-read-write-throughput}
+  \caption{The SSDs random read throughput increases markedly with the block size,
+    while sequential read throughput hardly benefits from larger block sizes.}
+  \label{figs:dsync:ssd-read-write-throughput}
+\end{marginfigure}
+
 Until now we kept the modification ratio fixed at 10\%,
 which seemed like a reasonable change rate.
 Next we explored the effect of varying the percentage of modified blocks.
@@ -491,7 +496,7 @@ The data size was fixed at 8~GiB and we randomly modified 10\%, 50\%, and 90\% p
 %%%% or did you deliberately remove a block from the random pool once it had been modified once?
 %%%% The reason for detailing this is that in the former case, as the percentage increases, 
 %%%% it's less likely that you actually changed 90% of the blocks.  
-Figure~\ref{fig:dsync:synctime-vs-randomupdates} and \ref{fig:dsync:synctime-vs-randomupdates-ssd} shows the timings for spinning and solid-state disks.
+Figure~\ref{fig:dsync:synctime-vs-randomupdates} shows the timings for spinning and solid-state disks.
 On HDD, interestingly, even though the amount of data sent across the network increases,
 the net synchronization time stays almost constant for ZFS and {\tt blockmd5sync};
 it even \emph{decreases} for {\dsync}.
@@ -527,18 +532,8 @@ ZFS is not affected by this phenomenon, as ZFS employs a copy-on-write strategy 
 %% }
 
 \begin{figure*}[t]
-  \begin{tabular}{cc}
-    \begin{minipage}[t]{0.5\columnwidth}
-      \includegraphics{figs/dsync/rsync-1375124511-synctime-vs-randomupdates-hdd}
-      %% \caption{For comparison, {\tt rsync} synchronizes the same data set in 6, 21, and 41 minutes, respectively.
-      %%   {\tt copy} took between 1.5 and 2~minutes.}
-      %% \label{fig:dsync:synctime-vs-randomupdates-hdd}
-    \end{minipage}
-    &
-    \begin{minipage}[t]{0.5\columnwidth}
-      \includegraphics{figs/dsync/rsync-1375124511-synctime-vs-randomupdates-ssd}
-    \end{minipage}
-  \end{tabular}
+  \includegraphics{figs/dsync/rsync-1375124511-synctime-vs-randomupdates-hdd}
+  \includegraphics{figs/dsync/rsync-1375124511-synctime-vs-randomupdates-ssd}
   \caption{Varying the percentage of modified blocks for an 8~GiB file/device stored on HDD (left) and SSD (right).
     For comparison, {\tt rsync} synchronizes the same data stored on SSD in 5, 21, and 41 minutes for 10\%, 50\%, and 90\% updated blocks, respectively.
     A plain copy consistently took 1.5-2.0 minutes (HDD) and 1.5 minutes (SSD).}
@@ -669,36 +664,25 @@ we used traces from a Microsoft Research~(MSR) printer server.
 The speed with which the different methods synchronize the data is identical across all days of the MSR trace.
 Because of the homogeneous run times, we only plot three days out of the total seven.
 
-\verb+rsync+ is slowest, taking more than 900 seconds (15 minutes) to synchronize 32~GiB of binary data.
+In Figure~\ref{fig:dsync:synctime-bar} we see that \verb+rsync+ is slowest,
+taking more than 900 seconds (15 minutes) to synchronize 32~GiB of binary data.
 The small number of updated blocks (between 1-2\%) decreases the runtime of \verb+rsync+ noticeably.
 Previously, with 10\% updated blocks \verb+rsync+ took 35 minutes (cf. Figure~\ref{fig:dsync:synctime-vs-size-hdd}) for the same data size.
 {\tt copy} and {\tt blockmd5sync} finish more than twice as fast as \verb+rsync+,
 but are still considerably slower than either ZFS or {\dsync}.
-The relative order of synchronization times does not change when we swap HDDs for SSDs (Figure~\ref{fig:dsync:synctime-bar-ssd}).
+The relative order of synchronization times does not change when we swap HDDs for SSDs (cf. Figure~\ref{fig:dsync:synctime-bar} left and right).
 Absolute synchronization times improve for each synchronization method.
 {\tt blockmd5sync} sees the largest decrease as its performance is I/O bound on our setup:
 the SSD offers faster sequential read speeds than the HDD, 230~MB/s vs 130~MB/s.
 
 \begin{figure*}
-  \begin{tabular}{cc}
-    \begin{minipage}[t]{0.45\columnwidth}
-      \includegraphics{figs/dsync/synctime-bar-hdd}
-      \caption{Synchronization times for realistic block-level update patterns on HDDs.
-        Lower is better.
-        The results for the remaining days 3-6 are identical to the first.}
-      \label{fig:dsync:synctime-bar-hdd}
-    \end{minipage}
-    &
-    \begin{minipage}[t]{0.45\columnwidth}
-      \includegraphics{figs/dsync/synctime-bar-ssd}
-      \caption{Synchronization times for realistic block-level update patterns on SSDs.
-        Lower is better.
-        The results for the remaining days 3-6 are identical to the first.}
-      \label{fig:dsync:synctime-bar-ssd}
-    \end{minipage}
-  \end{tabular}
+  \includegraphics{figs/dsync/synctime-bar-hdd}
+  \includegraphics{figs/dsync/synctime-bar-ssd}
+  \caption{Synchronization times for realistic block-level update patterns on HDD (left) and SSD (right).
+    Lower is better.
+    The results for the remaining days 3-6 are identical to the first.}
+  \label{fig:dsync:synctime-bar}
 \end{figure*}
-
 
 \subsection{Discussion}
 
