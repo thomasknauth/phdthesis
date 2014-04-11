@@ -476,15 +476,18 @@ Even though the SSD's specification promises 22.5k random 4~KiB reads~\cite{inte
 about 90~MiB/s,
 we are only able to read at a sustained rate of 20~MB/s at the application layer.
 Adding a loopback device to the configuration, reduces the application layer read throughput by about another 5~MB/s.
-This explains why {\dsync}'s sender transmits at 17~MB/s.
+We confirmed these observations by measuring the SSD's random and sequential throughput for varying block sizes.
+As Figure~\ref{figs:dsync:ssd-read-write-throughput} shows, the random throughput only begins to approach the sequential throughput for block sizes of 1~MiB and larger.
+Because {\dsync} currently operates at a granularity of 4~KiB blocks,
+this explains why {\dsync}'s sender transmits at a seemingly low 17~MB/s.
 In this particular scenario {\dsync}'s performance is read-limited.
 Anything that would help with reading the modified blocks from disk faster,
 would decrease the synchronization time even further.
 
 \begin{marginfigure}
-  \includegraphics{figs/dsync/ssd-read-write-throughput}
+  \includegraphics{figs/dsync/20140410T115244-ssd-read-write-throughput}
   \caption{The SSDs random read throughput increases markedly with the block size,
-    while sequential read throughput hardly benefits from larger block sizes.}
+    while sequential read throughput shows little dependence on the block sizes.}
   \label{figs:dsync:ssd-read-write-throughput}
 \end{marginfigure}
 
@@ -492,10 +495,8 @@ Until now we kept the modification ratio fixed at 10\%,
 which seemed like a reasonable change rate.
 Next we explored the effect of varying the percentage of modified blocks.
 The data size was fixed at 8~GiB and we randomly modified 10\%, 50\%, and 90\% percent of the blocks.
-%%%% Question:  Did you track which blocks were modified, i.e. could a block be modified twice,
-%%%% or did you deliberately remove a block from the random pool once it had been modified once?
-%%%% The reason for detailing this is that in the former case, as the percentage increases, 
-%%%% it's less likely that you actually changed 90% of the blocks.  
+We ensured that each block was written at most once, i.e.,
+we randomly picked blocks from the pool of available blocks without replacement.
 Figure~\ref{fig:dsync:synctime-vs-randomupdates} shows the timings for spinning and solid-state disks.
 On HDD, interestingly, even though the amount of data sent across the network increases,
 the net synchronization time stays almost constant for ZFS and {\tt blockmd5sync};
@@ -504,8 +505,58 @@ Conversely, on SSD, synchronization takes longer with a larger number of modifie
 although only minimally so for ZFS.
 We believe the increase for {\dsync} and {\tt blockmd5sync} is due to a higher number of block-level re-writes.
 Updating a block of flash memory is expensive and often done in units larger than 4~KiB~\cite{cornwell2012anatomy}.
-ZFS is not affected by this phenomenon, as ZFS employs a copy-on-write strategy which turns random into sequential writes.
+ZFS is not affected by this phenomenon, as ZFS employs a copy-on-write strategy which turns random into sequential writes~\cite{zfs-last-word}.
 %% see, for example, http://www.slideshare.net/jarodwang/zfs-the-last-word-in-filesystems
+
+Because for some configurations {\tt rsync} takes an order of magnitude longer to run than the other methods,
+we provide a separate figure to illustrate {\tt rsync}'s runtime behavior.
+In Figure~\ref{figs:dsync:rsync-vs-updaterate} we see that as the percentage of changed blocks grows,
+{\tt rsync}'s runtime also increases linearly.
+In this particular case, the time to synchronize a single 8~GiB file increases from 390 seconds for 10\% updated blocks to 2400 seconds for 90\% updated blocks.
+As already pointed out by rsync's inventor in his doctoral thesis,
+rsync's performance decreases for very large files~\cite{tridgell1999efficient}.
+What is interesting here is that the performance is also related to the number of changes.
+
+While we would expect the synchronization time to increase because more data must be transferred,
+the increase is disproportionally larger given the available transfer bandwidth.
+The actual reason is related to the number of successfully matched blocks.
+If the files are similar, many blocks will match and must not be transferred.
+Also, for each matched block, the sender does not need to compute any checksums, weak or strong,
+for the next $S$ bytes of the input file,
+where $S$ is the block size.
+Skipping a whole block is especially beneficial for large files because of the high expected rate of \emph{false alarms}, i.e.,
+a matching weak checksum with a mismatching strong checksum.
+In the worst case, rsync computes a weak and strong checksum for each byte of a single block.
+The worst case computational complexity may thus be $S$ times higher than the best case complexity:
+computing $S$ weak and strong checksums instead of a single weak and strong checksum.
+
+% Our explanation of this behavior is as follows:
+% to inexpensively detect identical blocks, rsync uses a weak checksum,
+% which is cheap to compute but may result in false positives.
+% If two blocks have a matching weak checksum,
+% the match must be confirmed by calculating and comparing their strong checksums.
+% Only if the strong checksums match too, are the blocks considered identical.
+% In the general case, this works as intended: if the weak checksum reports a match,
+% the strong checksum will confirm it.
+% Only rarely will the weak checksum result in a \emph{false alarm}, i.e.,
+% a case where the weak checksum matches but the strong checksum does not.
+% As an interesting side note, it is worth pondering that even the strong checksum does not provide a 100\% guarantee,
+% but only a very high probability that the blocks are indeed identical.
+
+% The linear increase in {\tt rsync}'s runtime is directly related to the frequency with which strong checksums must be computed.
+% The probability of two random blocks having matching weak checksums grows as the file size grows.
+% However, the more parts of a file have changed,
+% the less likely it is that the strong checksum of two blocks with a matching weak checksum is also matches.
+% To summarize: the false positive rate of the weak checksum grows with the file's size.
+% Combined with the fact that large portions of the file have changed,
+% this degrades {\tt rsync}'s performance noticeably because many more strong checksums must be calculated.
+
+\begin{marginfigure}
+\includegraphics{figs/dsync/1375124511-rsync-vs-updaterate}
+\caption{rsync's runtime directly depends on how different the source and destination are:
+the more they deviate, the longer it takes rsync to update the destination.}
+\label{figs:dsync:rsync-vs-updaterate}
+\end{marginfigure}
 
 %% The CPU utilization of copy is more erratic than both \verb+rsync+'s and dsync's.
 %% The performance of copy is bound by the sequential disk read speed.
@@ -557,7 +608,8 @@ this is illustrated in Figure~\ref{fig:dsync:consecutive-blocks-cdf}.
 
 We observe that 80\% of the modifications involve only a single block (36k blocks at $x=1$ in Figure~\ref{fig:dsync:consecutive-blocks-cdf}).
 In comparison, there are no single blocks for the RUBiS benchmark.
-Every modification involves at least two consecutive blocks (1k blocks at $x=2$).
+Every modification involves at least two consecutive blocks, i.e.,
+the curve labeled \emph{realistic} only starts at $x=2$ with a y-value of about 1000.
 At the other end of the spectrum,
 the longest run of consecutively modified blocks is 639 for the RUBiS benchmarks.
 Randomly updated blocks rarely yield more than 5 consecutively modified blocks.
