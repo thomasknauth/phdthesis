@@ -42,7 +42,7 @@ def plot_single_figure(xs, ys) :
     for key in ys.keys() :
         print type(ys[key]), ys[key]
         ys_avg = map(np.average, ys[key])
-        plt.plot(xs, ys_avg, label=key, linewidth=0.5)
+        plt.plot(xs, ys_avg, label=key, linewidth=0.5, marker='x', markersize=3)
 
     # turn off ticks where there is no spine
     ax1.set_xscale('log')
