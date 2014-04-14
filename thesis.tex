@@ -15,14 +15,14 @@
 %
 %-----------------------------------------------------------------------------
 
-\documentclass{tufte-book}
+\documentclass[a4paper]{tufte-book}
+
 %% \bibpunct{[}{]}{,}{a}{}{;}
 
 % force pdflatex to use A4 paper
 \setlength{\pdfpagewidth}{210mm}
 \setlength{\pdfpageheight}{297mm}
 
-%\usepackage[numbers]{natbib}
 %\usepackage[pdftex]{graphicx}
 %\usepackage{amsmath}
 %\usepackage{color}
@@ -56,6 +56,11 @@
 \begin{document}
 
 \newcommand{\high}[1]{{\color{red}#1}}
+
+%% Use these to switch from tufte-book to book document class.
+%% \usepackage[numbers]{natbib}
+%% \newcommand{\newthought}[1]{#1}
+%% \newenvironment{marginfigure}[0]{\begin{figure}}{\end{figure}}
 
 \maketitle
 \tableofcontents
@@ -111,6 +116,9 @@ New related work:
 % \input{../cgc2013/conclusion.tex}
 
 \newcommand{\sn}{DreamServer}
+\input{ch_dream_intro.tex}
+\input{ch_dream_problem.tex}
+\input{ch_dream_arch.tex}
 % \input{../dreamserver/tex/vee2014/intro.tex}
 % \input{../dreamserver/tex/vee2014/problem.tex}
 % \input{../dreamserver/tex/vee2014/arch.tex}

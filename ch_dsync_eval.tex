@@ -477,7 +477,7 @@ about 90~MiB/s,
 we are only able to read at a sustained rate of 20~MB/s at the application layer.
 Adding a loopback device to the configuration, reduces the application layer read throughput by about another 5~MB/s.
 We confirmed these observations by measuring the SSD's random and sequential throughput for varying block sizes.
-As Figure~\ref{figs:dsync:ssd-read-write-throughput} shows, the random throughput only begins to approach the sequential throughput for block sizes of 1~MiB and larger.
+As Figure~\ref{fig:dsync:ssd-read-write-throughput} shows, the random throughput only begins to approach the sequential throughput for block sizes of 1~MiB and larger.
 Because {\dsync} currently operates at a granularity of 4~KiB blocks,
 this explains why {\dsync}'s sender transmits at a seemingly low 17~MB/s.
 In this particular scenario {\dsync}'s performance is read-limited.
@@ -488,8 +488,17 @@ would decrease the synchronization time even further.
   \includegraphics{figs/dsync/20140410T115244-ssd-read-write-throughput}
   \caption{The SSDs random read throughput increases markedly with the block size,
     while sequential read throughput shows little dependence on the block sizes.}
-  \label{figs:dsync:ssd-read-write-throughput}
+  \label{fig:dsync:ssd-read-write-throughput}
 \end{marginfigure}
+
+\begin{figure*}[t]
+  \includegraphics{figs/dsync/rsync-1375124511-synctime-vs-randomupdates-hdd}
+  \includegraphics{figs/dsync/rsync-1375124511-synctime-vs-randomupdates-ssd}
+  \caption{Varying the percentage of modified blocks for an 8~GiB file/device stored on HDD (left) and SSD (right).
+    For comparison, {\tt rsync} synchronizes the same data stored on SSD in 5, 21, and 41 minutes for 10\%, 50\%, and 90\% updated blocks, respectively.
+    A plain copy consistently took 1.5-2.0 minutes (HDD) and 1.5 minutes (SSD).}
+  \label{fig:dsync:synctime-vs-randomupdates}
+\end{figure*}
 
 Until now we kept the modification ratio fixed at 10\%,
 which seemed like a reasonable change rate.
@@ -510,7 +519,7 @@ ZFS is not affected by this phenomenon, as ZFS employs a copy-on-write strategy 
 
 Because for some configurations {\tt rsync} takes an order of magnitude longer to run than the other methods,
 we provide a separate figure to illustrate {\tt rsync}'s runtime behavior.
-In Figure~\ref{figs:dsync:rsync-vs-updaterate} we see that as the percentage of changed blocks grows,
+In Figure~\ref{fig:dsync:rsync-vs-updaterate} we see that as the percentage of changed blocks grows,
 {\tt rsync}'s runtime also increases linearly.
 In this particular case, the time to synchronize a single 8~GiB file increases from 390 seconds for 10\% updated blocks to 2400 seconds for 90\% updated blocks.
 As already pointed out by rsync's inventor in his doctoral thesis,
@@ -555,7 +564,7 @@ computing $S$ weak and strong checksums instead of a single weak and strong chec
 \includegraphics{figs/dsync/1375124511-rsync-vs-updaterate}
 \caption{rsync's runtime directly depends on how different the source and destination are:
 the more they deviate, the longer it takes rsync to update the destination.}
-\label{figs:dsync:rsync-vs-updaterate}
+\label{fig:dsync:rsync-vs-updaterate}
 \end{marginfigure}
 
 %% The CPU utilization of copy is more erratic than both \verb+rsync+'s and dsync's.
@@ -581,15 +590,6 @@ the more they deviate, the longer it takes rsync to update the destination.}
 %%   82946 & prn\_1\_06.csv \\
 %% \end{tabular}
 %% }
-
-\begin{figure*}[t]
-  \includegraphics{figs/dsync/rsync-1375124511-synctime-vs-randomupdates-hdd}
-  \includegraphics{figs/dsync/rsync-1375124511-synctime-vs-randomupdates-ssd}
-  \caption{Varying the percentage of modified blocks for an 8~GiB file/device stored on HDD (left) and SSD (right).
-    For comparison, {\tt rsync} synchronizes the same data stored on SSD in 5, 21, and 41 minutes for 10\%, 50\%, and 90\% updated blocks, respectively.
-    A plain copy consistently took 1.5-2.0 minutes (HDD) and 1.5 minutes (SSD).}
-  \label{fig:dsync:synctime-vs-randomupdates}
-\end{figure*}
 
 \paragraph{RUBiS results}
 
@@ -677,7 +677,6 @@ is {\dsync}.
 That is a 66x improvement over {\tt copy} and more than 100x faster than \verb+rsync+.
 {\dsync} reduces the network traffic to a minimum, like \verb+rsync+,
 while being 100x faster.
-Table~\ref{tab:performance-summary} summarizes these results.
 
 %% \begin{figure*}
 %%   \begin{tabular}{cc}
@@ -722,8 +721,7 @@ The small number of updated blocks (between 1-2\%) decreases the runtime of \ver
 Previously, with 10\% updated blocks \verb+rsync+ took 35 minutes (cf. Figure~\ref{fig:dsync:synctime-vs-size-hdd}) for the same data size.
 {\tt copy} and {\tt blockmd5sync} finish more than twice as fast as \verb+rsync+,
 but are still considerably slower than either ZFS or {\dsync}.
-The relative order of synchronization times does not change when we swap HDDs for SSDs (cf. Figure~\ref{fig:dsync:synctime-bar} left and right).
-Absolute synchronization times improve for each synchronization method.
+The relative order of synchronization times does not change when we swap HDDs for SSDs (cf. Figure~\ref{fig:dsync:synctime-bar} left and right), while absolute synchronization times improve for each method.
 {\tt blockmd5sync} sees the largest decrease as its performance is I/O bound on our setup:
 the SSD offers faster sequential read speeds than the HDD, 230~MB/s vs 130~MB/s.
 
@@ -744,8 +742,12 @@ In fact, we believe, that {\dsync} will always be faster than \verb+rsync+.
 Our reasoning is that the operations performed by \verb+rsync+ are a superset of {\dsync}'s operations.
 \verb+rsync+ must read, transmit, and merge all the updated blocks; as does {\dsync}.
 However, to determine the updated blocks \verb+rsync+ must read \emph{every} block and compute its checksum at the source \emph{and} destination.
-As illustrated and mentioned in the capture for Figure~\ref{fig:dsync:cpu-utilization}, the computational overhead varies with the number of modified blocks.
-For identical input sizes, the execution time of \verb+rsync+ grows with the number of updated blocks.
+But the file's size not the only factor determining {\tt rsync}'s runtime.
+While we expect large files to take more time to synchronize than small files,
+the file's divergence also influences the algorithmic overhead.
+As illustrated in Figure~\ref{fig:dsync:rsync-vs-updaterate},
+{\tt rsync}'s computational overhead grows with the number of updated blocks.
+Large files with only a few changes synchronize much faster than identically sized, but very dissimilar files.
 
 The speed at which {\dsync} synchronizes depends to a large degree on the spatial distribution of the modified blocks.
 This is most visible in Figure~\ref{fig:dsync:synctime-vs-randomupdates} (left).
