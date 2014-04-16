@@ -742,11 +742,11 @@ In fact, we believe, that {\dsync} will always be faster than \texttt{rsync}.
 Our reasoning is that the operations performed by \texttt{rsync} are a superset of {\dsync}'s operations.
 \texttt{rsync} must read, transmit, and merge all the updated blocks; as does {\dsync}.
 However, to determine the updated blocks \texttt{rsync} must read \emph{every} block and compute its checksum at the source \emph{and} destination.
-But the file's size not the only factor determining \texttt{rsync}'s runtime.
+But the file's size is not the only factor determining \texttt{rsync}'s runtime.
 While we expect large files to take more time to synchronize than small files,
-the file's divergence also influences the algorithmic overhead.
+the file's divergence also influences the computational overhead.
 As illustrated in Figure~\ref{fig:dsync:rsync-vs-updaterate},
-\texttt{rsync}'s computational overhead grows with the number of updated blocks.
+\texttt{rsync}'s synchronization time grows with the number of updated blocks.
 Large files with only a few changes synchronize much faster than identically sized, but very dissimilar files.
 
 The speed at which {\dsync} synchronizes depends to a large degree on the spatial distribution of the modified blocks.
