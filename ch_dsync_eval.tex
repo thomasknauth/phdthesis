@@ -24,8 +24,8 @@ Putting a loopback device on the file, impose some noticeable CPU overhead for t
 \subsection{Synchronization tools}
 
 We compare {\dsync} with four other synchronization methods:
-(a)~\texttt{copy}, (b)~\verb+rsync+, (c)~\texttt{blockmd5sync}, (d)~ZFS send/receive.
-\texttt{blockmd5sync} is our custom implementation of a lightweight \verb+rsync+.
+(a)~\texttt{copy}, (b)~\texttt{rsync}, (c)~\texttt{blockmd5sync}, (d)~ZFS send/receive.
+\texttt{blockmd5sync} is our custom implementation of a lightweight \texttt{rsync}.
 In the following, we describe each tool in more detail.
 
 \newthought{The tool scp}, short for secure copy,
@@ -78,14 +78,14 @@ While rsync and scp share the same transport mechanism,
 rsync is much smarter than scp when it comes to minimizing the amount of information exchanged to synchronize the two directories.
 To this end, rsync employs several heuristics:
 for example, two files are assumed unchanged if their modification time stamp and size match.
-For potentially updated files, \verb+rsync+ computes block-wise checksums at the source and destination.
+For potentially updated files, \texttt{rsync} computes block-wise checksums at the source and destination.
 In addition to block-wise checksums, the sender computes rolling checksums.
-This allows \verb+rsync+ to efficiently handle shifted content, e.g., a line deleted from a configuration file.
+This allows \texttt{rsync} to efficiently handle shifted content, e.g., a line deleted from a configuration file.
 However, for binary files the checksum computation and detection of shifted content creates a huge computational overhead.
 For example, computing the non-overlapping checksums for a single 32~GiB input file takes more than 8 minutes on our test setup.
 The interested reader can find an in-depth description of the rsync algorithm in~\citet{tridgell1996rsync}.
 
-While \verb+rsync+ does an excellent job at minimizing the amount of data transferred to synchronize two files,
+While \texttt{rsync} does an excellent job at minimizing the amount of data transferred to synchronize two files,
 we posit that an increase in transferred data is acceptable if it reduces the synchronization time.
 rsync was initially developed with high latency and low bandwidth links in mind.
 At least within a single data center links are low latency and high bandwidth,
@@ -111,7 +111,7 @@ For example, if the block size $B$ is 4~KiB, our algorithm splits a 32~GiB input
 We implemented this lightweight rsync alternative as a mix of Python and bash scripts.
 Checksum computation is interleaved with the transmission of modified blocks to speed up the whole process.
 We do not claim our implementation is the most efficient,
-but the performance advantages over \verb+rsync+ will become apparent in the evaluation section.
+but the performance advantages over \texttt{rsync} will become apparent in the evaluation section.
 As a lower bound on the synchronization speed,
 we expect blockmd5sync to take as long as the initial phase of rsync.
 During its initial phase, rsync computes checksums for non-overlapping blocks at the destination.
@@ -166,7 +166,7 @@ While being file-system agnostic makes {\dsync} more versatile,
 exactly because it requires no file-system specific knowledge,
 it also constrains the operation of {\dsync} at the same time.
 All the file-system level meta-data, e.g., modification time stamps,
-which are available to tools like, e.g., \verb+rsync+,
+which are available to tools like, e.g., \texttt{rsync},
 are unavailable to {\dsync}.
 The synchronization target is tacitly assumed to be older than the source.
 
@@ -306,12 +306,12 @@ The first set of results is shown in Figure~\ref{fig:dsync:synctime-vs-size-hdd}
 First of all,
 we observe that the synchronization time increases linearly with the data set size;
 irrespective of the synchronization method.
-Second, \verb+rsync+ takes longest to synchronize, followed by \texttt{blockmd5sync} on HDD and \texttt{copy} on SSD.
+Second, \texttt{rsync} takes longest to synchronize, followed by \texttt{blockmd5sync} on HDD and \texttt{copy} on SSD.
 \texttt{copy}, ZFS, and {\dsync} are fastest on HDD and show similar performance.
 On SSD, {\dsync} and \texttt{blockmd5sync} are fastest, with ZFS being faster than \texttt{copy}, but not as fast as {\dsync} and \texttt{blockmd5sync}.
 With larger data sizes, the performance difference is more markedly:
 for example, at 32~GiB {\dsync}, \texttt{copy}, and ZFS perform almost identically (on HDD),
-while \verb+rsync+ takes almost five times as long (420 vs. 2000 seconds).
+while \texttt{rsync} takes almost five times as long (420 vs. 2000 seconds).
 To our surprise, copying the entire state is sometimes as fast as or even slightly faster than extracting and merging the differences.
 Again at 32~GiB, for example, \texttt{copy} takes about 400 seconds,
 compared with 400 seconds for {\dsync} and 420 seconds for ZFS.
@@ -320,7 +320,7 @@ We concluded that the random I/O operations were inhibiting {\dsync} performance
 % to really shine.
 Hence, we performed a second set of benchmarks where we used SSDs instead of HDDs.
 The results are shown in Figure~\ref{fig:dsync:synctime-vs-size-ssd}.
-While the increased random I/O performance of SSDs does not matter for \verb+rsync+,
+While the increased random I/O performance of SSDs does not matter for \texttt{rsync},
 its synchronization time is identical to the HDD benchmark,
 SSDs enable all other methods to finish faster.
 {\dsync}'s time to synchronize 32~GiB drops from 400~s on HDD to only 220~s on SSD.
@@ -328,7 +328,7 @@ SSDs enable all other methods to finish faster.
 %% Given the synchronization times and knowing the input data size,
 %% we can calculate the throughput.
 %% Note, however, that throughput is defined in terms of how long it takes to processes a certain amount of input data.
-%% In the case of \verb+rsync+ and copy the input data is read completely exactly once.
+%% In the case of \texttt{rsync} and copy the input data is read completely exactly once.
 %% So the definition of throughput is intuitively valid.
 %% For {\dsync} though, only the modified parts are read and transmitted.
 %% That is, the size of processed data is smaller than the total size.
@@ -347,13 +347,13 @@ SSDs enable all other methods to finish faster.
 %% Our CPU cannot encrypt more than 35~MB of data per second.
 %% Switching to a cheaper encryption, e.g., arcfour,
 %% or abandoning encryption altogether would increase the throughput.
-%% \verb+rsync+'s throughput is 20~MB/s for data sizes up to 4~GB,
+%% \texttt{rsync}'s throughput is 20~MB/s for data sizes up to 4~GB,
 %% but drops to 10~MB/s and less for larger data sets.
-%% \verb+rsync+ is also CPU-bound due to its checksum computation.
+%% \texttt{rsync} is also CPU-bound due to its checksum computation.
 %% Throughput for \verb+dsync+ as defined by the input data size is equivalent to copy's throughput.
 %% If throughput is calculated based on the data's transfer size,
 %% {\dsync}'s throughput with ca. 4~MB/s,
-%% is worse than for \verb+rsync+.
+%% is worse than for \texttt{rsync}.
 
 \begin{figure*}[t]
   \includegraphics{figs/dsync/rsync-1373558022-1375372816-synctime-vs-size-ssd}
@@ -445,15 +445,15 @@ we also present CPU and network traffic traces for three of the five methods.
 Figure~\ref{fig:dsync:cpu-and-net} shows the system-wide CPU utilization and outgoing network traffic at the sender.
 The trace was collected at the sender while synchronizing 32~GiB from/to SSD.
 The CPU utilization includes the time spent in kernel and user space, as well as waiting for I/O.
-We observe that \verb+rsync+ is CPU-bound by its single-threaded rolling checksum computation.
-Up to $t=500$ the \verb+rsync+ sender process is idle,
+We observe that \texttt{rsync} is CPU-bound by its single-threaded rolling checksum computation.
+Up to $t=500$ the \texttt{rsync} sender process is idle,
 while one core on the receiver-side computes checksums (not visible in the graph).
-During \verb+rsync+'s second phase, one core, on our 6-core benchmark machine,
+During \texttt{rsync}'s second phase, one core, on our 6-core benchmark machine,
 is busy computing and comparing checksums for the remaining 1400~s (23~min).
 The network traffic during that time is minimal at less than 5~MB/s.
 \texttt{copy}'s execution profile taxes the CPU much less:
 utilization oscillates between 0\% and 15\%.
-On the other hand, it can be visually determined that \texttt{copy} generates much more traffic volume than either \verb+rsync+ or {\dsync}.
+On the other hand, it can be visually determined that \texttt{copy} generates much more traffic volume than either \texttt{rsync} or {\dsync}.
 \texttt{copy} generates about 90~MB/s of network traffic on average.
 {\dsync}'s execution profile uses double the CPU power of \texttt{copy},
 but only incurs a fraction of the network traffic.
@@ -567,7 +567,7 @@ the more they deviate, the longer it takes rsync to update the destination.}
 \label{fig:dsync:rsync-vs-updaterate}
 \end{marginfigure}
 
-%% The CPU utilization of copy is more erratic than both \verb+rsync+'s and dsync's.
+%% The CPU utilization of copy is more erratic than both \texttt{rsync}'s and dsync's.
 %% The performance of copy is bound by the sequential disk read speed.
 %% Looking at the network traffic, Figure~\ref{fig:dsync:net-tx},
 %% it is evident that copy uses a lot more network bandwidth than either {\dsync} or rsync.
@@ -600,7 +600,7 @@ the more they deviate, the longer it takes rsync to update the destination.}
 
 We argued earlier,
 that a purely synthetic workload of random block modifications artificially constrains the performance of {\dsync}.
-Although we already observed a 5x improvement in total synchronization time over \verb+rsync+,
+Although we already observed a 5x improvement in total synchronization time over \texttt{rsync},
 the gain over \texttt{copy} was less impressive.
 To highlight the difference in spatial locality between the synthetic and RUBiS benchmark,
 we plotted the number of consecutive modified blocks for each;
@@ -657,7 +657,7 @@ Block modifications according to the RUBiS workload.}
 The synchronization time shows little variation between runs of the same method.
 \texttt{copy} transfers the entire 11~GiB of data irrespective of actual modifications.
 There should, in fact, be no difference based on the number of modifications.
-\verb+rsync+'s execution time is dominated by checksum calculations.
+\texttt{rsync}'s execution time is dominated by checksum calculations.
 %% Calculating checksums is also independent of the modified block count.
 \verb+dsync+, however, transfers only modified blocks and should show variations.
 The relationship between modified block count and synchronization time is just not discernible in Figure~\ref{fig:dsync:synctime-vs-blocks-rubis-hdd}.
@@ -669,13 +669,13 @@ e.g., the spatial locality of updates.
 %% Hence, the correlation between synchronization duration and modified block count for {\dsync} is not perfect.
 
 The performance in absolute numbers is as follows:
-\verb+rsync+, which is slowest, takes around 320 seconds to synchronize the virtual machine disk.
+\texttt{rsync}, which is slowest, takes around 320 seconds to synchronize the virtual machine disk.
 The runner up, \texttt{copy}, takes 200 seconds.
 The clear winner,
 with an average synchronization time of about 3 seconds,
 is {\dsync}.
-That is a 66x improvement over \texttt{copy} and more than 100x faster than \verb+rsync+.
-{\dsync} reduces the network traffic to a minimum, like \verb+rsync+,
+That is a 66x improvement over \texttt{copy} and more than 100x faster than \texttt{rsync}.
+{\dsync} reduces the network traffic to a minimum, like \texttt{rsync},
 while being 100x faster.
 
 %% \begin{figure*}
@@ -715,11 +715,11 @@ we used traces from a Microsoft Research~(MSR) printer server.
 The speed with which the different methods synchronize the data is identical across all days of the MSR trace.
 Because of the homogeneous run times, we only plot three days out of the total seven.
 
-In Figure~\ref{fig:dsync:synctime-bar} we see that \verb+rsync+ is slowest,
+In Figure~\ref{fig:dsync:synctime-bar} we see that \texttt{rsync} is slowest,
 taking more than 900 seconds (15 minutes) to synchronize 32~GiB of binary data.
-The small number of updated blocks (between 1-2\%) decreases the runtime of \verb+rsync+ noticeably.
-Previously, with 10\% updated blocks \verb+rsync+ took 35 minutes (cf. Figure~\ref{fig:dsync:synctime-vs-size-hdd}) for the same data size.
-\texttt{copy} and \texttt{blockmd5sync} finish more than twice as fast as \verb+rsync+,
+The small number of updated blocks (between 1-2\%) decreases the runtime of \texttt{rsync} noticeably.
+Previously, with 10\% updated blocks \texttt{rsync} took 35 minutes (cf. Figure~\ref{fig:dsync:synctime-vs-size-hdd}) for the same data size.
+\texttt{copy} and \texttt{blockmd5sync} finish more than twice as fast as \texttt{rsync},
 but are still considerably slower than either ZFS or {\dsync}.
 The relative order of synchronization times does not change when we swap HDDs for SSDs (cf. Figure~\ref{fig:dsync:synctime-bar} left and right), while absolute synchronization times improve for each method.
 \texttt{blockmd5sync} sees the largest decrease as its performance is I/O bound on our setup:
@@ -736,12 +736,12 @@ the SSD offers faster sequential read speeds than the HDD, 230~MB/s vs 130~MB/s.
 
 \subsection{Discussion}
 
-One interesting question to ask is if there exist cases where {\dsync} performs worse than \verb+rsync+.
-For the scenarios investigated in this study {\dsync} always outperformed \verb+rsync+ by a significant margin.
-In fact, we believe, that {\dsync} will always be faster than \verb+rsync+.
-Our reasoning is that the operations performed by \verb+rsync+ are a superset of {\dsync}'s operations.
-\verb+rsync+ must read, transmit, and merge all the updated blocks; as does {\dsync}.
-However, to determine the updated blocks \verb+rsync+ must read \emph{every} block and compute its checksum at the source \emph{and} destination.
+One interesting question to ask is if there exist cases where {\dsync} performs worse than \texttt{rsync}.
+For the scenarios investigated here, {\dsync} always outperformed \texttt{rsync} by a significant margin.
+In fact, we believe, that {\dsync} will always be faster than \texttt{rsync}.
+Our reasoning is that the operations performed by \texttt{rsync} are a superset of {\dsync}'s operations.
+\texttt{rsync} must read, transmit, and merge all the updated blocks; as does {\dsync}.
+However, to determine the updated blocks \texttt{rsync} must read \emph{every} block and compute its checksum at the source \emph{and} destination.
 But the file's size not the only factor determining \texttt{rsync}'s runtime.
 While we expect large files to take more time to synchronize than small files,
 the file's divergence also influences the algorithmic overhead.
