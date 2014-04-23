@@ -1,0 +1,319 @@
+\subsection{Software Defined Networking}
+\label{sec:dream:arch:sdn}
+
+\begin{figure}
+\begin{center}
+  \includegraphics{figs/sloth/arch-single-column}
+  \caption{The {\sn} architecture.
+Client network traffic arrives at the router (1),
+which forwards the traffic (2) to the final destination if it is up and running (5).
+Otherwise, the switches contact the controller (3) which resumes the destination VM (4).
+Once the VM is up again, the traffic is finally forwarded as usual (5).
+}
+  \label{fig:sloth:arch}
+\end{center}
+\end{figure}
+
+The architecture for our {\sn} prototype consists of an OpenFlow switch, an OpenFlow controller,
+and a set of servers functioning as virtual machine hosts.
+While it is possible to also control physical servers with {\sn},
+we are currently focusing only on managing virtual machines.
+The goal is to \emph{suspend} VMs deemed idle and to \emph{resume} them on incoming network traffic.
+Because we target virtualized resources in a data center,
+using network activity to determine (in)activity of the VM is reasonable.
+Previous work, focusing on consolidation of idle desktop machines,
+used user input, or the absence thereof, to determine idleness~\cite{bila2012jettison}.
+However, this technique is not applicable to virtual machines hosted in a data center.
+
+\subsection{Suspending VMs}
+
+The OpenFlow controller suspends VMs as a result of expired flow entries.
+Whenever a flow entry on an OpenFlow switch expires,
+the switch sends a \emph{flow removed} message to the controller.
+Besides explicitly removing flow entries,
+a switch purges flow entries automatically because either one of two associated timers expired.
+Each entry can have a hard or idle timeout associated with it.
+As the name suggests, the idle timeout triggers a flow expiration after $n$ seconds of inactivity, i.e.,
+the switch has not forwarded any traffic related to this entry.
+The hard timeout, on the other hand, lets a flow expire $n$ seconds after its installation,
+irrespective of activity.
+
+For now, we always set the hard timeout to 0 as it has no purpose for us,
+but may reconsider this in the future in the light of different constraints~\cite{zarek2012timeouts}.
+The idle timeout is a configurable parameter which directly affects how frequently VMs are put to sleep.
+Setting a low idle timeout, e.g., 60 seconds, translates into an aggressive suspension policy,
+potentially also exploiting short lived idle intervals.
+A more conservative idle timeout of, say, 5 minutes,
+reduces the number of suspend/resume cycles.
+
+For busy switches, idle timeouts measured in minutes may be infeasible.
+In this case, a two-stage expiration process is possible.
+The flow entries are installed with a short lived idle timeout.
+After all flow entries, incoming and outgoing, for a VM are expired,
+the controller itself starts a countdown.
+If the countdown reaches 0, the VM is suspended.
+Alternatively, the countdown is aborted when a new flow entry for the corresponding VM is installed.
+
+Note, that a flow removal message does not automatically mean that the corresponding VM will be suspended.
+Because a VM can have multiple flows directed to it,
+only when removing the last flow, originating or pointing towards the VM, is removed,
+is the VM suspended.
+The idle timeout can be configured on a per-VM basis.
+If domain-specific knowledge or historic information exists,
+it can be used to adapt the idle timeout to the specific workload serviced by the VM.
+In this way, the number of suspend/resume cycles can be fine tuned.
+
+\subsection{Resuming VMs}
+
+Analogous to suspending VMs based on flow removal messages,
+the controller resumes VMs on \emph{packet-in} messages.
+When the switch receives a packet for which no flow entry exists,
+the switch sends a \emph{packet-in} message to the OpenFlow controller.
+A missing flow entry, in our use case, is synonymous with the corresponding destination VM sleeping.
+That is, before pushing a flow entry to the switch and forwarding the packet,
+the controller must wake up the VM.
+In fact, the controller could not install a flow at this point,
+because the port on the Open vSwitch belonging to the VM does not even exists at this point.
+Instead of pushing a flow entry,
+the controller puts the packet into a FIFO queue and issues a command to resume the VM.
+
+Bringing the VM up takes anywhere from less than a second, in the best case,
+to a few seconds.
+Subsequent packets, arriving while the VM is resuming, are queued without issuing another wake up command to the VM host.
+
+The controller realizes that the VM is up again by looking out for gratuitous ARP messages originating from the VM.
+This is a common feature of virtual machine monitors to help with re-establishing network connectivity after, e.g., a migration.
+Migrating a VM between different physical hosts,
+likely also changes the physical switch ports the VM is reachable on.
+Gratuitous ARP messages proactively inform the network infrastructure about the changed topology.
+The gratuitous ARP broadcast is visible to the controller as a packet-in message.
+Now that the VM is up,
+the controller forwards any queued packets to it.
+
+\subsection{Implementation Details}
+
+We implemented our prototype using the well-known OpenFlow controller \emph{Floodlight}~\cite{floodlight}.
+Floodlight is written in Java and follows an event-driven and staged execution pattern.
+The core functionality can be extended by writing and registering custom \emph{modules}.
+A basic module consists of \emph{handlers} for predefined events.
+Because, at any point in time, multiple handlers/modules may be listening for the same event,
+the handlers are executed sequentially according to some order.
+Because our modifications sometimes prevents packets from being forwarded,
+it must run, for example, before the \emph{Forwarding} module.
+Luckily, Floodlight allows us to specify the execution order using a configuration file.
+
+%% effect on higher layer protocols
+
+%% higher layer timeouts 
+
+% \subsection{Timeouts}
+\subsection{Stale ARP Entries}
+
+During the prototype's development we noticed that the controller would only ever see and queue ARP requests prior to waking up the VM.
+This seemed odd, since we were trying to establish a TCP connection and expected TCP SYN packets.
+The intention behind queuing packets, instead of simply dropping them,
+was to disturb higher level protocols as little as possible.
+After all, dropping and queuing are both legitimate options.
+If we dropped the packet, a caring sender would retransmit it.
+This is, for example, implemented in the ubiquitous TCP to provide reliable message delivery over unreliable channels.
+On the other hand, if the sender used a communication protocol lacking delivery guarantees,
+it must expect and cope with lost messages.
+For the sake of minimizing interference,
+we decided to queue packets instead of dropping them.
+
+The explanation for why the queues only ever contained ARP requests is this:
+the VM is suspended because it has received no traffic for some time.
+The lack of network traffic let the ARP entry for the VM's IP/MAC pair on the router become \emph{stale}.
+To send any packet to the VM, the router must re-validate the IP/MAC mapping by issuing an ARP request~\cite{brown2002guide}.
+Until the router receives a reply to the broadcast ARP request,
+it cannot send any higher layer packets to the VM.
+The ARP requests sent by the router, are the packets being queued at the controller.
+
+The only time we might see packets other than ARP requests queued at the controller is when the ARP entry at the router is still valid while the VM is already suspended.
+At least with the default ARP timeout settings,
+this scenario seems unlikely.
+%% [base_reachable_time_ms/2,  3*base_reachable_time_ms/2] => [30000/2, 3*30000/2] = [15000, 45000]
+On Linux, an ARP cache entry is valid for a random time between 15-45 seconds by default.
+Because we intend to suspend VMs after \emph{minutes} of inactivity,
+the router's ARP entry will always be expired when a packet for a suspended VM arrives.
+Conversely, we would only ever see non-ARP packets arriving at the controller for a suspended VM,
+if we increase the ARP cache validity timer to several minutes.
+% This, on the other hand, may have undesirable consequences when VMs are resumed on a different machine then they were originally suspended on.
+
+\subsection{ARP Replies}
+
+A problem related to the timed out ARP cache entries is the strategy to re-validate them.
+By default, Linux sends out exactly 3 ARP requests, spaced one second apart,
+before declaring the address unreachable.
+That is, unless we manage to resurrect the VM within 3 seconds,
+we risk breaking the transparency of {\sn}, i.e.,
+clients would experience temporarily unreachable services.
+
+While restoring a VM in less than 3 seconds is possible~\cite{knauth2014dreamserver},
+it might be too tight a bound for VMs with a lot of state.
+Two solutions come to mind:
+first, increase the number of retries before giving up to resolve the IP's MAC address.
+On Linux, which our router runs, the corresponding parameter is configurable seperately for each network device.
+However, we rather not change any, probably appropriatly chosen, default system value.
+
+Alternatively, the controller may answer ARP requests in-lieu of the VM.
+Having the controller answer ARP requests also reduces the achievable lower bound resume latency.
+If ARP requests are sent out in one-second intervals,
+the achievable end-to-end latency will also only increase/decrease in one-second steps.
+For example, before modifying the controller to respond to ARP requests,
+the minimum achievable end-to-end latency was slightly above one second.
+The router would send out an ARP request, which nobody replied to, because the VM was not running.
+One second later, the router would send a second ARP request.
+By that time, the VM was up, answered the request, and everything proceeded as normal.
+The VM might have been, and was, up after only 500ms.
+However, because the packet was only resent after 1 second,
+this resend interval put a lower bound on the achievable resume latency.
+
+The controller can reply to ARP requests because the protocol itself is stateless.
+That is, each ARP message can be handled correctly and independently of prior messages.
+This would, for example, not be possible in the case of TCP,
+where the connection's state, stored at the endpoints, determines the correct behavior.
+However, higher level protocols are also more forgiving when it comes to transmission delays.
+For example, with the default settings on a recent Linux distribution,
+the client reports a failure to establish a TCP connection only after 63 seconds.
+During this time the initial SYN packet is retransmitted 6 times with increasing intervals.
+One minute should be sufficient to resume even the largest VMs.
+
+By having the controller resolve MAC addresses of resuming VMs,
+we gain more time to resume a VM,
+without causing the client to experience a temporary, but externally visible, error condition.
+After having the VM's MAC address resolved,
+the router can send the higher level IP packets to their intended destination.
+In case the VM is still not up yet, the packets are queued at the controller.
+
+% \begin{table}
+%   \begin{center}
+%     \begin{tabular}{l||l|l}
+%       Platform & Intervals [s] & Total Wait Time [s]\\
+%       \hline
+%       Ubuntu 12.04 & 1, 2, 4, 8, 16, 32 & 63\\
+%       OSX 10.9 & 1,1,1,1 & 75\\
+%       Windows 7 & 1,1,1,1 & xx\\
+%     \end{tabular}
+%   \end{center}
+%   \caption{Intervals at which the initial TCP-SYN packet is resent.}
+%   \label{tab:tcp-resend-behavior}
+% \end{table}
+
+\subsection{Message Flow}
+
+\begin{figure}
+\begin{center}
+  \includegraphics{figs/sloth/msg-sequence}
+  \caption{Logical message flow between the client, router, OpenFlow controller, VM host, and VM.
+The figure is not drawn to scale, i.e., there is no implied delay only causal ordering.}
+  \label{fig:sloth:msg-sequence}
+\end{center}
+\end{figure}
+
+The logical flow of messages exchanged between the different components is pictured in Figure~\ref{fig:sloth:msg-sequence}.
+We assume that a client tries to establish a new TCP connection with a suspended service controlled by {\sn}.
+The initial TCP SYN packet arrives at the router,
+which translates the public IP into the private IP associated with the VM~\footnote{destination NAT or DNAT}.
+Because it has been a while since the router last communicated with the VM,
+the ARP entry, mapping the VM's IP to a MAC address, is stale and must be re-validated.
+To this end, the router broadcasts an ARP request for the VM's IP.
+
+The OpenFlow controller, recognizes the IP in the ARP request, as belonging to one of the VMs it controls.
+As a result, the controller sends a ``wake up'' message to the VM host and replies to the ARP request.
+Having the controller answer the ARP request is an optimization which reduces the overall wake up latency.
+Once the router receives the ARP reply,
+it sends the TCP SYN packet towards its intended destination.
+However, the OpenFlow switch is missing the appropriate flow entries to forward the packet to the VM.
+Hence, the TCP SYN packet arrives at the OpenFlow controller.
+The controller recognizes the packet as destined for a VM that is currently waking up.
+As such, the controller puts the packet into a queue.
+
+At some later point in time, the controller picks up gratuitous ARP replies sent by the VM as part of the VM's standard resume procedure.
+The gratuitous ARP packets signal to the controller the end of the resume process, i.e.,
+the VM is now able to receive and handle network traffic.
+Any previously queued packets, e.g., a TCP SYN packet,
+are forwarded to the VM.
+This is accomplished by \emph{injecting} the previously queue packet back into the controller.
+Injecting a packet causes the controller to execute the logic which handles packets forwarded by the switch.
+The difference now is, that the controller sees a packet destined for a \emph{running} VM.
+In this case, the standard Floodlight Forwarding module pushes the appropriate flow entries to the switch.
+Ultimately, the TCP SYN packet is sent to the VM,
+after which the three-way handshake to establish the TCP connection continues as usual.
+Any future packets from the client are forwarded by the router, passed onto the VM, via the Open vSwitch,
+without involving the OpenFlow controller, now that VM is up and the switch has the necessary flow entries.
+
+%% Each handler must make sure that other handlers also interested in the event are called by returning an appropriate status code.
+%% This architecture prevents us from simply blocking in the event handler until the VM is resumed.
+%% Instead, we put the packet into a FIFO queue.
+%% If this is the first packet for a certain flow,
+%% we perform two more action before returning from the handler.
+%% First, we spawn a new thread which periodically checks if the resume process is finished.
+%% Second, we issue a wakup call to the virtual machine.
+
+%% When resuming the VM, qemu announces the VM on the network by generating a gratuitous ARP reply.
+%% The OpenFlow controller picks up the ARP packet and matches the source MAC address against a list of currently resuming VMs.
+%% This mechanism works well with the event-driven design of Floodlight, i.e.,
+%% the controller does not have to actively query the VM's state to determine if it is finished resuming.
+
+%% do we actually have to queue messages? if the ARP goes unanswered,
+%% higher level protocols will not be able to send anything anyway.
+%% if the ARPs are not answered for too long, however, you might see
+%% an error at the higher level though.  the same is true if we just
+%% queue the ARPs though. so maybe the controller should answer the
+%% ARP requests, such that higher level protocols can start sending
+%% packets, while the VM is still waking up.
+
+%% Once the VM is up and running again,
+%% we replay the packets queued at the controller.
+%% After all packets have been replayed,
+%% we also install the appropriate flow entries in the switch.
+%% Future packets destined for this VM are directly forwarded by the switch without the involvement of the controller.
+
+%% \subsection{Suspending VMs}
+
+%% We detect idle VMs by tracking network activity.
+%% With OpenFlow, it is possible to get a notification from the switch whenever a flow is removed.
+%% At the controller, we perform ``reference counting'' with respect to the in and out flows of a VM.
+%% Once there are no more flows in either direction,
+%% we start a timer.
+%% The timer duration is configurable and signifies the aggressiveness with which we suspend idle VMs.
+%% Being more aggressive possibly translates into more suspend/resume cycles,
+%% as the VM may have to be woken up more frequently.
+%% On the other hand, being more aggressive may also translate into higher savings, i.e.,
+%% the time the VM is running will be minimized.
+%% Less aggressive timeout will have higher costs by potentially leaving the VM running when it is idle,
+%% but also reduce the number of suspend/resume cycles.
+
+
+% \subsection{Extending sleep intervals}
+
+% list techniques to extend the sleep period of VM, e.g.,
+% by having the OF controller reply to basic network recovery protocols instead of waking up the VM.
+
+% Some applications, such as ssh, have multiple mechanisms to test if a connection is still live.
+% Either through an application-layer message, which in the case of ssh is encrypted and, hence, not spoofable.
+
+% TCP connections have a built-in keep-alive mechanism.
+% On Linux, the default keep-alive interval is two hours.
+% If no TCP packets was exchanged over the channel for longer than two hours,
+% one end generates a keep-alive packet to probe the connections status.
+% While a keep-alive interval of two hours does interrupt the sleep period,
+% at least with the default two hour interval it only minimally decreases the effectiveness of suspending idle VMs.
+% Version 1.1 of HTTP also specifies persistent connections by default.
+% However, to decrease the server's resource usage,
+% open connections are closed after as little as five seconds on some popular web servers~\footnote{\url{http://httpd.apache.org/docs/2.2/mod/core.html#keepalivetimeout}}.
+
+% For any connection-oriented protocol the controller cannot reply in-lieu of the original VM,
+% either because the messages are cryptographically secured,
+% as in the case of ssh,
+% or because the conroller has insufficient knowledge about the connection state, e.g.,
+% sequence and acknowledgement numbers in the case of TCP.
+% Similar techniques have been proposed to extend the sleep period of idle desktop machines,
+% but require application-specific stubs to run on the consolidation host~\cite{agarwal2009somniloquy}.
+
+%% \subsection{Security}
+
+%% Fraudulent resource usage in the cloud: http://dl.acm.org/citation.cfm?id=2046676
+
+%% Can support wake on lan for VMs, although only in same subnet.
