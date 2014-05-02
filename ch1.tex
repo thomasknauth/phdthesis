@@ -385,6 +385,68 @@ The migration overhead can be reduced by eliminating redundancy~\cite{wood2011cl
 exploiting similarity between VMs when migrating entire virtual clusters~\cite{riteau2011shrinker},
 while seamless network connectivity is provided by virtual private networks.
 
+\subsection{Research Cluster Trace Analysis}
+
+Our research groups owns, operates, and uses a small cluster of 50 blade servers.
+Each machine has two 4-core Intel Xeon E5405 CPUs, 8~GiB of memory, two network interfaces, and a single HDD.
+The idle power consumption for a single server,
+as reported by the power distribution unit~(PDU),
+is approximately 120-130~Watt.
+
+For a single day, the baseline power consumption by the 50 servers is $50 * 24~hours * 125~Watt = 150~kWh$.
+The power consumed during an whole year, roughly 55~MWh,
+is equivalent to the consumption of about 16 average German households during the same period~\footnote{http://shrinkthatfootprint.com/average-household-electricity-consumption}.
+Assuming a reasonable electricity price of 0.06~EUR/kWh,
+keeping the cluster constantly powered on costs 9.00~EUR per day.
+Over its entire life span of 4.5 years the total server energy cost was at least 13,000~EUR calculated according to today's energy prices.
+The total energy to operate the cluster is of course higher,
+as focusing only on the servers ignores auxiliary power consumers,
+such as, for example, the network switches and the cooling infrastructure.
+According to an analysis by \citealp[pg. 72]{barroso2009datacenter}~\cite{barroso2009datacenter},
+the server power only accounts for 3-11\% of the total data center operating cost.
+
+\newthought{To determine the cluster usage statistics} we analyzed machine reservation information maintained as entries in a shared Google Calendar.
+Our research group coordinates access to the cluster machines using \emph{advisory locks}.
+Even though the locks are advisory, i.e., a user can still log in and start processes without creating a calendar entry first,
+users have an incentive to be honest about their intended machine usage.
+If user A accesses a machine without making a calendar entry,
+he/she runs the risk of disturbing user B's measurements.
+User B properly made a reservation for exclusive access,
+after user A started using the machine.
+Hence, even if user A does not require exclusive access to the machines,
+it is still common practice to make reservations to prevent interference. 
+An alternative might be two kinds of locks: exclusive and shared usage locks,
+reminiscent of reader and writer locks in shared memory systems.
+
+\begin{marginfigure}
+  \includegraphics{figs/reservation-calendar}
+  \caption{Screenshot showing machine reservations as entries in a shared Google Calendar.}
+  \label{fig:intro:reservation-calendar}
+\end{marginfigure}
+
+The shared calendar approach has some key benefits:
+it is easy to create new and view existing reservations.
+The user only needs a web browser, which means it is cross-platform and no tools must be installed on a user's machine.
+Once a reservation is made, the user has guaranteed access to the resources.
+One common complain about batch queuing systems is the lack of control over when exactly jobs are run and results can be expected.
+With explicit reservations, it is the user's responsibility to reserve resources long enough such that he can finish his tasks within the allocated time.
+
+If the number of users grows further, and contention issues arise,
+we might eventually switch to a proper cluster manager and/or batch queuing system, for example, LSF.
+So far, the group felt this was unnecessary.
+
+%% paragraph about connection between reservation and actual usage
+When talking about usage and utilization we must be aware that the data actually only represents \emph{resource reservations}.
+We do not have any information about the actual CPU, memory, network, or disk utilization for the reserved time periods.
+It is still instructive to analyze the reservation data,
+as it yields information on the time periods the servers were not used at all.
+While we do not have any information concerning actual usage during for the reserved time periods,
+there is no doubt that for time periods without any reservation,
+the corresponding server was unused.
+
+The data set consists of about 4100 reservations, starting from late 2009 up to the present day,
+representing about 4.5 years of usage data.
+
 %% \cite{wood2011cloudnet} migrating virtual machines between data centers connected via wide area networks.
 %% Besides dealing with the ``state problem'' also proposes a solution regarding a seamless network connectivity.
 
