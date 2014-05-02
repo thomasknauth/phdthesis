@@ -435,7 +435,6 @@ If the number of users grows further, and contention issues arise,
 we might eventually switch to a proper cluster manager and/or batch queuing system, for example, LSF.
 So far, the group felt this was unnecessary.
 
-%% paragraph about connection between reservation and actual usage
 When talking about usage and utilization we must be aware that the data actually only represents \emph{resource reservations}.
 We do not have any information about the actual CPU, memory, network, or disk utilization for the reserved time periods.
 It is still instructive to analyze the reservation data,
@@ -443,9 +442,25 @@ as it yields information on the time periods the servers were not used at all.
 While we do not have any information concerning actual usage during for the reserved time periods,
 there is no doubt that for time periods without any reservation,
 the corresponding server was unused.
+Hence, utilization or usage in the context of our analysis refers to the time frames for which machine reservations exist.
 
 The data set consists of about 4100 reservations, starting from late 2009 up to the present day,
-representing about 4.5 years of usage data.
+representing about 4.5 years of data.
+Figure~\ref{fig:intro:reservation-calendar} shows a screenshot clip from the Google Calendar to coordinate access.
+Each reservation contains four basic pieces of information:
+(a)~the start time, (b)~end time, (c)~user, and (d)~the machines.
+In Figure~\ref{fig:intro:reservation-calendar}, for example,
+user ``lenar'' reserves machines ``stream26-28'' from 09:30 to 13:30.
+Based on those four items, we can perform a number of interesting analysis.
+
+The most relevant to our purposed of saving energy is the \emph{overall utilization},
+which is determined by summing up the length of each reservation,
+multiplied by the number of reserved machines.
+The resulting sum is what we call the \emph{total reserved machine minutes}.
+Comparing this against the \emph{available machine minutes},
+as defined by multiplying the trace length with the number of available machines,
+we arrive at the cluster's overall utilization.
+In our particular case the overall utilization is 15.09\%.
 
 %% \cite{wood2011cloudnet} migrating virtual machines between data centers connected via wide area networks.
 %% Besides dealing with the ``state problem'' also proposes a solution regarding a seamless network connectivity.
