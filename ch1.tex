@@ -387,13 +387,14 @@ while seamless network connectivity is provided by virtual private networks.
 
 \subsection{Research Cluster Trace Analysis}
 
-Our research groups owns, operates, and uses a small cluster of 50 blade servers.
+Our research groups owns, operates, and uses a small cluster of 50 blade servers~\todo{Find out exact server model}.
 Each machine has two 4-core Intel Xeon E5405 CPUs, 8~GiB of memory, two network interfaces, and a single HDD.
 The idle power consumption for a single server,
 as reported by the power distribution unit~(PDU),
 is approximately 120-130~Watt.
 
-For a single day, the baseline power consumption by the 50 servers is $50 * 24~hours * 125~Watt = 150~kWh$.
+For a single day, the cluster's baseline power consumption is 150~kWh;
+50 servers consuming 125~Watt for 24 hours.
 The power consumed during an whole year, roughly 55~MWh,
 is equivalent to the consumption of about 16 average German households during the same period~\footnote{http://shrinkthatfootprint.com/average-household-electricity-consumption}.
 Assuming a reasonable electricity price of 0.06~EUR/kWh,
@@ -402,8 +403,16 @@ Over its entire life span of 4.5 years the total server energy cost was at least
 The total energy to operate the cluster is of course higher,
 as focusing only on the servers ignores auxiliary power consumers,
 such as, for example, the network switches and the cooling infrastructure.
+
 According to an analysis by \citealp[pg. 72]{barroso2009datacenter}~\cite{barroso2009datacenter},
 the server power only accounts for 3-11\% of the total data center operating cost.
+From a budgetary standpoint, the server energy costs may not worry the individual data center operator.
+However, from the EPA report on Server and Data Center Energy Efficiency~\cite{epa-datacenter-report} we also know that the total energy consumption for this kind of ``server room''-sized cluster was on the order of 10 billion ($10^{12}$) kWh for the US alone in 2006.
+That overall consumption of small scale clusters will only have grown since then,
+making their aggregate consumption an even more worthwhile target for optimization.
+At the scale of a billions kilowatt hours, reducing the consumption only by a few percent,
+let alone 85\% as in the case of our small research cluster,
+will save millions of dollars in electricity cost and reduce CO2 emissions at the same time.
 
 \newthought{To determine the cluster usage statistics} we analyzed machine reservation information maintained as entries in a shared Google Calendar.
 Our research group coordinates access to the cluster machines using \emph{advisory locks}.
@@ -419,7 +428,7 @@ An alternative might be two kinds of locks: exclusive and shared usage locks,
 reminiscent of reader and writer locks in shared memory systems.
 
 \begin{marginfigure}
-  \includegraphics{figs/reservation-calendar}
+  \includegraphics[width=1.2in]{figs/shot}
   \caption{Screenshot showing machine reservations as entries in a shared Google Calendar.}
   \label{fig:intro:reservation-calendar}
 \end{marginfigure}
@@ -451,16 +460,54 @@ Each reservation contains four basic pieces of information:
 (a)~the start time, (b)~end time, (c)~user, and (d)~the machines.
 In Figure~\ref{fig:intro:reservation-calendar}, for example,
 user ``lenar'' reserves machines ``stream26-28'' from 09:30 to 13:30.
-Based on those four items, we can perform a number of interesting analysis.
+Based on those four items, we can perform a number of interesting analyses.
 
-The most relevant to our purposed of saving energy is the \emph{overall utilization},
-which is determined by summing up the length of each reservation,
-multiplied by the number of reserved machines.
-The resulting sum is what we call the \emph{total reserved machine minutes}.
-Comparing this against the \emph{available machine minutes},
-as defined by multiplying the trace length with the number of available machines,
-we arrive at the cluster's overall utilization.
-In our particular case the overall utilization is 15.09\%.
+First we determine the overall \emph{cluster usage}.
+As discussed earlier, we refrain from calling it cluster utilization because we only have access to the reservation data.
+The actual utilization of individual resources such as disk, network, and CPU, is unknown to us.
+We calculate the cluster usage as the fraction of reserved machine time and available machine time.
+
+$$\textrm{cluster usage} = \frac{\textrm{reserved machine time}}{\textrm{available machine time}}$$
+
+We decided to plot the cluster usage on a weekly basis for the entire trace period.
+A week-by-week breakdown gives us good compromise between granularity and the resulting number of data points.
+Figure~\ref{fig:intro:usage-per-week} shows the usage over time for the 228 week-long observation period.
+While the overall usage is low with 15.09\%,
+this falls squarely into the range of published utilization statistics from other sources, for example,
+\citeauthor{barroso2009datacenter}~\cite{barroso2009datacenter},
+\citeauthor{cloud-factories}~\cite{cloud-factories}, and \citeauthor{birke2012data}~\cite{birke2012data}.
+Considering that the usage statistic is an upper bound on the utilization, i.e.,
+actual utilization is most likely well below 15\%,
+our cluster's utilization is at the lower end of the IT industry's average.
+
+%% Peaks correspond to project/paper deadlines.
+The brief periods, sometimes only a single week,
+where usage peaks at 40\% or more,
+coincide with EU project or paper deadlines,
+when people have to run lots of last minute experiments or prepare project demonstrators.
+We confirmed this by talking to the persons responsible for the majority of the reservations during those periods and cross-referencing with our group's internal ``deadline calendar''.
+For example, in early 2010, when usage peaked at close to 100\%,
+a fellow PhD student used the cluster to participate in the yearly TeraSort competition~\footnote{\url{http://sortbenchmark.org/}}.
+
+\begin{figure}
+  \includegraphics{figs/intro/usage-per-week}
+  \caption{Weekly utilization for the entire trace period.
+  Long stretches of low utilization are interspersed with brief periods of heightened utilization.
+  The overall utilization is at 15.09\%.}
+  \label{fig:intro:usage-per-week}
+\end{figure}
+
+\begin{figure*}
+  \includegraphics{figs/intro/reservation-size}
+  \includegraphics{figs/intro/reservation-length}
+  \caption{.}
+  \label{fig:intro:reservation-size-and-length}
+\end{figure*}
+
+Figure~\ref{fig:intro:reservation-size-and-length}: peaks at 10, 21, 31, 41, and 50 servers.
+Best explained by people's laziness:
+it is easier to type ``10-20'' than the correct alternative for reserving exactly ten machines ``10-19''.
+\cite{reiss2012trace} parameters chosen by humans; humans prefer multiples of something, e.g., 10.
 
 %% \cite{wood2011cloudnet} migrating virtual machines between data centers connected via wide area networks.
 %% Besides dealing with the ``state problem'' also proposes a solution regarding a seamless network connectivity.
