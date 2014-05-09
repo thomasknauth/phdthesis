@@ -497,6 +497,20 @@ a fellow PhD student used the cluster to participate in the yearly TeraSort comp
   \label{fig:intro:usage-per-week}
 \end{figure}
 
+We also looked at number of servers and the time periods that people reserve machines for.
+Figure~\ref{fig:intro:reservation-size-and-length} plots the result as two bar graphs.
+For typical reservation sizes there is a cluster from a single machine up to 11 machines,
+with further peaks at 21, 31, 41, and 50 servers.
+The popularity of single machines can be explained by people debugging code or doing interactive development within the environment their code will eventually run in.
+Reserving smaller numbers of machines is also easier than booking the entire cluster,
+which explains the popularity of reservation sizes of up to and including 11 machines.
+In fact, 53.6\% of the reservations are for 11 or fewer servers.
+ 
+The peaks at 21, 31, and 41 server are best explained by people's laziness:
+typing ``10-20'' requires fewer mental cycles than ``10-19'',
+the probably intended alternative for reserving exactly ten machines.
+The human bias to favor exact multiples and ``round numbers'' was previously speculated on by \citealp[p. 10, sec. 3.2.3]{reiss2012trace}~\cite{reiss2012trace} in the context of task sizes for map-reduce computations.
+
 \begin{figure*}
   \includegraphics{figs/intro/reservation-size}
   \includegraphics{figs/intro/reservation-length}
@@ -504,10 +518,21 @@ a fellow PhD student used the cluster to participate in the yearly TeraSort comp
   \label{fig:intro:reservation-size-and-length}
 \end{figure*}
 
-Figure~\ref{fig:intro:reservation-size-and-length}: peaks at 10, 21, 31, 41, and 50 servers.
-Best explained by people's laziness:
-it is easier to type ``10-20'' than the correct alternative for reserving exactly ten machines ``10-19''.
-\cite{reiss2012trace} parameters chosen by humans; humans prefer multiples of something, e.g., 10.
+Turning to the time periods shows that 22\% of reservations are for periods of one hour.
+The most likely explanation is that one hour is the default length when creating a new calendar entry within Google Calendar.
+Even if users only require access to the machines for a shorted time frame,
+they probably are too lazy to decrease the reservation length,
+especially if resource contention is low.
+Noteworthy are the 5\% reservation for time periods of up to 15 minutes (leftmost bar):
+recently, people have started to automatically reserve resources to run continuous integration tests.
+As these reservations are scripted,
+it is easier to specify intervals that are not multiples of one hour.
+Another effect of the Google Calendar interface is the lack of reservations between 1-15 and 31-44 minutes, including hourly offsets, e.g., 1:15, 2:15, 1:45, 2:45, and so on.
+Changing the duration of a Google Calendar entry via the browser interface happens in 30 minute steps.
+That is, adjusting the reservation to last for 1.5 hours instead of 1 hour is easily done by pointing, clicking, and dragging.
+But setting an entry to 1 hour and 15 minutes would require more steps,
+possibly involving the keyboard,
+which is just too much inconvenience.
 
 %% \cite{wood2011cloudnet} migrating virtual machines between data centers connected via wide area networks.
 %% Besides dealing with the ``state problem'' also proposes a solution regarding a seamless network connectivity.
