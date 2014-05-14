@@ -171,7 +171,7 @@ transitions the server from an active full power mode into an idle low power mod
 While the server is suspended, it cannot perform any useful work, e.g.,
 answer requests coming in over the network.
 At the same time, its power consumption is reduced from more than 100~W, depending on configuration,
-to 10-20~W, a significant reduction.
+to 10--20~W, a significant reduction.
 Active low power modes include, for example, the possibility to dynamically adapt the processor's frequency.
 In times of low demand, the frequency can be varied in fixed, discrete steps.
 This technique is know as dynamic voltage frequency scaling~(DVFS).
@@ -393,24 +393,57 @@ The idle power consumption for a single server,
 as reported by the power distribution unit~(PDU),
 is approximately 120-130~Watt.
 
-For a single day, the cluster's baseline power consumption is 150~kWh;
-50 servers consuming 125~Watt for 24 hours.
-The power consumed during an whole year, roughly 55~MWh,
+For a single day, the cluster's baseline power consumption is \(150\,\textrm{kWh}\);
+50 servers consuming \(125\,\textrm{Watt}\) for 24 hours.
+The power consumed during an whole year, roughly \(55\,\textrm{MWh}\),
 is equivalent to the consumption of about 16 average German households during the same period~\footnote{http://shrinkthatfootprint.com/average-household-electricity-consumption}.
-Assuming a reasonable electricity price of 0.06~EUR/kWh,
-keeping the cluster constantly powered on costs 9.00~EUR per day.
-Over its entire life span of 4.5 years the total server energy cost was at least 13,000~EUR calculated according to today's energy prices.
+The German Federal Statistical Office reported the average energy price for industrial consumers in the second half of 2013~\footnote{\url{https://www.destatis.de/DE/Publikationen/Thematisch/Preise/Energiepreise/EnergyPriceTrendsPDF_5619002.pdf?__blob=publicationFile}} with \(12.73\,\textrm{Cents/kWh}\).
+Using this energy price as our basis,
+it costs \(19.10\,\textrm{EUR}\) per day to keep the servers always-on.
+%% (125*24*50)/1000.*0.1273
+Over its entire life span of 4.5 years the total server energy cost was at least \(30,000\,\textrm{EUR}\),
+%% 6*30.5*24*125*50/1000.*(9.93+10.58+11.21+11.39+11.45+11.69+12.78+12.73+12.73)/100.+4*30.5*24*125*50/1000.*10.07/100.
+based on the historic prices as reported by the German Federal Statistical Office.
 The total energy to operate the cluster is of course higher,
 as focusing only on the servers ignores auxiliary power consumers,
 such as, for example, the network switches and the cooling infrastructure.
 
+\begin{marginfigure}
+\begin{tabular}{ll}
+Period & Cents/kWh\\
+\hline
+2nd half 2009 & 10.07\\
+1st half 2010 & 9.93\\
+2nd half 2010 & 10.58\\
+1st half 2011 & 11.21\\
+2nd half 2011 & 11.39\\
+1st half 2012 & 11.45\\
+2nd half 2012 & 11.69\\
+1st half 2013 & 12.78\\
+2nd half 2013 & 12.73\\
+\end{tabular}
+\caption{Average industrial energy prices (including excise duties, excluding VAT).}
+\end{marginfigure}
+
+%% Energy price
+%% https://www.destatis.de/DE/Publikationen/Thematisch/Preise/Energiepreise/EnergyPriceTrendsPDF_5619002.pdf?__blob=publicationFile
+%% http://www.spiegel.de/international/germany/high-costs-and-errors-of-german-transition-to-renewable-energy-a-920288-2.html
+%%  http://epp.eurostat.ec.europa.eu/portal/page/portal/energy/data/main_tables
+
+% Calculating the overall energy price paid by consumers,
+% be they private or industrial,
+% is complicated by the various fees, levies, and taxes imposed on the market price.
+% The European Commision maintains and publishes energy prices for the various member states,
+% but the quoteted prices are net prices, i.e.,
+% excluding fees, levies, and taxes~\footnote{\url{http://epp.eurostat.ec.europa.eu/portal/page/portal/energy/data/main_tables}}.
+
 According to an analysis by \citealp[pg. 72]{barroso2009datacenter}~\cite{barroso2009datacenter},
-the server power only accounts for 3-11\% of the total data center operating cost.
+the server power only accounts for 3--11\% of the total data center operating cost.
 From a budgetary standpoint, the server energy costs may not worry the individual data center operator.
 However, from the EPA report on Server and Data Center Energy Efficiency~\cite{epa-datacenter-report} we also know that the total energy consumption for this kind of ``server room''-sized cluster was on the order of 10 billion ($10^{12}$) kWh for the US alone in 2006.
 That overall consumption of small scale clusters will only have grown since then,
 making their aggregate consumption an even more worthwhile target for optimization.
-At the scale of a billions kilowatt hours, reducing the consumption only by a few percent,
+At the scale of billions of kilowatt hours, reducing the consumption only by a few percent,
 let alone 85\% as in the case of our small research cluster,
 will save millions of dollars in electricity cost and reduce CO2 emissions at the same time.
 
@@ -459,7 +492,7 @@ Figure~\ref{fig:intro:reservation-calendar} shows a screenshot clip from the Goo
 Each reservation contains four basic pieces of information:
 (a)~the start time, (b)~end time, (c)~user, and (d)~the machines.
 In Figure~\ref{fig:intro:reservation-calendar}, for example,
-user ``lenar'' reserves machines ``stream26-28'' from 09:30 to 13:30.
+user ``lenar'' reserves machines ``stream26--28'' from 09:30 to 13:30.
 Based on those four items, we can perform a number of interesting analyses.
 
 First we determine the overall \emph{cluster usage}.
@@ -507,7 +540,7 @@ which explains the popularity of reservation sizes of up to and including 11 mac
 In fact, 53.6\% of the reservations are for 11 or fewer servers.
  
 The peaks at 21, 31, and 41 server are best explained by people's laziness:
-typing ``10-20'' requires fewer mental cycles than ``10-19'',
+typing ``10--20'' requires fewer mental cycles than ``10--19'',
 the probably intended alternative for reserving exactly ten machines.
 The human bias to favor exact multiples and ``round numbers'' was previously speculated on by \citealp[p. 10, sec. 3.2.3]{reiss2012trace}~\cite{reiss2012trace} in the context of task sizes for map-reduce computations.
 
@@ -527,12 +560,50 @@ Noteworthy are the 5\% reservation for time periods of up to 15 minutes (leftmos
 recently, people have started to automatically reserve resources to run continuous integration tests.
 As these reservations are scripted,
 it is easier to specify intervals that are not multiples of one hour.
-Another effect of the Google Calendar interface is the lack of reservations between 1-15 and 31-44 minutes, including hourly offsets, e.g., 1:15, 2:15, 1:45, 2:45, and so on.
+Another effect of the Google Calendar interface is the lack of reservations between 1--15 and 31--44 minutes,
+including hourly offsets, e.g., 1:15, 2:15, 1:45, 2:45, and so on.
 Changing the duration of a Google Calendar entry via the browser interface happens in 30 minute steps.
 That is, adjusting the reservation to last for 1.5 hours instead of 1 hour is easily done by pointing, clicking, and dragging.
 But setting an entry to 1 hour and 15 minutes would require more steps,
 possibly involving the keyboard,
 which is just too much inconvenience.
+
+%% Why is it interesting so see how long machines are typically idle for?
+\begin{figure}
+  \includegraphics{figs/intro/inter-reservation-times}
+  \caption{Distribution of gap times between successive reservations.}
+  \label{fig:intro:inter-reservation-times}
+\end{figure}
+
+Another metric one might be interested in is how much time typically passes between two successive uses of a single machine.
+Put differently, this is the expected time for which servers could be transitioned into low power sleep states.
+Figure~\ref{fig:intro:inter-reservation-times} shows a histogram of the data with hour-long intervals, i.e.,
+the first bar includes reservations with a gap of 0 up to 59 minutes,
+the second bar of 60--119 minutes, and so on.
+We make a number of interesting observations:
+first, most reservations, about 20 percent,
+happen within less than one hour of each other, i.e.,
+servers are unused for less than one hour between two successive reservations.
+In fact, 12.3 percent of the reservations are back-to-back without any spare time in between.
+We also find, that servers are idle for up to 24 hours in 85.3 percent of the cases,
+with a marked peak for the 23 hours up to 23 hours, 59 minutes range.
+
+It turns out that a single user is responsible for most of the reservations in this particular bin.
+As mentioned earlier, people have started using the cluster to run daily automated integration tests.
+Those tests last less than an hour and are executed daily.
+Hence the peak for inter-reservation times falling into the \([23,24)\) hours interval.
+
+We also note that the distribution of inter-reservation times has a long tail.
+While the time between server reservations is less than 24 hours for 85.3 percent of reservations,
+in 14.7 percent of the cases a machine is unused for 24 hours and longer.
+Particularly, the $95th$ percentile is $88.5\,\textrm{hours}$,
+still covered in Figure~\ref{fig:intro:inter-reservation-times}, but barely discernible.
+The $99th$ percentile is a bit more than 12 days.
+We can conclude that there is ample opportunity to exploit the power saving modes available to us,
+as the servers in our cluster are unused for hours, up to days, on end.
+
+%% how many reservations back to back? r1.end == r2.begin?
+%% r1.begin - r2.end < 1 hour? <= 24 hours? > 24 hours (long tail)?
 
 %% \cite{wood2011cloudnet} migrating virtual machines between data centers connected via wide area networks.
 %% Besides dealing with the ``state problem'' also proposes a solution regarding a seamless network connectivity.
