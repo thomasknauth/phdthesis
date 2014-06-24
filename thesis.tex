@@ -35,6 +35,8 @@
 \usepackage{url}
 \usepackage{hyperref}
 \usepackage{layouts}
+\usepackage{lipsum}
+\usepackage{comment}
 
 \usetikzlibrary{calc}
 \usetikzlibrary{positioning}
@@ -56,6 +58,7 @@
 \begin{document}
 
 \newcommand{\high}[1]{{\color{red}#1}}
+\newcommand{\todo}[1]{\footnote{\color{red}TODO: #1}}
 
 %% Use these to switch from tufte-book to book document class.
 %% \usepackage[numbers]{natbib}
@@ -67,7 +70,7 @@
 
 \input{ch1.tex}
 
-\chapter{VM-enabled Elasticity}
+%% \chapter{VM-enabled Elasticity}
 
 %% \input{../cloud2011/intro.tex}
 %% \input{../cloud2011/problem.tex}
@@ -75,8 +78,15 @@
 %% \input{../cloud2011/relwork.tex}
 %% \input{../cloud2011/conclusion.tex}
 
-\chapter{On-demand Scheduling with Known Resource Lease Times}
+\chapter{Online Scheduling with Known Resource Lease Times}
 \label{chapter:lease-times}
+
+This chapter is based on the following two publications:
+
+\begin{enumerate}
+\item \bibentry{knauth2012timed}
+\item \bibentry{knauth2012scheduling}
+\end{enumerate}
 
 New related work:
 
@@ -84,13 +94,16 @@ New related work:
 \item \cite{birke2013state}
 \end{enumerate}
 
-% \input{../ieee-cloud2012/intro.tex}
-% \input{../ieee-cloud2012/problem.tex}
-% \input{../ieee-cloud2012/eval.tex}
+\newcommand{\sched}{OptSched}
+\input{ch_lease_intro.tex}
+\input{ch_lease_problem.tex}
+\input{ch_lease_eval.tex}
+\input{ch_lease_rwork.tex}
+\input{ch_lease_conclusion.tex}
+
 % \input{../ieee-cloud2012/relwork.tex}
 % \input{../ieee-cloud2012/conclusion.tex}
 
-\newcommand{\sched}{OptSched}
 % \input{../cloudcom2012/intro.tex}
 % \input{../cloudcom2012/problem.tex}
 % \input{../cloudcom2012/scheduler.tex}
@@ -119,6 +132,9 @@ New related work:
 \input{ch_dream_intro.tex}
 \input{ch_dream_problem.tex}
 \input{ch_dream_arch.tex}
+\input{ch_dream_eval.tex}
+\input{ch_dream_rwork.tex}
+
 % \input{../dreamserver/tex/vee2014/intro.tex}
 % \input{../dreamserver/tex/vee2014/problem.tex}
 % \input{../dreamserver/tex/vee2014/arch.tex}
@@ -126,6 +142,9 @@ New related work:
 % \input{../dreamserver/tex/vee2014/rwork.tex}
 
 \chapter{Conclusion}
+\label{chapter:conclusion}
+
+\lipsum
 
 \appendix
 \section{Appendix Title}

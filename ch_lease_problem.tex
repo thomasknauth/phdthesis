@@ -1,166 +1,3 @@
-\section{Problem -- CloudCom'12}
-\label{sec:problem}
-
-We consider the problem of scheduling virtual machine instances in data centers serving Infrastructure as a Service (IaaS) workloads.
-The provider must decide on which physical machine to place the virtual machine.
-Energy consumption is the most important factor driving the placement decision.
-The scheduling algorithm shall use a possibly minimal number of servers to service a given workload.
-The objective function is cumulative machine uptime (CMU).
-CMU captures the total up time of all machines in the data center.
-The goal is to minimize the cumulative machine uptime.
-By minimizing CMU,
-we directly reduce the data center energy consumption.
-Because lowly utilized servers have the worst energy efficiency,
-driving server utilization to 0 and switching them off is particularly effective.
-
-One of the challenges we face while conducting this study is the lack of publicly available workloads.
-None of the popular infrastructure providers has released any data useful for our analysis.
-To overcome this challenge,
-we developed our own synthetic workload generator~\cite{knauth2012timed}.
-The addition of some parameters, e.g., heterogeneous VM instances,
-required adapting the workload generator as well as the scheduler.
-Where necessary, we detail these modifications.
-
-By pursuing this work,
-we advocate the use of low-power idle states to increase the data center energy efficiency.
-Energy efficient and energy proportional data centers have received a lot of attention lately.
-\citet{meisner2011power}~argued against low-power idle states to achieve energy efficiency.
-While this is certainly true for the workload class they examined,
-called \emph{online data intensive} workloads,
-there exist workload classes,
-that can benefit from low-power idle states.
-In fact, the emerging popularity of on-demand infrastructure provisioning,
-fits the on/off semantics of low-power idle states particularly well.
-Because the server's sole purpose is to host virtual machine instances,
-it can be switched off as soon as all virtual machine instances have been shut down.
-
-% Eucalyptus 3.1 uses round robin as default
-% OpenNebula has packing scheduler, but stripping is default
-% OpenStack uses load balancing scheduler as default
-
-Popular choices for infrastructure management frameworks are Eucalyptus, OpenNebula, and OpenStack.
-In their most recent releases~\footnote{Eucalyptus 3.1, OpenNebula 3.6, and OpenStack Essex}, each framework utilizes a load balancing scheduler by default.
-Although the default scheduler is a safe choice,
-it is not optimized in any way if energy consumption is a concern.
-By spreading resource requests between servers,
-every server is minimally utilized but ineligible for shut down.
-
-% ~/dcsim/code/raw/exp__batch_sizes1__hosts2__instance_sizes2__purchase_type1__runtime_genLogNormGenerator__runtime_mean240__runtime_sigma1.0__vms_per_pm8/
-
-\subsection{Simulation parameters}
-
-\begin{figure*}
-  \includegraphics[width=1.0\textwidth]{figs/lease/cloudcom2012_requests-resources-hosts}
-  \caption{Relationship between (a)~instances, (b)~resources, and (c)~hosts.}
-  \label{fig:requests-resources-hosts}
-\end{figure*}
-
-For every simulation, there is the question of which entities to model and which entities to leave out.
-We model and vary the following parameters:
-
-\paragraph{Number of hosts}
-to simulate variable size data centers we varied the number of hosts.
-Exploring different data center sizes allows us to see whether savings are correlated to the number of machines.
-Data center size has an effect on the total number of handled requests as well as their inter-arrival time.
-According to the EPA~\cite{epa-datacenter-report}, the majority of energy is consumed by small to medium sized data centers.
-Possibly smaller relative savings in small to medium sized data centers will thus be offset by their total number.
-
-\paragraph{Server heterogeneity}
-
-A homogeneous server population eases management and service of the data center.
-However, over time, due to machine failures or novel features in next generation servers,
-the population will become heterogeneous.
-Each server in our simulation has a specific number of resources.
-We use resources as an abstract measure to quantify a server's hardware capabilities.
-Using an abstract measure simplifies resource allocation because the scheduler must not match each resource (e.g., CPUs, RAM, and local disk) individually.
-Virtual servers, as rented out to customers, then have fractional sizes of the original server hardware, e.g., 1/8, 1/4, 1/2, or 1/1.
-Individual server resources, such as CPU, RAM, and local disk, double between  virtual machine ``sizes''.
-For example, a small instance may have one CPU, 1 GB RAM, and 100 GB local disk.
-The next instance size has 2 CPUs, 2 GB RAM, and 200 GB local disk.
-Popular providers, such as Amazon and Google, have a small, finite set of instance ``sizes'' following this pattern.
-We believe that abstractly quantifying a server's compute power with ``resources'' is justified.
-
-%% Two things we exclude in our simulation is oversubscribing resources and virtual machine migration.
-%% Oversubscribing is problematic when instances simultaneously utilize the requested resources fully.
-%% The provider can hand down the cost of not oversubscribing to the consumer.
-%% The consumer can then choose what best fits theirs needs.
-%% Live migration has different limitations,
-%% but customers should also be able to chose their provider based on whether live migrations of instances are to be expected or not.
-
-We assume that less powerful servers have a worse performance per watt than more powerful machines.
-In our context, a more powerful machine can host more VM instances simultaneously than a less powerful machine. 
-The increased performance per watt is due to more recent and more energy-efficient hardware.
-New server generations may even consume \emph{less} peak power than previous generation servers.
-Energy-wise, it makes sense to prefer more recent, powerful machines,
-reserving the use of old machines for peak load.
-
-\paragraph{Instance size}
-
-As with homogeneous servers,
-homogeneous instance sizes make scheduling easier because a fixed number of instances will fit on each server.
-However, customers have diverse resource needs.
-As such, they want to mix and match the resource sizes to their computing demands.
-Low-frequency web servers will run on ``small'' instances,
-whereas compute intensive scientific applications will run on ``extra large'' instances.
-We consider 4 different instance sizes: small, normal, large, and extra large.
-The instance sizes consume 1, 2, 4, and 8 resources, respectively.
-
-\paragraph{Purchase type}
-
-Amazon offers two different purchase types: on-demand and spot instances.
-On-demand instances are more expensive and reliable, but have a fixed price.
-Spot instances are, in the common case, cheaper than on-demand instances.
-However, because the spot instance price varies and customers specify a maximum price they are willing to pay,
-the provider may terminate the instance prematurely depending on how the spot price changes.
-In our previous work~\cite{knauth2012timed}, we argued for a third pricing option, called \emph{timed instances}.
-Timed instances have an a priori specified reservation time of fixed length.
-The scheduling algorithm uses the reservation time to co-locate instances with similar expiration times.
-We based our energy-aware scheduler on this purchase type to reduce the overall energy consumption.
-
-\paragraph{Run time distribution}
-
-The instance run times follow a normal or log-normal distribution.
-The mean $\mu$ and shape $\sigma$ parameters varied between runs.
-For $\mu$ we used two values: 2 and 4 hours.
-The generator used values of 0.5, 0.75, and 1.0 for $\sigma$.
-Instance run times are rounded to full hours.
-This is the accounting granularity used by most providers these days.
-
-\paragraph{Batch instances}
-
-Our previous work only looked at one instance allocation per request.
-Some workloads, e.g., MapReduce, require the concerted instantiation of more than one instance.
-Each request specifies the number of instances to allocate.
-Instances belonging to the same request have identical resource sizes.
-They also have the same run time.
-This is true regardless of the purchase type.
-Even on-demand instances, where the run time is unknown to the scheduler,
-expire at the same time.
-This is a reasonable assumption given the fact that all instances cooperatively solve the same problem.
-
-\subsection{Workload}
-
-A synthetic sample workload is shown in Figure~\ref{fig:requests-resources-hosts}.
-The three plots capture the relationship between virtual machine instances, occupied resources, and occupied servers.
-Each of the three sub-plots covers a time frame of one day (1440 minutes).
-Plot (a)~shows the number of virtual machine instances over time.
-The instance number varies over the course of the day following a typical diurnal pattern~\cite{meisner2011power,barroso2007case,reiss2012trace}.
-The peak is around noon; the trough at night.
-The peak-to-trough ratio is around 2.5.
-
-The number of resources occupied by the instances is shown in Figure~\ref{fig:requests-resources-hosts}~(b).
-Each request is for one or more virtual machines.
-Each VM instance, in turn, utilizes one or more resources.
-This is evident by the larger y-axis range and the steeper drops and rises.
-
-The number of utilized host machines is shown in Figure~\ref{fig:requests-resources-hosts}~(c).
-The shape of the curve resembles the other two.
-However, the shape is smoother because each server hosts multiple instances.
-Even if the number of instances changes, the number of utilized host machines may remain constant.
-The scheduler may place additional instances on already running hosts.
-On the other hand, if instances expire, the server may remain powered, because other instances are still using it.
-While the curves (a) and (b) are independent of the scheduler,
-curve (c) is not.
 
 \section{Problem -- CGC'12}
 \label{sec:problem}
@@ -486,7 +323,7 @@ This section describes two scheduling algorithms we developed.
 The algorithms optimize the assignment of virtual to physical machines based on the VMs run time.
 Figure~\ref{fig:example} depicts an example that we will use to explain how each algorithm works.
 The figure shows two physical machines, PM 1 and PM 2.
-PM 1 runs three virtual machines running. 
+PM 1 runs three virtual machines. 
 Each of the three VMs will terminate at $t=3$.
 PM 2 only has one virtual machine which will terminate at $t=2$.
 
@@ -585,3 +422,167 @@ in which case the highest scoring PM hosts the VM.
 
 %% \[score = \sum_{vm \in PM_i} vm_{max}.finish - vm.finish + \]
 %% \[\qquad |PM_i|*(vm_{max}.finish - t_{now})\]
+
+\section{Problem -- CloudCom'12}
+\label{sec:problem}
+
+We consider the problem of scheduling virtual machine instances in data centers serving Infrastructure as a Service (IaaS) workloads.
+The provider must decide on which physical machine to place the virtual machine.
+Energy consumption is the most important factor driving the placement decision.
+The scheduling algorithm shall use a possibly minimal number of servers to service a given workload.
+The objective function is cumulative machine uptime (CMU).
+CMU captures the total up time of all machines in the data center.
+The goal is to minimize the cumulative machine uptime.
+By minimizing CMU,
+we directly reduce the data center energy consumption.
+Because lowly utilized servers have the worst energy efficiency,
+driving server utilization to 0 and switching them off is particularly effective.
+
+One of the challenges we face while conducting this study is the lack of publicly available workloads.
+None of the popular infrastructure providers has released any data useful for our analysis.
+To overcome this challenge,
+we developed our own synthetic workload generator~\cite{knauth2012timed}.
+The addition of some parameters, e.g., heterogeneous VM instances,
+required adapting the workload generator as well as the scheduler.
+Where necessary, we detail these modifications.
+
+By pursuing this work,
+we advocate the use of low-power idle states to increase the data center energy efficiency.
+Energy efficient and energy proportional data centers have received a lot of attention lately.
+\citet{meisner2011power}~argued against low-power idle states to achieve energy efficiency.
+While this is certainly true for the workload class they examined,
+called \emph{online data intensive} workloads,
+there exist workload classes,
+that can benefit from low-power idle states.
+In fact, the emerging popularity of on-demand infrastructure provisioning,
+fits the on/off semantics of low-power idle states particularly well.
+Because the server's sole purpose is to host virtual machine instances,
+it can be switched off as soon as all virtual machine instances have been shut down.
+
+% Eucalyptus 3.1 uses round robin as default
+% OpenNebula has packing scheduler, but stripping is default
+% OpenStack uses load balancing scheduler as default
+
+Popular choices for infrastructure management frameworks are Eucalyptus, OpenNebula, and OpenStack.
+In their most recent releases~\footnote{Eucalyptus 3.1, OpenNebula 3.6, and OpenStack Essex}, each framework utilizes a load balancing scheduler by default.
+Although the default scheduler is a safe choice,
+it is not optimized in any way if energy consumption is a concern.
+By spreading resource requests between servers,
+every server is minimally utilized but ineligible for shut down.
+
+% ~/dcsim/code/raw/exp__batch_sizes1__hosts2__instance_sizes2__purchase_type1__runtime_genLogNormGenerator__runtime_mean240__runtime_sigma1.0__vms_per_pm8/
+
+\subsection{Simulation parameters}
+
+\begin{figure*}
+  \includegraphics[width=1.0\textwidth]{figs/lease/cloudcom2012_requests-resources-hosts}
+  \caption{Relationship between (a)~instances, (b)~resources, and (c)~hosts.}
+  \label{fig:requests-resources-hosts}
+\end{figure*}
+
+For every simulation, there is the question of which entities to model and which entities to leave out.
+We model and vary the following parameters:
+
+\paragraph{Number of hosts}
+to simulate variable size data centers we varied the number of hosts.
+Exploring different data center sizes allows us to see whether savings are correlated to the number of machines.
+Data center size has an effect on the total number of handled requests as well as their inter-arrival time.
+According to the EPA~\cite{epa-datacenter-report}, the majority of energy is consumed by small to medium sized data centers.
+Possibly smaller relative savings in small to medium sized data centers will thus be offset by their total number.
+
+\paragraph{Server heterogeneity}
+
+A homogeneous server population eases management and service of the data center.
+However, over time, due to machine failures or novel features in next generation servers,
+the population will become heterogeneous.
+Each server in our simulation has a specific number of resources.
+We use resources as an abstract measure to quantify a server's hardware capabilities.
+Using an abstract measure simplifies resource allocation because the scheduler must not match each resource (e.g., CPUs, RAM, and local disk) individually.
+Virtual servers, as rented out to customers, then have fractional sizes of the original server hardware, e.g., 1/8, 1/4, 1/2, or 1/1.
+Individual server resources, such as CPU, RAM, and local disk, double between  virtual machine ``sizes''.
+For example, a small instance may have one CPU, 1 GB RAM, and 100 GB local disk.
+The next instance size has 2 CPUs, 2 GB RAM, and 200 GB local disk.
+Popular providers, such as Amazon and Google, have a small, finite set of instance ``sizes'' following this pattern.
+We believe that abstractly quantifying a server's compute power with ``resources'' is justified.
+
+%% Two things we exclude in our simulation is oversubscribing resources and virtual machine migration.
+%% Oversubscribing is problematic when instances simultaneously utilize the requested resources fully.
+%% The provider can hand down the cost of not oversubscribing to the consumer.
+%% The consumer can then choose what best fits theirs needs.
+%% Live migration has different limitations,
+%% but customers should also be able to chose their provider based on whether live migrations of instances are to be expected or not.
+
+We assume that less powerful servers have a worse performance per watt than more powerful machines.
+In our context, a more powerful machine can host more VM instances simultaneously than a less powerful machine. 
+The increased performance per watt is due to more recent and more energy-efficient hardware.
+New server generations may even consume \emph{less} peak power than previous generation servers.
+Energy-wise, it makes sense to prefer more recent, powerful machines,
+reserving the use of old machines for peak load.
+
+\paragraph{Instance size}
+
+As with homogeneous servers,
+homogeneous instance sizes make scheduling easier because a fixed number of instances will fit on each server.
+However, customers have diverse resource needs.
+As such, they want to mix and match the resource sizes to their computing demands.
+Low-frequency web servers will run on ``small'' instances,
+whereas compute intensive scientific applications will run on ``extra large'' instances.
+We consider 4 different instance sizes: small, normal, large, and extra large.
+The instance sizes consume 1, 2, 4, and 8 resources, respectively.
+
+\paragraph{Purchase type}
+
+Amazon offers two different purchase types: on-demand and spot instances.
+On-demand instances are more expensive and reliable, but have a fixed price.
+Spot instances are, in the common case, cheaper than on-demand instances.
+However, because the spot instance price varies and customers specify a maximum price they are willing to pay,
+the provider may terminate the instance prematurely depending on how the spot price changes.
+In our previous work~\cite{knauth2012timed}, we argued for a third pricing option, called \emph{timed instances}.
+Timed instances have an a priori specified reservation time of fixed length.
+The scheduling algorithm uses the reservation time to co-locate instances with similar expiration times.
+We based our energy-aware scheduler on this purchase type to reduce the overall energy consumption.
+
+\paragraph{Run time distribution}
+
+The instance run times follow a normal or log-normal distribution.
+The mean $\mu$ and shape $\sigma$ parameters varied between runs.
+For $\mu$ we used two values: 2 and 4 hours.
+The generator used values of 0.5, 0.75, and 1.0 for $\sigma$.
+Instance run times are rounded to full hours.
+This is the accounting granularity used by most providers these days.
+
+\paragraph{Batch instances}
+
+Our previous work only looked at one instance allocation per request.
+Some workloads, e.g., MapReduce, require the concerted instantiation of more than one instance.
+Each request specifies the number of instances to allocate.
+Instances belonging to the same request have identical resource sizes.
+They also have the same run time.
+This is true regardless of the purchase type.
+Even on-demand instances, where the run time is unknown to the scheduler,
+expire at the same time.
+This is a reasonable assumption given the fact that all instances cooperatively solve the same problem.
+
+\subsection{Workload}
+
+A synthetic sample workload is shown in Figure~\ref{fig:requests-resources-hosts}.
+The three plots capture the relationship between virtual machine instances, occupied resources, and occupied servers.
+Each of the three sub-plots covers a time frame of one day (1440 minutes).
+Plot (a)~shows the number of virtual machine instances over time.
+The instance number varies over the course of the day following a typical diurnal pattern~\cite{meisner2011power,barroso2007case,reiss2012trace}.
+The peak is around noon; the trough at night.
+The peak-to-trough ratio is around 2.5.
+
+The number of resources occupied by the instances is shown in Figure~\ref{fig:requests-resources-hosts}~(b).
+Each request is for one or more virtual machines.
+Each VM instance, in turn, utilizes one or more resources.
+This is evident by the larger y-axis range and the steeper drops and rises.
+
+The number of utilized host machines is shown in Figure~\ref{fig:requests-resources-hosts}~(c).
+The shape of the curve resembles the other two.
+However, the shape is smoother because each server hosts multiple instances.
+Even if the number of instances changes, the number of utilized host machines may remain constant.
+The scheduler may place additional instances on already running hosts.
+On the other hand, if instances expire, the server may remain powered, because other instances are still using it.
+While the curves (a) and (b) are independent of the scheduler,
+curve (c) is not.
