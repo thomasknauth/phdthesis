@@ -1,0 +1,47 @@
+\section{Conclusion -- CloudCom'12}
+\label{sec:conclusion}
+
+We presented our energy-aware scheduler for infrastructure clouds called {\sched}.
+{\sched} reduces the cumulative machine uptime by up to 60.1\% compared to round robin,
+and 16.7\% for first fit.
+{\sched} utilizes the reservation length of timed instances to optimize the virtual to physical machine mapping.
+For each of the simulation parameters,
+we have shown how expected energy savings change.
+The parameters covered in this study are data center and virtual machine heterogeneity,
+the long-tailedness of run time distributions,
+sensitivity to batch requests,
+and mixed purchase types.
+%% We can conclude that only an increase in the run time distribution's shape parameter lead to an increase in savings.
+%% Savings decreased due to host and instance heterogeneity.
+%% Batch requests and mixed purchase types also had a negative impact.
+We can conclude that the environment where {\sched} yields the most savings consists of homogeneous instance sizes and hosts,
+has no batch instances, and only offers a single purchase type (i.e., timed instances).
+Even though CMU savings are reduced by heterogeneity, batching, and mixed purchase types,
+{\sched} was still able to reduce CMU.
+%% Timed instances are an attractive alternative to on-demand and spot instances.
+%% Cloud providers should consider adding timed instances as an attractive alternative to their offerings.
+
+We conclude with a back-of-the-envelope calculation to motivate why even savings of a few percent are worthwhile:
+According to the U.S. Environmental Protection Agency~\cite{epa-datacenter-report}, servers in mid-sized data centers in the US alone consumed a total of 3.7 billion ($10^{12}$) kWh.
+Reducing this energy consumption by a modest 5\% already saves thousands of millions of dollars~\footnote{At \$0.08/kWh 5\% of $3.7*10^{12}*0.08$ is \$14,800,000,000} let alone carbon emissions.
+Of course, not all of the data centers serve as infrastructure ``clouds''.
+However, even for a single data center, the potential dollar savings are on the order of \$100,000 per year.
+%% Assuming a 20 MW data center, where servers consume 60\% of the energy,
+%% reducing the server up time and thus energy consumption by 5\% saves \$420,000 annually
+%% ~\footnote{\$420,480 = 24 * 365 * 20 MW * 0.6 * 0.05 * \$0.08/kWh}.
+
+%% >>> 3.7*(10**12)*0.05*0.08
+%% 14800000000.0
+%% >>> 24*365*20*1000*0.6*0.05*0.08
+%% 420480.0
+
+\section{Conclusion -- CGC'12}
+\label{sec:conclusion}
+
+Using simulation, we showed that virtual machine lease time information helps to optimize the virtual-to-physical machine mapping.
+The cumulative machine up time was reduced by 28.4\% to 51.5\% (w.r.t. round robin) and 3.3\% to 16.7\% (w.r.t. first fit).
+The real-world Google cluster trace revealed possible reductions of 36.7\% and 9.9\%.
+How this translates into monetary savings depends on factors such as energy price, data center size, and power usage effectiveness (PUE).
+The monetary savings, in turn, determine the price difference between on-demand and timed instances.
+A mere 3.3\% reduction in price is unlikely to persuade many customers to start using timed instances;
+a reduction of 16.7\% may be already worthwhile.

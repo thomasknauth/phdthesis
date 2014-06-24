@@ -1,0 +1,283 @@
+\section{Introduction}
+\label{sec:lease:intro}
+
+The first chapter introduced the two overarching themes of this thesis:
+cloud computing and energy efficiency.
+In this chapter we investigate how the cloud provider can optimize the scheduling of virtual machines knowing the reservation length.
+
+Cloud providers are typically categorized into three groups,
+based on the abstraction level at which they offer their resources.
+\emph{Infrastructure} providers, also called Infrastructure as a Service~(IaaS) providers,
+supply resources in the form of virtual machines.
+For completeness, the two other groups are called \emph{Platform as a Service~(PaaS) providers}, for example, Amazon Beanstalk,
+or \emph{Software as a Service~(SaaS) providers}, for example, Google's e-mail service Gmail.
+
+The distinction in how resources are provided is important because it directly affects how the resources are accounted for.
+IaaS provides resources in a generic fashion as network-accessible virtual machines,
+where customers pay for the individual resources base on time, for example, CPU, or actual usage, for example, network bandwidth.
+On the other hand, platform providers require their customers to develop applications within a specific framework.
+PaaS charges are based on higher-level metrics,
+such as the number of processed requests.
+Software as a Service providers offer whole applications over the internet and typically operate on a subscription basis.
+For example, each user of an SaaS offering pays a fixed monthly usage fee.
+
+%% The onus of configuring and adapting the virtual machine is on the customer.
+%% The IaaS provider only supplies the resources and assigns the virtual machine~(VM) instance to a physical machine~(PM).
+
+In this work we focus exclusively on IaaS providers because the virtual machine abstraction and the explicit starting and stopping of virtual machines within an infrastructure cloud make it easy to determine system's utilization state.
+A physical machine is busy when it is hosting at least one virtual machine.
+Otherwise, it is idle.
+
+There exists little work on how the virtual machine schedulers affects the overall system.
+Load balancing or first fit schedulers are the norm but they achieve poor results with respect to energy efficiency.
+Research from other areas of scheduling, such as scheduling operating system threads,
+I/O scheduling, or job scheduling, is not directly applicable to IaaS clouds.
+The optimization targets and constraints between these related problems and the problem considered here are indeed different.
+For example, scheduling operating system threads assumes that tasks can be interrupted and resumed at will.
+This assumption does not translate to virtual machines.
+Any interruption, e.g., to migrate the VM, will result in a service interruption.
+
+We observe, however, that servicing requests for virtual machines in IaaS clouds,
+suits the on/off model of low-power idle states perfectly.
+Because the infrastructure is exclusively used to host customer's virtual machines,
+as soon as all virtual machines are off,
+the physical machine can transition into a low-power idle mode.
+\todo{Mention that this may not be possible for shared infrastructures such as Google's;
+reference private communication with John Wilkes.}
+
+Besides energy concerns and the move to server-side computing,
+the growing popularity of infrastructure management software also motivates our work.
+OpenStack, OpenNebula, and Eucalyptus are three popular frameworks that have lowered the bar to deploy in-house private clouds significantly.
+Multiple departments within an organization can share the previously fragmented IT resources.
+The same reasoning that motivates customers to use, for example, Amazon Web Services, also applies for private infrastructure clouds.
+
+%% Why is it hard? (E.g., why do naive approaches fail?)  naive
+With the existing interface,
+the infrastructure provider has no knowledge of the intended virtual machine run time.
+Without this information,
+there is little the provider can do to optimize the assignment with respect to energy efficiency.
+%% Simple scheduling strategies like first fit will lead to situations where long running VMs are scattered over several physical machines.
+Simple scheduling strategies, like first fit, will scatter VMs with similar ending times among physical machines.
+It is, however, sensible to aggregate those VMs on a single PM.
+For example, if each physical machine hosts one long running virtual machine,
+it makes sense to ``dedicate'' a single host to long running VMs.
+As a result, the physical machines serving only short running VMs are powered off, as soon as those VMs finish.
+
+%% Why hasn't it been solved before? (Or, what's wrong with previous
+%% proposed solutions? How does mine differ?)
+Though providing run time information to the provider makes intuitive sense,
+it puts an additional burden on the customer.
+However, customers may be easily motivated, if their extra effort leads to a reduction in price.
+Also, for many use cases, lease time information is readily available and requires little extra work from the customer.
+For example, if the customer needs additional capacity to handle daily load increases for his web site between 10am and 2pm,
+the lease time is four hours.
+Recurring, periodic tasks (e.g., calculating a day's worth of sales figures) over a quasi-constant data set (sales volume will be constant for most days),
+have quasi-fixed run times.
+Lease times are thus available using historic data from previous runs.
+
+%% What are the key components of my approach and results? Also
+%% include any specific limitations.
+To explore and quantify the potential benefits of \emph{timed instances},
+we use simulation.
+Because there exists no publicly available data on virtual machine run times and request distributions,
+we evaluated a range of possible parameters.
+For all simulated scenarios,
+the extra run time information decreases the number of physical machines.
+Compared against a round robin scheduler, the gains vary between 28.4\% and 51.5\% percent.
+Using a more competitive first fit scheduler as the baseline,
+we still achieve savings between 3.3\% and 16.7\% percent.
+
+\subsection{Summary of Contributions}
+In this paper, we make the following contributions:
+
+\begin{itemize}
+\item We propose a new virtual machine type called \emph{timed instance}.
+  The user specifies the intended usage time along with all other parameters describing the VM instance (Section~\ref{sec:lease:problem}).
+\item We describe our workload generator to compensate the lack of publicly available data sets (Section~\ref{sec:lease:model}).
+\item We introduce scheduling algorithms using the virtual machine lease time to increase physical resource utilization (Section~\ref{sec:lease:schedulers})
+\item Using simulation we quantify the possible savings for various settings (Section~\ref{sec:lease:eval}).
+%% \item Based on the simulation results, we discuss implications for and possible changes to existing IaaS offerings (Section~\ref{sec:fwork})
+\end{itemize}
+
+\begin{comment}
+
+%% What is the problem?
+
+Cloud computing and energy efficiency are two important trends in the IT industry at the moment.
+Economies of scale make cloud computing attractive to corporations and universities alike.
+Instead of investing in on-premise IT infrastructure,
+customers rent off-premise computing equipment from infrastructure providers.
+As multiple corporations share the same centralized infrastructure, all benefit from the reduced overhead.
+If the organization's computing demands change,
+capital is not tied up in unnecessary IT infrastructure.
+
+IT services are outsourced and rented at three different abstraction levels: 
+the infrastructure, platform, or software level; referred to as IaaS, PaaS, and SaaS, respectively.
+In this study, we focus on \emph{Infrastructure as a Service}~(IaaS) ``clouds''.
+In IaaS offerings,
+customers rent compute capacity in the form of virtual machines by the hour.
+The onus of configuring and adapting the virtual machine is on the customer.
+The IaaS provider only supplies the resources and assigns the virtual machine~(VM) instance to a physical machine~(PM).
+
+Although centralized computing benefits from economies of scale,
+the rising need for compute resources leads to a rising number of data centers -- in-house and centralized.
+An increasing fraction of the cost for running a data center is energy.
+As energy is getting more expensive,
+people started to investigate measures of reducing the energy consumption within the data center.
+An overall measure of efficiency for data centers is \emph{power usage effectiveness}~(PUE).
+PUE measures how much energy the non-computing equipment (e.g., power distribution and cooling) in the data center consumes.
+For an ideal PUE of 1,
+the computing equipment consumes all the power, i.e., no energy is ``wasted''.
+A modern data center has a PUE value of 1.1,
+whereas the average data center's PUE is around 1.6~\footnote{\url{http://www.google.com/about/datacenters/inside/efficiency/power-usage.html}}.
+
+Out of every watt reaching the IT infrastructure,
+servers consume the largest share with around 60\%~\cite{hamilton2009cooperative},
+making them the single highest consuming infrastructure element.
+Servers are also known for their low energy efficiency at light utilization levels.
+A typical server consumes 50\% of peak power at 0\% utilization.
+For example, \citet{barroso2007case} reported on the overall low server utilization levels in Google's data centers.
+%% One remedy is to increase server utilization levels.
+To increase server utilization, the same computation is performed on fewer servers.
+However, factors such as workload spikes,
+system instability at high utilization levels,
+and fault tolerance place a limit on workload consolidation.
+If consolidation is not an option,
+transitioning quickly between full-power active and low-power idle states may be an alternative~\cite{meisner2009powernap}.
+If idle times are too short for low-power idle states,
+only full-system active low-power states will reduce the energy bill~\cite{meisner2011power}.
+We observe, however, that servicing requests for virtual machines in IaaS clouds,
+suits the on/off model of low-power idle states perfectly.
+Because the infrastructure is exclusively used to host customer's virtual machines,
+as soon as all virtual machines are off,
+the physical machine can transition into a low-power idle mode.
+
+%% Virtual machine scheduling algorithms for private/public clouds wrt
+%% energy conservation; Investigate the potential of idle low power modes
+%% in an IaaS environment; Are schedulers tuned for energy savings
+%% helpful at all?
+
+%% Why is it interesting and important?
+
+Besides energy concerns and the move to server-side computing,
+the growing popularity of infrastructure management software also motivates our work.
+OpenStack, OpenNebula, and Eucalyptus are three popular frameworks that have lowered the bar to deploy in-house private clouds significantly.
+Multiple departments within an organization can share the previously fragmented IT resources.
+The same reasoning that motivates customers to use, for example, Amazon Web Services, also applies for private infrastructure clouds.
+
+%% the results of this study are, for example, interesting to administrators of private clouds.
+%% They can glean an estimate of how much energy could be saved if on of the studied schedulers would be used.
+
+%% Why hasn't it been solved before? (Or, what's wrong with previous
+%% proposed solutions? How does mine differ?)
+
+There exists little work on how the virtual machine schedulers affects the overall system.
+Load balancing or first fit schedulers are the norm but they achieve poor results with respect to energy efficiency.
+Research from other areas of scheduling, such as scheduling operating system threads,
+I/O scheduling, or job scheduling, is not directly applicable to IaaS clouds.
+The optimization targets and constraints between these related problems and the problem considered here are indeed different.
+For example, scheduling operating system threads assumes that tasks can be interrupted and resumed at will.
+This assumption does not translate to virtual machines.
+Any interruption, e.g., to migrate the VM, will result in a service interruption.
+%% {\bf TODO 2-3 sentences on how and why VM scheduling is different.}
+
+%% Hot spot mitigation (sandpiper) not energy efficiency; consolidation
+%% manager (Entropy) only evaluated with a fixed set of instances; we
+%% consider a dynamic environment in which instances are constantly
+%% arriving and leaving the system;
+
+%% What are the key components of my approach and results? Also
+%% include any specific limitations.
+
+To evaluate the behavior of different virtual machine schedulers we developed a workload generator together with a data center simulator.
+By varying parameters such as data center size and request distribution,
+we quantify the energy saving potential of our virtual machine scheduler.
+For each model parameter we draw conclusions about how it affects energy savings.
+
+\subsection{Summary of Contributions}
+In this paper, we make the following contributions:
+
+\begin{itemize}
+\item Building on our previous initial study~\cite{knauth2012timed} on the usefulness of \emph{timed instances},
+we extend the evaluation to include more varied settings such at heterogeneous hosts, heterogeneous instance sizes, run time distributions, and batch requests.
+\item We provide an extensive (re)-evaluation of the energy saving potential of timed instances.
+\item Based on the changed simulation parameters, we adapt the original optimizing scheduler to achieve even better results in the new environment.
+\item We share with the scientific community our simulator and workload generator.
+Other researchers can thus repeat and verify our results easily. The code and other artifacts can be found at~\url{http://bitbucket.org/tknauth/cloudcom2012/}
+\end{itemize}
+
+\section{Introduction -- CGC'12}
+\label{sec:introduction}
+
+%% What is the problem?
+We are motivated by the increasing fraction that energy contributes to the total cost of running a data center (DC).
+We investigate the potential of virtual machine (VM) scheduling in an Infrastructure as a Service (IaaS) environment to reduce the energy-related data center costs.
+The IaaS customer acquires compute capacity by requesting virtual machine instances from the provider.
+When receiving a request,
+the service provider has to decide where to physically place the VM on its infrastructure.
+We explore an extension to the existing abstraction for requesting virtual machine instances.
+Currently, the customer specifies configuration parameters such as instance type, firewall settings, and base image.
+We propose to extend the list of configuration parameters by the intended lease time.
+The service provider then uses the lease time to optimize the assignment of virtual to physical machines.
+
+%% Minimize the number of physical machines used for hosting set of virtual machines.
+%% No migration, because expensive, requires centralized storage, incurs significant down times.
+%% additional knowledge about VMs (e.g., run time) may lead to better scheduling strategies
+
+%% Why is it interesting and important?
+Because the indirect goal is to reduce the data center's energy consumption,
+the direct goal is to assign VMs to physical machines (PMs) in a way that uses fewer physical machines for a given workload.
+Unused physical machines can be switched off.
+Switching unused machines off is very effective with respect to energy consumption:
+a typical server consumes up to 60\% of peak power at 0\% utilization~\citep{meisner2009powernap},
+which can easily be 100 W and more.
+
+%% Why is it hard? (E.g., why do naive approaches fail?)  naive
+With the existing interface,
+the infrastructure provider has no knowledge of the intended virtual machine run time.
+Without this information,
+there is little the provider can do to optimize the assignment with respect to energy efficiency.
+%% Simple scheduling strategies like first fit will lead to situations where long running VMs are scattered over several physical machines.
+Simple scheduling strategies, like first fit, will scatter VMs with similar ending times among physical machines.
+It is, however, sensible to aggregate those VMs on a single PM.
+For example, if each physical machine hosts one long running virtual machine,
+it makes sense to ``dedicate'' a single host to long running VMs.
+As a result, the physical machines serving only short running VMs are powered off, as soon as those VMs finish.
+
+%% Why hasn't it been solved before? (Or, what's wrong with previous
+%% proposed solutions? How does mine differ?)
+Though providing run time information to the provider makes intuitive sense,
+it puts an additional burden on the customer.
+However, customers may be easily motivated, if their extra effort leads to a reduction in price.
+Also, for many use cases, lease time information is readily available and requires little extra work from the customer.
+For example, if the customer needs additional capacity to handle daily load increases for his web site between 10am and 2pm,
+the lease time is four hours.
+Recurring, periodic tasks (e.g., calculating a day's worth of sales figures) over a quasi-constant data set (sales volume will be constant for most days),
+have quasi-fixed run times.
+Lease times are thus available using historic data from previous runs.
+
+%% What are the key components of my approach and results? Also
+%% include any specific limitations.
+To explore and quantify the potential benefits of \emph{timed instances},
+we use simulation.
+Because there exists no publicly available data on virtual machine run times and request distributions,
+we evaluated a range of possible parameters.
+For all simulated scenarios,
+the extra run time information decreases the number of physical machines.
+Compared against a round robin scheduler, the gains vary between 28.4\% and 51.5\% percent.
+Using a more competitive first fit scheduler as the baseline,
+we still achieve savings between 3.3\% and 16.7\% percent.
+
+\subsection{Summary of Contributions}
+In this paper, we make the following contributions:
+
+\begin{itemize}
+\item We propose a new virtual machine type called \emph{timed instance}.
+  The user specifies the intended usage time along with all other parameters describing the VM instance (Section~\ref{sec:lease:problem}).
+\item We describe our workload generator to compensate the lack of publicly available data sets (Section~\ref{sec:lease:model}).
+\item We introduce scheduling algorithms using the virtual machine lease time to increase physical resource utilization (Section~\ref{sec:lease:schedulers})
+\item Using simulation we quantify the possible savings for various settings (Section~\ref{sec:lease:eval}).
+%% \item Based on the simulation results, we discuss implications for and possible changes to existing IaaS offerings (Section~\ref{sec:fwork})
+\end{itemize}
+
+\end{comment}

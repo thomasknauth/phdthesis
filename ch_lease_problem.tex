@@ -1,0 +1,587 @@
+\section{Problem -- CloudCom'12}
+\label{sec:problem}
+
+We consider the problem of scheduling virtual machine instances in data centers serving Infrastructure as a Service (IaaS) workloads.
+The provider must decide on which physical machine to place the virtual machine.
+Energy consumption is the most important factor driving the placement decision.
+The scheduling algorithm shall use a possibly minimal number of servers to service a given workload.
+The objective function is cumulative machine uptime (CMU).
+CMU captures the total up time of all machines in the data center.
+The goal is to minimize the cumulative machine uptime.
+By minimizing CMU,
+we directly reduce the data center energy consumption.
+Because lowly utilized servers have the worst energy efficiency,
+driving server utilization to 0 and switching them off is particularly effective.
+
+One of the challenges we face while conducting this study is the lack of publicly available workloads.
+None of the popular infrastructure providers has released any data useful for our analysis.
+To overcome this challenge,
+we developed our own synthetic workload generator~\cite{knauth2012timed}.
+The addition of some parameters, e.g., heterogeneous VM instances,
+required adapting the workload generator as well as the scheduler.
+Where necessary, we detail these modifications.
+
+By pursuing this work,
+we advocate the use of low-power idle states to increase the data center energy efficiency.
+Energy efficient and energy proportional data centers have received a lot of attention lately.
+\citet{meisner2011power}~argued against low-power idle states to achieve energy efficiency.
+While this is certainly true for the workload class they examined,
+called \emph{online data intensive} workloads,
+there exist workload classes,
+that can benefit from low-power idle states.
+In fact, the emerging popularity of on-demand infrastructure provisioning,
+fits the on/off semantics of low-power idle states particularly well.
+Because the server's sole purpose is to host virtual machine instances,
+it can be switched off as soon as all virtual machine instances have been shut down.
+
+% Eucalyptus 3.1 uses round robin as default
+% OpenNebula has packing scheduler, but stripping is default
+% OpenStack uses load balancing scheduler as default
+
+Popular choices for infrastructure management frameworks are Eucalyptus, OpenNebula, and OpenStack.
+In their most recent releases~\footnote{Eucalyptus 3.1, OpenNebula 3.6, and OpenStack Essex}, each framework utilizes a load balancing scheduler by default.
+Although the default scheduler is a safe choice,
+it is not optimized in any way if energy consumption is a concern.
+By spreading resource requests between servers,
+every server is minimally utilized but ineligible for shut down.
+
+% ~/dcsim/code/raw/exp__batch_sizes1__hosts2__instance_sizes2__purchase_type1__runtime_genLogNormGenerator__runtime_mean240__runtime_sigma1.0__vms_per_pm8/
+
+\subsection{Simulation parameters}
+
+\begin{figure*}
+  \includegraphics[width=1.0\textwidth]{figs/lease/cloudcom2012_requests-resources-hosts}
+  \caption{Relationship between (a)~instances, (b)~resources, and (c)~hosts.}
+  \label{fig:requests-resources-hosts}
+\end{figure*}
+
+For every simulation, there is the question of which entities to model and which entities to leave out.
+We model and vary the following parameters:
+
+\paragraph{Number of hosts}
+to simulate variable size data centers we varied the number of hosts.
+Exploring different data center sizes allows us to see whether savings are correlated to the number of machines.
+Data center size has an effect on the total number of handled requests as well as their inter-arrival time.
+According to the EPA~\cite{epa-datacenter-report}, the majority of energy is consumed by small to medium sized data centers.
+Possibly smaller relative savings in small to medium sized data centers will thus be offset by their total number.
+
+\paragraph{Server heterogeneity}
+
+A homogeneous server population eases management and service of the data center.
+However, over time, due to machine failures or novel features in next generation servers,
+the population will become heterogeneous.
+Each server in our simulation has a specific number of resources.
+We use resources as an abstract measure to quantify a server's hardware capabilities.
+Using an abstract measure simplifies resource allocation because the scheduler must not match each resource (e.g., CPUs, RAM, and local disk) individually.
+Virtual servers, as rented out to customers, then have fractional sizes of the original server hardware, e.g., 1/8, 1/4, 1/2, or 1/1.
+Individual server resources, such as CPU, RAM, and local disk, double between  virtual machine ``sizes''.
+For example, a small instance may have one CPU, 1 GB RAM, and 100 GB local disk.
+The next instance size has 2 CPUs, 2 GB RAM, and 200 GB local disk.
+Popular providers, such as Amazon and Google, have a small, finite set of instance ``sizes'' following this pattern.
+We believe that abstractly quantifying a server's compute power with ``resources'' is justified.
+
+%% Two things we exclude in our simulation is oversubscribing resources and virtual machine migration.
+%% Oversubscribing is problematic when instances simultaneously utilize the requested resources fully.
+%% The provider can hand down the cost of not oversubscribing to the consumer.
+%% The consumer can then choose what best fits theirs needs.
+%% Live migration has different limitations,
+%% but customers should also be able to chose their provider based on whether live migrations of instances are to be expected or not.
+
+We assume that less powerful servers have a worse performance per watt than more powerful machines.
+In our context, a more powerful machine can host more VM instances simultaneously than a less powerful machine. 
+The increased performance per watt is due to more recent and more energy-efficient hardware.
+New server generations may even consume \emph{less} peak power than previous generation servers.
+Energy-wise, it makes sense to prefer more recent, powerful machines,
+reserving the use of old machines for peak load.
+
+\paragraph{Instance size}
+
+As with homogeneous servers,
+homogeneous instance sizes make scheduling easier because a fixed number of instances will fit on each server.
+However, customers have diverse resource needs.
+As such, they want to mix and match the resource sizes to their computing demands.
+Low-frequency web servers will run on ``small'' instances,
+whereas compute intensive scientific applications will run on ``extra large'' instances.
+We consider 4 different instance sizes: small, normal, large, and extra large.
+The instance sizes consume 1, 2, 4, and 8 resources, respectively.
+
+\paragraph{Purchase type}
+
+Amazon offers two different purchase types: on-demand and spot instances.
+On-demand instances are more expensive and reliable, but have a fixed price.
+Spot instances are, in the common case, cheaper than on-demand instances.
+However, because the spot instance price varies and customers specify a maximum price they are willing to pay,
+the provider may terminate the instance prematurely depending on how the spot price changes.
+In our previous work~\cite{knauth2012timed}, we argued for a third pricing option, called \emph{timed instances}.
+Timed instances have an a priori specified reservation time of fixed length.
+The scheduling algorithm uses the reservation time to co-locate instances with similar expiration times.
+We based our energy-aware scheduler on this purchase type to reduce the overall energy consumption.
+
+\paragraph{Run time distribution}
+
+The instance run times follow a normal or log-normal distribution.
+The mean $\mu$ and shape $\sigma$ parameters varied between runs.
+For $\mu$ we used two values: 2 and 4 hours.
+The generator used values of 0.5, 0.75, and 1.0 for $\sigma$.
+Instance run times are rounded to full hours.
+This is the accounting granularity used by most providers these days.
+
+\paragraph{Batch instances}
+
+Our previous work only looked at one instance allocation per request.
+Some workloads, e.g., MapReduce, require the concerted instantiation of more than one instance.
+Each request specifies the number of instances to allocate.
+Instances belonging to the same request have identical resource sizes.
+They also have the same run time.
+This is true regardless of the purchase type.
+Even on-demand instances, where the run time is unknown to the scheduler,
+expire at the same time.
+This is a reasonable assumption given the fact that all instances cooperatively solve the same problem.
+
+\subsection{Workload}
+
+A synthetic sample workload is shown in Figure~\ref{fig:requests-resources-hosts}.
+The three plots capture the relationship between virtual machine instances, occupied resources, and occupied servers.
+Each of the three sub-plots covers a time frame of one day (1440 minutes).
+Plot (a)~shows the number of virtual machine instances over time.
+The instance number varies over the course of the day following a typical diurnal pattern~\cite{meisner2011power,barroso2007case,reiss2012trace}.
+The peak is around noon; the trough at night.
+The peak-to-trough ratio is around 2.5.
+
+The number of resources occupied by the instances is shown in Figure~\ref{fig:requests-resources-hosts}~(b).
+Each request is for one or more virtual machines.
+Each VM instance, in turn, utilizes one or more resources.
+This is evident by the larger y-axis range and the steeper drops and rises.
+
+The number of utilized host machines is shown in Figure~\ref{fig:requests-resources-hosts}~(c).
+The shape of the curve resembles the other two.
+However, the shape is smoother because each server hosts multiple instances.
+Even if the number of instances changes, the number of utilized host machines may remain constant.
+The scheduler may place additional instances on already running hosts.
+On the other hand, if instances expire, the server may remain powered, because other instances are still using it.
+While the curves (a) and (b) are independent of the scheduler,
+curve (c) is not.
+
+\section{Problem -- CGC'12}
+\label{sec:problem}
+
+Cloud computing and the related movement to outsource IT infrastructure is enjoying a huge success.
+Consolidating IT infrastructures is cost effective,
+because it exploits the economies of scale.
+However, energy is a constantly increasing cost factor for IT infrastructures.
+Data center operators and the research community are investigating novel ways for reducing the data center's hunger for kilowatts.
+
+Energy can be conserved in various ways inside a data center.
+However, the single, highest payoff point of optimization is the server itself.
+According to \citet{hamilton2009cooperative}, servers consume around 60\% of the total energy in a data center.
+Approaches to save energy in servers fall into two categories~\cite{gandhi2011case, barroso2007case}:
+(a) making individual components energy-proportional, and
+(b) utilizing (deep-)sleep states with near-zero energy consumption.
+Energy-proportional server hardware is an active research area,
+but it will still take some time before products are available.
+Also, this does not help with already deployed servers.
+As an immediate and effective mean of saving energy,
+we advocate to power down unused servers.
+
+In fact, powering down servers, seems to suit the IaaS paradigm particularly well.
+In other usage scenarios, where server utilization is seemingly low,
+secondary purposes may prevent shutdown,
+e.g., distributed, in-memory caches or holding redundant copies of persistent storage items~\cite{ghemawat2003google}.
+Even without secondary purposes,
+the relatively long transition times of multiple seconds between on and off states,
+is a show stopper if idle periods are on the order of milliseconds~\cite{meisner2009powernap}.
+For IaaS offerings, however, servers only host virtual machines.
+If no VM is running, the server can be turned off without problems.
+
+Once we decided that turning off servers is the best short-term solution,
+the question becomes, how to maximize the ``time off''?
+\citeauthor{tolia2008delivering} used virtual machine migration for the same purpose~\cite{tolia2008delivering}.
+However, while virtual machine migration allows for a more dynamic resource allocation strategy,
+there also exist good reasons why to avoid it:
+on the hardware level, virtual machine migration requires shared storage, takes up network bandwidth, and compute cycles.
+On the software level, even with live virtual machine migration, the virtual machine is paused from anywhere between 0.01s to 10s (and more),
+depending on workload and VM configuration~\cite{clark2005livemigration}.
+In any case,
+we do not aim to replace virtual machine migration as a tool for evacuating servers.
+Instead, placing virtual machines more carefully in the beginning, reduces the overall number of potential migrations.
+
+In order to make a more informed initial placement,
+we propose to introduce a new purchasing option (in Amazon EC2 parlance) called \emph{timed instance}.
+Timed instances are a middle ground between on-demand and spot instances.
+Timed instances are guaranteed to exist for the whole time of the specified allocation,
+just like on-demand instances.
+In contrast to on-demand instances,
+timed instances have a fixed lease time specified by the requesting party.
+
+We envision the price of a timed instance to be between on-demand and (typical) spot prices.
+The customer pays a premium for guaranteed, unbounded compute time with on-demand instances.
+Timed instances are cheaper than on-demand instances, because timed instances allow the provider to manage resources more efficiently.
+Spot instances are cheaper still than timed instances:
+there is no guarantee of availability at a fixed price and spot instances face the risk of early termination.
+Exactly how much cheaper timed instances can be priced at,
+depends on the savings the provider manages to achieve based on the lease time information.
+We will come back to this point in the discussion (Section~\ref{sec:conclusion}).
+
+%% Without lease time information scheduling strategies are rather simplistic:
+%% virtual machines can be spread evenly across all server using a round robin scheduler.
+%% Alternatively, a first fit scheduler can pack each server with the maximum number of virtual machines,
+%% before moving on to the next server.
+
+%% possible strategies for allocating VMs to PMs: round robin, first fit.
+%% both have no knowledge (or only statistical knowledge) about runtime of virtual machine.
+%% let customer specify runtime of VM when requesting resources.
+%% assign vms to pms based on this additional information.
+%% The expectation is that the additional information leads to better scheduling decisions.
+%% As a result, more machines are completely idle for longer time spans.
+%% This translates into reduced energy costs for the provider.
+%% Part of this cost saving is handed to the customer,
+%% by pricing the timed instances between established on-demand and spot instances.
+
+%% Three main assumptions:
+%% \begin{enumerate}
+%% \item There exist periodically recurring tasks, for which the processing time is fixed and known.
+%% \item The user wants to save money, which is why he eschews on-demand instance as they are expensive.
+%% The user also hates the unreliability of spot-instances, where his computation may be terminated any time.
+%% The user would gladly take up the opportunity to have a no-early-termination guarantee bundled with a price that is lower than on-demand instances.
+%% In return, he would make the effort of giving the provider the needed lease time information.
+%% \item 
+%% \end{enumerate}
+
+To summarize,
+our goal is to reduce data center energy usage by maximizing the time servers are powered down.
+We do not want to use virtual machine migration to re-shuffle VMs between servers because of the limitations it entails.
+Rather, we want to optimize the initial assignment of VMs to servers.
+To this end,
+we propose to include the intended lease time with the resource request sent to the provider.
+The provider assigns virtual machines to physical servers based on the intended lease time.
+
+\section{Model}
+\label{sec:model}
+
+In this section,
+we present the system model,
+introduce notation,
+and articulate assumptions necessary to understand the following sections.
+
+\subsection{Terminology}
+
+A \emph{virtual machine (VM)} is an entity that must be scheduled.
+Virtual machines enter the system following some random distribution.
+Entering the system is synonymous with ``a customer requests a new virtual machine instance''.
+Virtual machines are hosted by \emph{physical machines (PM)}.
+Each PM can host a maximum number of VMs simultaneously based on the number of \emph{slots} $s$.
+A valid scheduler must honor this maximum, i.e., we do not model resource overcomitting.
+Each VM has a \emph{run time}.
+The run time defines how long the VM stays in the system.
+Once a VM has been assigned to a PM, it occupies a \emph{slot} on this machine for the duration of its run time.
+After a VM's run time has elapsed,
+the VM's slot on the PM becomes available again.
+The sequence of VMs entering the system together with their run times defines a \emph{workload}.
+
+A \emph{configuration} is an assignment of VMs to PMs.
+Two events cause the configuration to change:
+(i) a VM entering and (ii) a VM leaving the system.
+For (i), the scheduler exclusively defines how the configuration changes.
+When a VM's lease expires, the configuration change is independent of the scheduler: a VM slot simply becomes available again.
+A \emph{scheduler} can be viewed as a function that, given a configuration and a VM, produces a new configuration.
+
+A physical machine's \emph{uptime} is the number of time units the PM hosts at least one VM.
+If we assume each simulation step to be one minute,
+and the PM hosts a single VM for 30 steps,
+the PM's uptime is 30 minutes.
+
+The \emph{objective function} is the cumulative machine uptime~(CMU),
+which we want to minimize.
+We make the simplifying assumption of ignoring fractional energy costs for servers running at less than 100\% utilization.
+We focus on the machine uptime instead, because energy consumption between 1\% and 100\% utilization increases linearly,
+and we only want to eliminate the excessive energy wastage at 0\% utilization.
+Further, even if a server is populated with the maximum number of VMs, the server's actual utilization may still be close to zero.
+In this context, we define \emph{load} as the total number of virtual machines in the system.
+
+%% In Section~\ref{sec:schedulers} we present \nAlg algorithms that minimize the objective function.
+
+\subsection{Workload}
+
+We assume a diurnal load curve.
+Diurnal load patterns are typical for ``web workloads'', i.e.,
+web services receive the highest number of requests around noon;
+with a trough of requests at night.
+Online Data-Intensive services~(OLDI)~\cite{meisner2011power} is a second, web-related workload class.
+As described by \citeauthor{meisner2011power}, OLDI services show a diurnal load pattern where the peak load is three times higher than the trough load.
+We use this as the basis for our simulated workloads, which also have a factor of three difference between peak and trough.
+%% \note{One sentence why peak/trough ratio is important. The higher the ratio, the higher the potential savings, right?}
+
+A time-varying load curve is a key assumption for our approach to yield savings.
+Coping with time-varying load can be as simple as always provisioning for peak load.
+This, however, is wasteful, because peak load only lasts for a small fraction of the time.
+A better strategy is to activate (e.g., power on machines) or lease resources according to the current demand.
+If, on the other hand, load does not vary over time, provisioning is trivial.
+
+\begin{figure}
+  \includegraphics{figs/lease/cgc2012_optimal}
+  \caption{Number of occupied physical machines over time for different schedulers.}
+  \label{fig:optimal}
+\end{figure}
+
+An important observation here is that savings can only be realized during periods of \emph{decreasing} demand.
+As long as demand grows, more physical resources must be activated to meet demand.
+Only when demand decreases again, can resources be freed.
+The goal is to be able to free resources ``faster'' in order to save energy.
+To stick with our IaaS scenario: during periods of decreasing demand, the total number of VMs in the system decreases.
+As a result, the total number of switched on PMs should also decrease.
+Using clever scheduling, based on the intended lease time, PMs should become empty sooner and switched off earlier.
+Figure~\ref{fig:optimal} illustrates this.
+The graph shows the number of powered on servers over time.
+For the same workload, the first fit scheduler results in more machines being powered up for longer.
+Scheduler 2 reduces the number of powered up servers: the corresponding curve starts declining earlier than the curve for first fit.
+
+To the best of our knowledge, there exists no publicly available data set for virtual machine run time distributions.
+To compensate for this, we use a range of possible distributions to evaluate the benefits of timed instances.
+As we will see in greater detail later,
+timed instances decrease the cumulative machine uptime in every case.
+
+We model a data center as a set of physical machines $DC = \{PM_0, PM_1, \ldots, PM_n\}$.
+Each $PM_i$ has $s$ slots available for VM hosting.
+$s$ determines the maximum number of concurrently running VMs at a PM at any time.
+Each VM occupies a single slot.
+All PMs and VMs have identical configurations, i.e.,
+we do not consider heterogeneous virtual or physical machines here and leave it for future work.
+Given the number of PMs $|DC|$ and the number of slots $s$,
+the maximum number of parallel running VMs is $|DC|*s$.
+This figure is important when generating the artificial workloads,
+because peak load should be close to this maximum.
+
+Two factors govern the number of VMs in the system:
+\begin{enumerate}
+\item the inter-arrival time of VM instance requests, and
+\item the instance run time
+\end{enumerate}
+
+We use an exponential distribution $exp(\lambda)$ to model the inter-arrival time (Poisson process).
+The instance run time follows either a normal $norm(\mu, \sigma)$ or log-normal $lognorm(\mu, \sigma)$ distribution.
+We varied the parameters $\lambda$, $\mu$, and $\sigma$, to determine how sensitive the results are to changes in those parameters.
+
+\subsection{Time series/load generator}
+\label{sec:load-generator}
+
+The workload we want to generate has a peak load that is a factor three higher than the base load.
+Workload generation is related to time series generation but not identical.
+A time series is a sequence of data points measured at successive time intervals.
+One typical example is stock prices.
+Time series generation concerns itself with artificially creating time series according to certain constraints.
+The generated time series data can, for example, be used as input to simulators.
+%% In our case, the observed variable is system load, as defined by the number virtual machines in the system.
+
+In our case, we want to generate a time series for the system load.
+While generating values for the system load is easy, deriving a concrete workload is hard:
+we would have to work ``backwards'' and determine when to start VMs and for how long they should run.
+Instead, we pick parameters for the inter-arrival and run time distribution in a way that results in the desired load curve.
+
+We define the base load $b$ to be $1/3$ of the maximum load
+
+$$b = \frac{1}{3}*|DC|*s$$
+
+Using the base load as our target load, we have to choose suitable parameters $\lambda$, $\mu$, and $\sigma$.
+For the exponential distribution $\lambda$ signifies the mean frequency of arrivals per unit of time.
+Conversely, $1/\lambda$ defines the mean inter-arrival time.
+For the normal distribution $\mu$ determines the random variable's mean; the mean VM run time in our case.
+Using this, the following formula gives the relationship between the parameters and the system's load:
+
+$$load = \frac{\mu}{\lambda}$$
+
+Because we control the load and mean VM run time ($\mu$), it is easy to calculate the corresponding $\lambda$ (mean inter-arrival time).
+Picking the parameters in this way, leads to a load that oscillates around the chosen base load.
+The degree of oscillation depends on the $\sigma$ parameter of the run time distribution.
+We chose $\sigma$ to always be $\frac{\mu}{3}$.
+
+We determined the parameters for the log-normal distribution in a similar fashion.
+$\sigma$ is always 0.5.
+Because $\mu$ for the log-normal distribution does not directly signify the random variable's mean value,
+$\mu$ is calculated according to the following formula:
+
+$$\mu = log(mean) - 0.5*(\sigma^2)$$
+
+$mean$ is the average instance run time in minutes, e.g., 240 min.
+So far, load generation is static, i.e., there is no time varying component.
+What is needed, in fact, is to make the distribution parameters time dependent, i.e.,
+turning them into $\lambda(t)$, $\mu(t)$, and $\sigma(t)$.
+Therefore, in addition to the process responsible for generating the base load,
+we added a second process.
+The second process generates the peak load spikes.
+
+%% $$\lambda = \frac{\mathrm{peak} - \mathrm{trough}}{(4*60)}$$
+%% $$\textrm{run time mean} = 4 * 60$$
+
+Choosing the appropriate parameters for the second random process is a bit more involved.
+The goal is to end up with a bell-like load curve.
+We make two observations:
+First, the rising flank of the curve is primarily defined by the inter-arrival time.
+The more VMs enter the system per time unit,
+the steeper the rising slope of the curve will be.
+The trailing slope's shape, on the other hand, is predominantly determined by the run time distribution.
+Using a normal distribution for the run time naturally yields a bell-shaped trailing slope.
+Second, with a static setup of $\lambda$ and $\mu$, it takes $\mu$ time units to reach the target load level.
+For example, if the target load is 400 VMs and the mean run time is two hours,
+choosing $\lambda$ as outlined above,
+it will take two hours to reach the target load.
+This is important, because the peak load (our target load) has to be reached within a bounded amount of time.
+Using a large mean run time, e.g., 12 hours, it would take 12 hours to reach the target load.
+
+The observations outlined above, lead to the following setup:
+a second ``generator'' is active from 8am till 1pm.
+The second generator uses a mean run time of four hours.
+Because the generator is active for five hours, i.e.,
+one hour longer than is strictly necessary to reach peak load,
+the resulting workload has a small ``plateau'' at noon.
+Figure~\ref{fig:simulated-load-curve} shows an example workload generated this way.
+
+Keeping in mind, that humans have to specify the VM run time,
+we only allow the run time to be a multiple of 60 minutes.
+This is in line with established billing practices (e.g., Amazon charges by the hour).
+Charging by the hour allows the leasing party to incorporate some slack when specifying the lease time.
+The lease times are fixed, i.e., it is not possible to extend or shorten the lease time after issuing the request.
+Although interesting, we leave scheduling under probabilistic deadlines for future work.
+
+%% \begin{figure*}
+%%   \begin{tabular}{cc}
+%%     \begin{minipage}[t]{0.5\textwidth}
+%%       \includegraphics[width=1.0\textwidth]{figs/load-curve}
+%%       \caption{Diurnal load curve with peak load occurring around noon.}
+%%       \label{fig:load-curve}
+%%     \end{minipage}
+%%     &
+%%     \begin{minipage}[t]{0.5\textwidth}
+%%       \includegraphics{figs/simulated-load-curve}
+%%       \caption{Three days of simulated load for 20 physical machines (PM) and a maximum of 16 VMs per machine.}
+%%       %% exp__phy_machines20__runtime_genNormalGenerator__runtime_mean120__vms_per_pm16
+%%       \label{fig:simulated-load-curve}
+%%     \end{minipage}
+%%   \end{tabular}
+%% \end{figure*}
+
+\begin{figure}
+  \includegraphics{figs/lease/cgc2012_simulated-load-curve}
+  \caption{Three days of simulated load for 20 physical machines (PM) and a maximum of 16 VMs per machine.}
+  %% exp__phy_machines20__runtime_genNormalGenerator__runtime_mean120__vms_per_pm16
+  \label{fig:simulated-load-curve}
+\end{figure}
+
+
+\subsection{Simulator}
+
+We wrote a discrete event simulator in Python~\footnote{Code available at \url{https://bitbucket.org/tknauth/cgc2012/}.}.
+Each simulation step represents a progress in time by one minute.
+Before any VMs are created, expired VMs are removed from their respective host machines.
+After removing expired VMs, a random number of VMs are created according to the above outlined principles.
+Each VM is assigned a random run time also according to the outlined principles.
+The scheduler is responsible for assigning newly created VMs to available host machines.
+These steps are repeated for a given number of iterations.
+For example, two simulated days require 2*24*60 iterations.
+The simulator tracks metrics, such as the number of occupied physical machines, which are used to compare the different schedulers.
+
+\section{Schedulers}
+\label{sec:schedulers}
+
+This section describes two scheduling algorithms we developed.
+The algorithms optimize the assignment of virtual to physical machines based on the VMs run time.
+Figure~\ref{fig:example} depicts an example that we will use to explain how each algorithm works.
+The figure shows two physical machines, PM 1 and PM 2.
+PM 1 runs three virtual machines running. 
+Each of the three VMs will terminate at $t=3$.
+PM 2 only has one virtual machine which will terminate at $t=2$.
+
+\begin{figure}
+  \includegraphics[width=0.5\textwidth]{figs/lease/cgc2012_example}
+  \caption{Example with two physical machines, running virtual machines (gray boxes), and requested virtual machine (hatched box).}
+  \label{fig:example}
+\end{figure}
+
+\subsection{Reference schedulers}
+
+We use a round robin and first fit scheduler as reference schedulers.
+Round robin assigns the first VM to the first PM, the second VM to the second PM, and so on.
+In many setups, this is the default scheduler, as it load balances requests between physical machines.
+For example, the most recent version (Essex) of the popular OpenStack framework load balances according to each host's available RAM~\footnote{\url{http://docs.openstack.org/essex/openstack-compute/admin/content/ch_scheduling.html}}.
+
+The second reference scheduler is first fit.
+In the absence of any run time information, first fit is the best strategy for resource conservation.
+First fit assigns all VMs to a single PM until the PM's resources are depleted.
+At this point, first fit picks another PM and continues to pack as many VMs as possible on the new host.
+We chose first fit as our second reference scheduler, because it represents a more challenging baseline.
+
+\subsection{Scheduler 1 (S1)}
+
+The first algorithm is based on the simple idea to have each virtual machine finish at about the same time.
+Mathematically, we want to minimize the difference in termination times.
+For each server, a score is calculated according to the following formula:
+
+\begin{equation}
+  \label{eq:alg1.1}
+  score_i = \sum_{vm \in PM_i} |vm_{new}.finish - vm.finish|
+\end{equation}
+The sum is computed only for PMs that are neither empty nor full.
+By only considering machines that already have at least one VM,
+this algorithm can be seen as a variant of first fit.
+New physical machines are only switched on,
+if all powered on machines already hold the maximum possible number of VMs.
+%% This is in line with the previously made observation that savings can only be gained at times when demand is decreasing,
+%% i.e., at the falling slope of the load curve.
+
+The VM is placed on the PM with the lowest score.
+If all PMs host either zero or the maximum number of VMs,
+the VM is scheduled on some currently unoccupied PM.
+
+Turning to our example: PM 1 would receive a score of 3, PM 2 of 2.
+The new virtual machine would be scheduled on PM 2, because $2<3$.
+However, this is actually a bad choice.
+Scheduling the VM on PM 1, extends the time PM 1 needs to be up by one time unit.
+If the VM would have been scheduled on PM 2, PM 1 could be turned of at $t=3$.
+
+In fact, this was our first version of the scheduler.
+However, an initial evaluation showed that this scheduler performed consistently worse than first fit.
+Instead of consolidating the virtual machines, the scheduler spread the VMs.
+The reason is, that PMs with a high number of VMs automatically have higher scores.
+To remedy this, the initial score (Equation~\ref{eq:alg1.1}) is divided by the number of virtual machines:
+
+\begin{equation}
+  \label{eq:alg1.2}
+  score_i = \frac{\sum_{vm \in PM_i} |vm_{new}.finish - vm.finish|}{|PM_i|}
+\end{equation}
+
+As a result,
+the second version of this scheduler consistently outperforms first fit.
+
+\subsection{Scheduler 2 (S2)}
+
+Our second algorithm is a variation on the idea of the first algorithm.
+Instead of minimizing the difference in ending time for all VM instances on a PM,
+only the difference to the VM with the longest remaining run time is considered.
+The reasoning is that as long as the new VM does not increase the PMs uptime, this is good.
+The score for this scheduler is simply the difference between the new VM's ending time and the VM with the longest remaining run time.
+If $vm_{max}$ signifies the VM with the longest remaining run time,
+the scoring formula becomes
+
+%% \[score = \frac{\sum_{vm \in PM_i} vm.finish - vm_{new}.finish}{|\{vm | vm \in PM_i : vm.finish > vm_{new}.finish\}|}\]
+%% \[vm_{max} \in PM_i, \forall vm \in PM_i : vm_{max}.finish \ge vm.finish\]
+\[score_i = vm_{max} - vm_{new} \]
+
+The VM is scheduled on the PM with the lowest positive score.
+If $vm_{new}$ has a termination time that is furthest in the future among all VMs,
+the score will be negative for all PMs.
+In this case, the scheduler picks the PM with the highest score (i.e., closest to zero).
+In our example (see Figure~\ref{fig:example}), PM 1 scores -1 and PM 2 scores -2.
+The VM is scheduled on PM 1, because the scores are all negative (new VM has the longest remaining run time among all VMs in the system),
+in which case the highest scoring PM hosts the VM.
+
+%% \subsection{Scheduler 3 (S3)}
+
+%% The third scheduler allocates VMs to the PM with the most available resources.
+%% The calculation of available resources is a combination of S1 and S2 with an additional twist.
+%% The VM with the longest run time determines when the PM can be shut down.
+%% The PM's score is the sum of deltas between the longest running VM and the remaining ones.
+%% To this we add the remaining run time of the longest running VM times the number of free slots.
+%% The last bit is important: a PM with a single long running VM and many free slots will receive a high score.
+%% Additional VMs will be allocated on this PM, reducing it's free capacity, and increasing its utilization.
+
+%% \[score = \sum_{vm \in PM_i} vm_{max}.finish - vm.finish + \]
+%% \[\qquad |PM_i|*(vm_{max}.finish - t_{now})\]
