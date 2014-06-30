@@ -790,7 +790,7 @@ title={{On-The-Go and Embedded Host Supplement to the USB Revision 3.0}, \url{ht
 }
 
 @inproceedings{chase2001managing,
-  title={Managing energy and server resources in hosting centers},
+  title={{Managing Energy and Server Resources in Hosting Centers}},
   author={Chase, J.S. and Anderson, D.C. and Thakar, P.N. and Vahdat, A.M. and Doyle, R.P.},
   booktitle={ACM Symposium on Operating Systems Principles},
   volume={35},
@@ -843,9 +843,9 @@ added={2012-06-14}
 }
 
 @inproceedings{nedevschi2009skilled,
-  title={Skilled in the art of being idle: reducing energy waste in networked systems},
+  title={{Skilled in the Art of Being Idle: Reducing Energy Waste in Networked Systems}},
   author={Nedevschi, S. and Chandrashekar, J. and Liu, J. and Nordman, B. and Ratnasamy, S. and Taft, N.},
-  booktitle={Proceedings of the 6th USENIX symposium on Networked Systems Design and Implementation},
+  booktitle={Proceedings of the 6th USENIX Symposium on Networked Systems Design and Implementation},
   pages={381--394},
   year={2009},
   organization={USENIX Association}
@@ -898,7 +898,7 @@ added={2012-06-14}
 }
 
 @misc{epa-datacenter-report,
-  title={Report to Congress on Server and Data Center Energy Efficiency},
+  title={{Report to Congress on Server and Data Center Energy Efficiency}},
   booktitle={Public Law 109-431},
   organization={U.S. Environmental Protection Agency, ENERGY STAR Program},
   url={http://www.energystar.gov/index.cfm?c=prod_development.server_efficiency_study},
@@ -907,7 +907,7 @@ added={2012-06-14}
 
 @TechReport{reiss2012trace,
   author =       {Reiss, Charles and Tumanov, Alexey and Ganger, Gregory R. and Katz, Randy H. and Kozuch, Michael A.},
-  title =        {Towards understanding heterogeneous clouds at scale: Google trace analysis},
+  title =        {{Towards Understanding Heterogeneous Clouds at Scale: Google Trace Analysis}},
   institution =  {Intel Science and Technology Center for Cloud Computing},
   year =         {2012},
   OPTkey =       {},
@@ -1051,7 +1051,7 @@ added={2012-06-14}
 }
 
 @article{barroso2009datacenter,
-  title={The datacenter as a computer: An introduction to the design of warehouse-scale machines},
+  title={{The Datacenter as a Computer: An Introduction to the Design of Warehouse-Scale Machines}},
   author={Barroso, L.A. and H{\"o}lzle, U.},
   journal={Synthesis Lectures on Computer Architecture},
   volume={4},
@@ -1699,6 +1699,7 @@ i.e., we reduced the resume time to less than 1/10th compared to the default imp
   year={2014},
   month={June},
   organization={ACM},
+  doi={10.1145/2611354.2611362},
   added={2014-01-08}
 }
 
@@ -1768,11 +1769,26 @@ i.e., we reduced the resume time to less than 1/10th compared to the default imp
 }
 
 @inproceedings{knauth2014sloth,
-  title={{Sloth: Using SDN for Traffic-driven Virtual Machine Activation}},
-  author={Knauth, Thomas and Kiruvale, Pradeep and Hiltunen, Matti and Fetzer, Christof},
+  title={{Sloth: SDN-enabled Activity-based Virtual Machine Deployment}},
+  author={Thomas Knauth and Pradeep Kiruvale and Matti Hiltunen and Christof Fetzer},
   booktitle={Hot Topics in Software Defined Networks (to appear)},
   year={2014},
-  organization={ACM}
+  month={August},
+  organization={ACM},
+  doi={10.1145/2620728.2620765},
+  abstract={While cloud computing is excellent at supporting elastic services that scale up to tens or hundreds of servers,
+its support for small-scale applications that only sporadically require one VM is lacking.
+To better support this sporadic usage model,
+we employ Software Defined Networking (SDN) technology to expose events related to network activity.
+Specifically, we rely on notifications when switch flow entries are removed or missing to determine resource (in)activity.
+Our prototype, Sloth, activates virtual machines based on incoming network traffic.
+Conversely, idle VMs are suspended to conserve resources.
+We present the design and architecture of our SDN-enabled on-demand resource deployment solution.
+Our empirical evaluation shows that VMs can be reactivated in less than one second,
+triggered by SDN events.
+This on-demand resource activation opens up novel applications for Cloud providers,
+allowing them to transparently deactivate idle VMs while maintaining connectivity at the same time.
+}
 }
 
 @Misc{floodlight,
@@ -1832,4 +1848,252 @@ i.e., we reduced the resume time to less than 1/10th compared to the default imp
   pages={289--302},
   year={2006},
   organization={Citeseer}
+}
+
+@Misc{openvswitch,
+  author =    {},
+  title =     {{Open vSwitch: An Open Virtual Switch}},
+  url = {http://openvswitch.org/}
+}
+
+@MastersThesis{zarek2012timeouts,
+  author =       {Zarek, Adam},
+  title =        {{OpenFlow Timeouts Demystified}},
+  school =       {Department of Computer Science, University of Toronto},
+  year =         {2012},
+  url = {http://www.eecg.toronto.edu/~lie/papers/zarek_mscthesis.pdf},
+  added= {2014-03-24}
+}
+
+@incollection{Wang2013firewall,
+author={Wang, Juan and Wang, Yong and Hu, Hongxin and Sun, Qingxin and Shi, He and Zeng, Longjie},
+title={Towards a Security-Enhanced Firewall Application for OpenFlow Networks},
+pages={92-103},
+year={2013},
+booktitle={Cyberspace Safety and Security},
+volume={8300},
+series={Lecture Notes in Computer Science},
+editor={Wang, Guojun and Ray, Indrakshi and Feng, Dengguo and Rajarajan, Muttukrishnan},
+publisher={Springer International Publishing},
+added={2014-03-25}
+}
+
+@inproceedings{wang2011openflow,
+  title={{OpenFlow-based Server Load Balancing Gone Wild}},
+  author={Wang, Richard and Butnariu, Dana and Rexford, Jennifer and others},
+  booktitle={Hot Topics in Management of Internet, Cloud, and Enterprise Networks and Services},
+  year={2011},
+  organization={USENIX},
+  added={2014-03-25}
+}
+
+@inproceedings{mehdi2011revisiting,
+  title={{Revisiting Traffic Anomaly Detection Using Software Defined Networking}},
+  author={Mehdi, Syed Akbar and Khalid, Junaid and Khayam, Syed Ali},
+  booktitle={Recent Advances in Intrusion Detection},
+  pages={161--180},
+  year={2011},
+  organization={Springer},
+  added={2014-03-25}
+}
+
+@inproceedings{agmon-ben-yehuda2014ginseng,
+ author = {Agmon Ben-Yehuda, Orna and Posener, Eyal and Ben-Yehuda, Muli and Schuster, Assaf and Mu'alem, Ahuva},
+ title = {{Ginseng: Market-driven Memory Allocation}},
+ booktitle = VEE,
+ series = {VEE '14},
+ year = {2014},
+ isbn = {978-1-4503-2764-0},
+ location = {Salt Lake City, Utah, USA},
+ pages = {41--52},
+ numpages = {12},
+ url = {http://doi.acm.org/10.1145/2576195.2576197},
+ doi = {10.1145/2576195.2576197},
+ acmid = {2576197},
+ publisher = {ACM},
+ address = {New York, NY, USA},
+ keywords = {kvm, memory overcommitment},
+}
+
+@inproceedings{schwarzkopf2013omega,
+  title={{Omega: Flexible, Scalable Schedulers for Large Compute Clusters}},
+  author={Schwarzkopf, Malte and Konwinski, Andy and Abd-El-Malek, Michael and Wilkes, John},
+  booktitle={Proceedings of the 8th ACM European Conference on Computer Systems},
+  pages={351--364},
+  year={2013},
+  organization={ACM},
+  added={2014-04-29}
+}
+
+@inproceedings{birke2012data,
+  title={{Data Centers in the Cloud: A Large Scale Performance Study}},
+  author={Birke, Robert and Chen, Lydia Y and Smirni, Evgenia},
+  booktitle={IEEE 5th International Conference on Cloud Computing (CLOUD)},
+  pages={336--343},
+  year={2012},
+  organization={IEEE},
+  added={2014-05-06}
+}
+
+@inproceedings{curtis2011devoflow,
+  title={DevoFlow: scaling flow management for high-performance networks},
+  author={Curtis, Andrew R and Mogul, Jeffrey C and Tourrilhes, Jean and Yalagandula, Praveen and Sharma, Puneet and Banerjee, Sujata},
+  booktitle={ACM SIGCOMM Computer Communication Review},
+  volume={41},
+  number={4},
+  pages={254--265},
+  year={2011},
+  organization={ACM},
+  added={2014-05-07}
+}
+
+@inproceedings{narayanan2012macroflows,
+  title={Macroflows and Microflows: Enabling Rapid Network Innovation through a Split SDN Data Plane},
+  author={Narayanan, Rajesh and Kotha, Saikrishna and Lin, Geng and Khan, Aimal and Rizvi, Sajjad and Javed, Wajeeha and Khan, Hassan and Khayam, Syed Ali},
+  booktitle={Software Defined Networking (EWSDN), 2012 European Workshop on},
+  pages={79--84},
+  year={2012},
+  organization={IEEE},
+  added={2014-05-07}
+}
+
+@inproceedings{fan2007power,
+  title={{Power Provisioning for a Warehouse-sized Computer}},
+  author={Fan, Xiaobo and Weber, Wolf-Dietrich and Barroso, Luiz Andre},
+  booktitle={ACM SIGARCH Computer Architecture News},
+  volume={35},
+  number={2},
+  pages={13--23},
+  year={2007},
+  organization={ACM},
+  added={2014-05-08}
+}
+
+@article{jacobs2009pathologies,
+  title={{The Pathologies of Big Data}},
+  author={Jacobs, Adam},
+  journal={Communications of the ACM},
+  volume={52},
+  number={8},
+  pages={36--44},
+  year={2009},
+  publisher={ACM},
+  added={2014-06-02}
+}
+
+@inproceedings{patel2002thermal,
+  title={{Thermal Considerations in Cooling Large Scale High Compute Density Data Centers}},
+  author={Patel, Chandrakant D and Sharma, Ratnesh and Bash, Cullen E and Beitelmal, Abdlmonem},
+  booktitle={The Eighth Inter Society Conference on Thermal and Thermomechanical Phenomena in Electronic Systems},
+  pages={767--776},
+  year={2002},
+  organization={IEEE},
+  added={2014-06-03}
+}
+
+@article{koomey2011implications,
+  title={{Implications of Historical Trends in the Electrical Efficiency of Computing}},
+  author={Koomey, Jonathan G and Berard, Stephen and Sanchez, Marla and Wong, Henry},
+  journal={IEEE Annals of the History of Computing},
+  volume={33},
+  number={3},
+  pages={46--54},
+  year={2011},
+  publisher={IEEE},
+  added={2014-06-04}
+}
+
+@inproceedings {mashtizadeh2014xvmotion,
+author = {Ali Jos{\'e} Mashtizadeh and Min Cai and Gabriel Tarasuk-Levin and Ricardo Koller and Tal Garfinkel and Sreekanth Setty},
+title = {{XvMotion: Unified Virtual Machine Migration over Long Distance}},
+booktitle = {2014 USENIX Annual Technical Conference (USENIX ATC 14)},
+year = {2014},
+month = Jun,
+isbn = {978-1-931971-10-2},
+address = {Philadelphia, PA},
+pages = {97--108},
+url = {http://blogs.usenix.org/conference/atc14/technical-sessions/presentation/mashtizadeh},
+publisher = {USENIX Association},
+added={2014-06-26}
+}
+
+@book{feitelson2014workload,
+  title={{Workload Modeling for Computer Systems Performance Evaluation}},
+  author={Dror G. Feitelson},
+  journal={Version 1.0.1},
+  year={2014},
+  url={http://www.cs.huji.ac.il/~feit/wlmod/wlmod.pdf},
+  added={2014-06-26}
+}
+
+@MastersThesis{agmon2003incentives,
+  author =       {Agmon, Orna},
+  title =        {{Incentives and General Welfare Functions in the Off-Line Cluster Scheduling Problem}},
+  school =       {Departement of Mathematics, Israel Institute of Technology},
+  year =         {2003},
+  url = {http://www.cs.technion.ac.il/~ladypine/hols.pdf},
+  added= {2014-06-28}
+}
+
+@inproceedings{sotomayor2008combining,
+  title={{Combining Batch Execution and Leasing Using Virtual Machines}},
+  author={Sotomayor, Borja and Keahey, Kate and Foster, Ian},
+  booktitle={Proceedings of the 17th International Symposium on High Performance Distributed Computing},
+  pages={87--96},
+  year={2008},
+  organization={ACM},
+added={2014-06-28}
+}
+
+@phdthesis{beloglazov2013energy,
+  title={{Energy-Efficient Management of Virtual Machines in Data Centers for Cloud Computing}},
+  author={Beloglazov, Anton},
+  year={2013},
+  school={Department of Computing and Information Systems, University of Melbourne},
+  added={2014-06-29}
+}
+
+@inproceedings{ahn2012dynamic,
+  title={{Dynamic Virtual Machine Scheduling in Clouds For Architectural Shared Resources}},
+  author={Ahn, Jeongseob and Kim, Changdae and Han, Jaeung and Choi, Young-ri and Huh, Jaehyuk},
+  booktitle={Workshop on Hot Topics in Cloud Computing},
+  year={2012},
+  organization={USENIX},
+  added={2014-06-30}
+}
+
+@inproceedings{gulati2011cloud,
+  title={{Cloud-Scale Resource Management: Challenges and Techniques}},
+  author={Gulati, Ajay and Shanmuganathan, Ganesha and Holler, Anne and Ahmad, Irfan},
+  booktitle={Workshop on Hot Topics in Cloud Computing},
+  year={2011},
+  organization={USENIX}
+}
+
+@inproceedings{lee2005user,
+  title={{Are User Runtime Estimates Inherently Inaccurate?}},
+  author={Lee, Cynthia Bailey and Schwartzman, Yael and Hardy, Jennifer and Snavely, Allan},
+  booktitle={Job Scheduling Strategies for Parallel Processing},
+  pages={253--263},
+  year={2005},
+  organization={Springer},
+  added={2014-06-30}
+}
+
+@inproceedings{lawson2002multiple,
+  title={{Multiple-Queue Backfilling Scheduling with Priorities and Reservations for Parallel Systems}},
+  author={Lawson, Barry G and Smirni, Evgenia},
+  booktitle={Job Scheduling Strategies for Parallel Processing},
+  pages={72--87},
+  year={2002},
+  organization={Springer},
+  added={2014-06-30}
+}
+
+@inproceedings{meng2010improving,
+  title={{Improving the Scalability of Data Center Networks with Traffic-Aware Virtual Machine Placement}},
+  author={Meng, Xiaoqiao and Pappas, Vasileios and Zhang, Li},
+  booktitle={INFOCOM},
+  year={2010},
+  organization={IEEE}
 }
