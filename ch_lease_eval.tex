@@ -1,5 +1,199 @@
-\section{Evaluation -- CloudCom'12}
+\section{Evaluation}
 \label{sec:eval}
+
+Based on the workload model and scheduling algorithms explained earlier,
+we used simulation to evaluate the schedulers.
+The evaluation is split into two parts:
+the first part uses a workload mix of synthetic and real-world workloads.
+The synthetic workloads only vary some of the workload parameters mentioned earlier on.
+For example, we vary the maximum number of VM instances per host, but do not vary the runtime distribution's shape $\sigma$ parameter.
+The first part also looks at workloads modeled based on cluster trace data published by Google~\footnote{\url{http://code.google.com/p/googleclusterdata/wiki/TraceVersion2}}.
+The mix of synthetic and real-world workloads allows us to explore a wide range of parameters and demonstrate the viability of our approach in a production setting at the same time.
+The evaluation's second part varies a set of parameters different to the first part.
+
+%% first, we compare the \nAlg algorithms against each other.
+%% Second, we use the better algorithm S2 to quantify savings across a wide range of parameters.
+%% Third, we put the savings into perspective by comparing them to the maximal possible savings.
+
+\subsection{Evaluation -- Part I}
+\label{sec:lease:eval-part1}
+
+The synthetic workloads used in the first part vary in the following four parameters:
+
+\begin{description}
+  \item[$p$] is the number of physical machines; $p \in \{20, 100, 500, 1000\}$
+  \item[$v$] is the maximal number of VMs per physical machine; $v \in \{2,4,8,16\}$
+  \item[$d$] is the distribution of virtual machine run times; $d$ is either normal or log-normal
+  \item[$m$] is the mean virtual machine run time in minutes; $m \in \{120,240,480\}$
+\end{description}
+
+The four-dimensional parameter space $(p, v, d, m)$, along with the possible parameter values,
+yields a total of 96 combinations.
+For each combination we performed 1000 simulation runs.
+A single run simulates three days.
+The first day of each run is for the system to stabilize and not considered in the results.
+
+\subsection{Scheduler performance}
+
+Table~\ref{tab:results-sample} shows the results for four selected parameter combinations.
+The columns S1 and S2 list the average reduction in cumulative machine uptime when compared to round robin~(RR) and first fit~(FF).
+The question of whether S1 or S2 is consistently the better scheduler cannot be clearly answered.
+Under certain conditions,
+S1 was better than S2, for example, with workload parameters as shown in the 1st and 2nd row of Table~\ref{tab:results-sample}.
+However, for those cases, the difference between the two schedulers is small ($\le$ 0.7 percentage points; average 0.3 percentage points).
+For the cases where S2 is better than S1, the difference is much more pronounced with a maximum and average difference of 5.9 and 2.2 percentage points, respectively.
+As a guideline, S1 seems to perform better when the VM/PM ratio is small, i.e., 2 or 4.
+For all other cases, i.e., 8 or 16 VMs per PM, S2 outperforms S1 in most cases.
+
+\begin{table*}
+  \begin{center}
+    \begin{tabular}{r|r|r|r||r|r|r|r}
+      PMs & VMs per & Runtime      & Mean Run-  & \multicolumn{4}{c}{Reduction in cumulative machine uptime [\%]} \\
+          & PM      & Distribution & time [min] & S1 vs. FF & S1 vs. RR & S2 vs. FF & S2 vs. RR\\
+      \hline
+20 & 2 & norm & 120 & 5.0 & 32.2 & 4.6 & 32.0 \\
+100 & 4 & norm & 120 & 7.0 & 48.7 & 6.3 & 48.3 \\
+500 & 8 & lognorm & 240 & 10.7 & 49.3 & 11.6 & 49.8 \\
+1000 & 16 & lognorm & 480 & 9.5 & 44.8 & 14.2 & 47.7 \\
+    \end{tabular}
+  \end{center}
+  \caption{Reduction in cumulative machine uptime achieved by scheduler S1 and S2 for selected parameter combinations.}
+  \label{tab:results-sample}
+\end{table*}
+
+
+%% \subsection{Sensitivity analysis}
+
+%% change distribution of vm runtime, pm/vm ratio, vm types (small,
+%% medium, large, xlarge), mix on-demand, spot and timed instances, early termination (i.e., certain percentage of vms are terminated before their specified maximum runtime)
+
+\subsection{Saving trends}
+
+The remaining evaluation only uses results for the S2 scheduler.
+As established in the previous section,
+the difference to S1 is small, on average up to 0.3 percentage points,
+in cases were S1 is better.
+Further, the observations presented in this section are general in that they also hold for scheduler S1.
+
+%% This is important to establish the viability of our idea in the absence of real world data.
+%% The more parameter combinations we test and gain savings,
+%% the more confident we can be.
+%% As a reference we use the First Fit scheduler again.
+%% Table~\ref{tab:results} summarizes the results. 
+%% Each entry represent the minimum, maximum, and average savings in accumulated machine uptime over 100 simulation runs.
+
+Most encouraging, both schedulers reduced the physical machine uptime in every simulation run.
+The average savings for S2 across the entire parameter space are shown in Figure~\ref{fig:savings}.
+A number of interesting observations can be made:
+
+\begin{figure*}
+  \includegraphics{figs/lease/cgc2012_savings}
+  \caption{Average savings of S2 scheduler compared with first fit scheduler. VM/PM ratio differs between sub-plots. Results for log-normal run time distribution are similar and omitted for brevity.}
+  \label{fig:savings}
+\end{figure*}
+
+\begin{enumerate}
+\item The run time distribution has significant impact on accrued savings.
+  For the parameter space covered in the evaluation's first part,
+  the savings range from 3.3\% to 10.7\% (average 6.2\%) for normally distributed run times.
+  With log-normally distributed run times the scheduler reduces the CMU by at least 4.8\% and up to 16.7\% (average 10.1\%).
+  Whatever the real run time distribution is,
+  it has a major impact on achievable savings.
+  As long as no real-world data is available, we can only speculate about achievable savings.
+
+\item Higher VM/PM ratios lead to higher savings,
+  because the probability of randomly coinciding VM expiration times decreases with more instances per host.
+  This gives the informed scheduler more opportunities to positively influence the VM/PM assignment.
+
+\item Having fewer but more powerful PMs results in higher savings.
+  For any simulation setup where the maximal number of VMs is fixed,
+  the setup with fewer PMs results in higher savings.
+  For example, having 500 PMs with 4 VMs each,
+  benefits more from timed instances than a setup with 1000 PMs and 2 VM/PM.
+This observation naturally follows from the previous observation that higher VM/PM ratios yield higher savings (on average).
+\end{enumerate}
+
+For a small subset of configurations we also varied the shape parameter $\sigma$ of the normal and lognormal run time distributions.
+All results presented so far used a fixed value of $\sigma=\mu/3$ or $\sigma=0.5$ for the normal and lognormal distribution, respectively.
+A small $\sigma$ decreases the diversity of instance run times.
+Inversely, increasing $\sigma$ leads to a more heavy tailed distribution, i.e., run times further away from the mean become more likely.
+The results are surprising (Figure~\ref{fig:sigma}): savings increase with heavier tailed distributions.
+If instance run times are more or less homogeneous,
+the additional information available to the scheduler is not as valuable.
+Even a simple strategy like first fit will inevitably place instances with identical run times on the same physical machine.
+
+\begin{figure}
+  \includegraphics{figs/lease/cgc2012_sigma}
+  \caption{More diverse instance run times lead to higher savings. Parameters: run times normally distributed with three different means; 1000 PMs, 16 VMs/PM. Note: x-axis starts at 8\%.}
+  \label{fig:sigma}
+\end{figure}
+
+\subsection{Google cluster workload}
+
+The Google cluster trace covers a period of 29 days.
+It includes job submission details, such as submission time, duration, and, resource requirements.
+The trace contains approximately 460k submitted and executed jobs.
+The median job length is 3 minutes, making it impractical to use for our evaluation as is.
+At the moment, the usual accounting granularity for VM instances is one hour (e.g., Amazon, Rackspace, and Google).
+We adapt the original trace by performing three simple steps: (1)~round each job duration to full minutes, (2)~discard jobs with 0 minute run time,
+and (3)~interpret minutes as hours.
+The remaining 305k jobs each allocate a single VM instance.
+
+Using the adapted trace as input to our simulator scheduler and S2 reduce the cumulative machine uptime by 36.7\% and 9.9\%, compared to round robin and first fit.
+Scheduler S1 reduced the cumulative machine uptime by slightly less: 36.0\% and 8.8\%.
+
+\subsection{Maximal savings}
+
+Although a worst case improvement of 3.3\% is an improvement, it is far from impressive.
+To put this improvement into perspective,
+we also determined the maximal possible savings.
+If the 3.3\% improvement is close to what is possible,
+further optimization are unnecessary.
+The maximal possible savings are achieved when a minimal number of physical machines is used.
+The theoretical minimum number of machines is defined by the number of virtual machines.
+For example, to run 100 VMs where each physical machine can host 8 VMs,
+a minimum of $\lceil 100/8 \rceil$ physical machines is needed.
+This, however, is a theoretical minimum, because it may be infeasible without migration.
+A VM to PM assignment is called \emph{infeasible}, if there exists no way of assigning VMs to PMs, that may have lead to this configuration.
+Figure~\ref{fig:infeasible} illustrates this.
+At $t=0$ only a single free slot for scheduling the VM exists: on PM 2.
+Assuming no more VMs are requested, at $t=3$, each PM will host only a single VM.
+Given a VM/PM ratio of $\le$ 2, the theoretical minimum for hosting two VMs is a single PM.
+However, given the circumstances, no scheduler will be able to achieve this.
+The only option is to migrate virtual machines,
+which we do not consider here.
+
+\begin{figure}[b]
+  \includegraphics{figs/lease/cgc2012_infeasible}
+  \caption{Example for an infeasible minimal configuration.}
+  \label{fig:infeasible}
+\end{figure}
+
+The absolute savings in Figure~\ref{fig:savings} are put into perspective by Figure~\ref{fig:maximal}.
+Figure~\ref{fig:maximal} shows the average savings achieved with respect to the maximal possible savings.
+Because we are comparing our results against the theoretical upper bound for savings we observe two things:
+under certain conditions (e.g., 1000 PMs, mean run time 120min, log-normal distribution, and 2 VM/PM) we achieve close to 100\% of the maximum possible savings.
+In these cases, our schedulers are close to the optimum.
+Even though the savings in this example case are only around 5\%,
+there exists no scheduler that can do better.
+
+In other cases, the actual savings are as low as 40\% of the theoretical maximum (e.g., 20 PMs, normal distribution, 16 VM/PM and 480 min mean VM run time).
+Further analysis is necessary to identify whether this is untapped potential or if it is only possible to achieve higher savings using VM migration.
+
+\begin{figure*}
+  \includegraphics{figs/lease/cgc2012_maximal}
+  \caption{Percentage of maximum possible savings achieved by scheduler 2.  VM/PM ratio differs between sub-plots. Results for log-normal run time distribution are similar and omitted for brevity.}
+  \label{fig:maximal}
+\end{figure*}
+
+%% \note{To calculate feasible maximal savings would require an exhaustive search.}
+
+%% \subsection{Energy savings}
+
+%% projected savings depending on data center size
+
+\subsection{Evaluation -- Part II}
+\label{sec:lease:eval-part2}
 
 Our previous work~\cite{knauth2012timed} evaluated the overall viability of timed instances.
 We compared multiple algorithms for incorporating virtual machine lease time information into the scheduling decision.
@@ -102,7 +296,7 @@ The total number of resources for each configuration is as close to identical as
 \end{table}
 
 \begin{figure*}
-  \includegraphics[width=1.0\textwidth]{figs/lease/cloudcom2012_mixed-hosts}
+  \includegraphics{figs/lease/cloudcom2012_mixed-hosts}
   \caption{Reduction in number of powered up machines over time. Lower is better. Positive values mean first fit uses fewer hosts than \sched. (a)~Brawny hosts filled first; (b)~wimpy hosts filled first; (c)~scheduler aware of mixed host capacities}
   \label{fig:mixed-hosts}
 \end{figure*}
@@ -380,189 +574,3 @@ On average 4.9\% are saved over first fit, sometimes as much as 21.4\%.
 %% the request is for four identical instances.
 %% The trace also contains information about the job's resource consumption.
 %% The job resource consumption is normalized the same way that host machine's CPU and RAM resources are.
-
-
-\section{Evaluation -- CGC'12}
-\label{sec:eval}
-
-Based on the model and algorithms, we built a simulator to evaluate the schedulers.
-The evaluation is split into two parts: part one uses synthetic workloads generated according to the model in Section~\ref{sec:load-generator}.
-The second part is based on a cluster trace published by Google~\footnote{\url{http://code.google.com/p/googleclusterdata/wiki/TraceVersion2}}.
-The mix of synthetic and real-world workloads allows us to explore a wide range of parameters and demonstrate the viability of our approach in a production setting at the same time.
-
-%% first, we compare the \nAlg algorithms against each other.
-%% Second, we use the better algorithm S2 to quantify savings across a wide range of parameters.
-%% Third, we put the savings into perspective by comparing them to the maximal possible savings.
-
-The synthetic workloads cover a 4-dimensional parameter space.
-Each point is described by a 4-tuple $(p, v, d, m)$:
-\begin{description}
-  \item[$p$] is the number of physical machines; $p \in \{20, 100, 500, 1000\}$
-  \item[$v$] is the maximal number of VMs per physical machine; $v \in \{2,4,8,16\}$
-  \item[$d$] is the distribution of virtual machine run times; $d$ is either normal or log-normal
-  \item[$m$] is the mean virtual machine run time in minutes; $m \in \{120,240,480\}$
-\end{description}
-
-This yields a total of 96 combinations.
-For each combination we performed 1000 simulation runs.
-A single run simulates three days.
-The first day of each run is for the system to stabilize and not included in the results.
-
-\subsection{Scheduler performance}
-
-Table~\ref{tab:results-sample} shows the results for four selected parameter combinations.
-The columns S1 and S2 list the average reduction in cumulative machine uptime when compared to round robin and first fit.
-The picture for S1 and S2 is split.
-Under certain conditions, S1 was better than S2 (e.g., 1st and 2nd row in Table~\ref{tab:results-sample}).
-However, for the cases were S1 is better than S2, the difference is small ($\le$ 0.7 percentage points; average 0.3 percentage points).
-For the cases where S2 is better than S1, the difference is much more pronounced with a maximum and average difference of 5.9 and 2.2 percentage points, respectively.
-As a guideline, S1 performs better when the VM/PM ratio is small (2 or 4).
-For all other cases (8 or 16 VMs/PM), S2 outperforms S1 in most cases.
-
-\begin{table}
-  \begin{center}
-    \begin{tabular}{|r|r|r|r||r|r|}
-      \hline
-      PMs & VMs/PM & dist & mean & S1 (\%) & S2 (\%)\\
-      \hline
-20 & 2 & norm & 120 & 5.0 (32.2) & 4.6 (32.0) \\
-100 & 4 & norm & 120 & 7.0 (48.7) & 6.3 (48.3) \\
-500 & 8 & lognorm & 240 & 10.7 (49.3) & 11.6 (49.8) \\
-1000 & 16 & lognorm & 480 & 9.5 (44.8) & 14.2 (47.7) \\
-      \hline
-    \end{tabular}
-  \end{center}
-  \caption{Reduction in cumulative machine uptime achieved by scheduler S1 and S2 for selected parameter combinations; reduction relative to first fit and round robin (in parenthesis).}
-  \label{tab:results-sample}
-\end{table}
-
-
-%% \subsection{Sensitivity analysis}
-
-%% change distribution of vm runtime, pm/vm ratio, vm types (small,
-%% medium, large, xlarge), mix on-demand, spot and timed instances, early termination (i.e., certain percentage of vms are terminated before their specified maximum runtime)
-
-\subsection{Saving trends}
-
-The remaining evaluation only uses results for the S2 scheduler.
-As established in the previous section,
-the difference to S1 is small (on average $\le 0.2$ percentage points) in cases were S1 is better.
-Further, the observations presented in this section are general in that they also hold for scheduler S1.
-
-%% This is important to establish the viability of our idea in the absence of real world data.
-%% The more parameter combinations we test and gain savings,
-%% the more confident we can be.
-%% As a reference we use the First Fit scheduler again.
-%% Table~\ref{tab:results} summarizes the results. 
-%% Each entry represent the minimum, maximum, and average savings in accumulated machine uptime over 100 simulation runs.
-
-Most encouraging, both schedulers reduced the physical machine uptime in every simulation run.
-The average savings for S2 across the entire parameter space are shown in Figure~\ref{fig:savings}.
-A number of interesting observations can be made:
-
-\begin{enumerate}
-\item The run time distribution has significant impact on accrued savings.
-  For the parameter space covered in this paper the savings range from 3.3\% to 10.7\% (average 6.2\%) for normally distributed run times.
-  Log-normally distributed run times allow savings between 4.8\% to 16.7\% (average 10.1\%).
-  Whatever the real run time distribution is,
-  it has a major impact on achievable savings.
-  As long as no real world data is available,
-  we can only speculate about potential savings.
-
-\item Higher VM/PM ratios lead to higher savings.
-  With increasing numbers of VMs per physical machine,
-  the probability of coinciding termination times decreases.
-  This gives the our informed scheduler more opportunities to influence the VM/PM assignment positively.
-
-\item Having fewer but more powerful PMs results in higher savings.
-  For any simulation setup where the maximal number of VMs is fixed,
-  the setup with fewer PMs results in higher savings.
-  For example, having 500 PMs with 4 VMs each,
-  benefits more from timed instances than a setup with 1000 PMs and 2 VM/PM.
-This is related to the previous observation: higher VM/PM ratios yield higher savings (on average).
-\end{enumerate}
-
-For a small subset of configurations we also varied the shape parameter $\sigma$ of the normal and lognormal run time distributions.
-All results presented so far used a fixed value of $\sigma=\mu/3$ or $\sigma=0.5$ for the normal and lognormal distribution, respectively.
-A small $\sigma$ decreases the diversity of instance run times.
-Inversely, increasing $\sigma$ leads to a more heavy tailed distribution, i.e., run times further away from the mean become more likely.
-The results are surprising (Figure~\ref{fig:sigma}): savings increase with heavier tailed distributions.
-If instance run times are more or less homogeneous,
-the additional information available to the scheduler is not as valuable.
-Even a simple strategy like first fit will inevitably place instances with identical run times on the same physical machine.
-
-\begin{figure}
-  \includegraphics{figs/lease/cgc2012_sigma}
-  \caption{More diverse instance run times lead to higher savings. Parameters: run times normally distributed with three different means; 1000 PMs, 16 VMs/PM. Note: x-axis starts at 8\%.}
-  \label{fig:sigma}
-\end{figure}
-
-\begin{figure*}
-  \includegraphics{figs/lease/cgc2012_savings}
-  \caption{Average savings of S2 scheduler compared with first fit scheduler. VM/PM ratio differs between sub-plots. Results for log-normal run time distribution are similar and omitted for brevity.}
-  \label{fig:savings}
-\end{figure*}
-
-\subsection{Google cluster workload}
-
-The Google cluster trace covers a period of 29 days.
-It includes job submission details, such as submission time, duration, and, resource requirements.
-The trace contains approximately 460k submitted and executed jobs.
-The median job length is 3 minutes, making it impractical to use for our evaluation as is.
-At the moment, the usual accounting granularity for VM instances is one hour (e.g., Amazon, Rackspace, and Google).
-We adapt the original trace by performing three simple steps: (1)~round each job duration to full minutes, (2)~discard jobs with 0 minute run time,
-and (3)~interpret minutes as hours.
-The remaining 305k jobs each allocate a single VM instance.
-
-Using the adapted trace as input to our simulator scheduler and S2 reduce the cumulative machine uptime by 36.7\% and 9.9\%, compared to round robin and first fit.
-Scheduler S1 reduced the cumulative machine uptime by slightly less: 36.0\% and 8.8\%.
-
-\subsection{Maximal savings}
-
-Although a worst case improvement of 3.3\% is an improvement, it is far from impressive.
-To put this improvement into perspective,
-we also determined the maximal possible savings.
-If the 3.3\% improvement is close to what is possible,
-further optimization are unnecessary.
-The maximal possible savings are achieved when a minimal number of physical machines is used.
-The theoretical minimum number of machines is defined by the number of virtual machines.
-For example, to run 100 VMs where each physical machine can host 8 VMs,
-a minimum of $\lceil 100/8 \rceil$ physical machines is needed.
-This, however, is a theoretical minimum, because it may be infeasible without migration.
-A VM to PM assignment is called \emph{infeasible}, if there exists no way of assigning VMs to PMs, that may have lead to this configuration.
-Figure~\ref{fig:infeasible} illustrates this.
-At $t=0$ only a single free slot for scheduling the VM exists: on PM 2.
-Assuming no more VMs are requested, at $t=3$, each PM will host only a single VM.
-Given a VM/PM ratio of $\le$ 2, the theoretical minimum for hosting two VMs is a single PM.
-However, given the circumstances, no scheduler will be able to achieve this.
-The only option is to migrate virtual machines,
-which we do not consider here.
-
-\begin{figure}[b]
-  \includegraphics[width=0.5\textwidth]{figs/lease/cgc2012_infeasible}
-  \caption{Example for an infeasible minimal configuration.}
-  \label{fig:infeasible}
-\end{figure}
-
-The absolute savings in Figure~\ref{fig:savings} are put into perspective by Figure~\ref{fig:maximal}.
-Figure~\ref{fig:maximal} shows the average savings achieved with respect to the maximal possible savings.
-Because we are comparing our results against the theoretical upper bound for savings we observe two things:
-under certain conditions (e.g., 1000 PMs, mean run time 120min, log-normal distribution, and 2 VM/PM) we achieve close to 100\% of the maximum possible savings.
-In these cases, our schedulers are close to the optimum.
-Even though the savings in this example case are only around 5\%,
-there exists no scheduler that can do better.
-
-In other cases, the actual savings are as low as 40\% of the theoretical maximum (e.g., 20 PMs, normal distribution, 16 VM/PM and 480 min mean VM run time).
-Further analysis is necessary to identify whether this is untapped potential or if it is only possible to achieve higher savings using VM migration.
-
-\begin{figure*}
-  \includegraphics{figs/lease/cgc2012_maximal}
-  \caption{Percentage of maximum possible savings achieved by scheduler 2.  VM/PM ratio differs between sub-plots. Results for log-normal run time distribution are similar and omitted for brevity.}
-  \label{fig:maximal}
-\end{figure*}
-
-%% \note{To calculate feasible maximal savings would require an exhaustive search.}
-
-%% \subsection{Energy savings}
-
-%% projected savings depending on data center size
