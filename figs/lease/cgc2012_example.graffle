@@ -116,7 +116,7 @@
 		</dict>
 		<dict>
 			<key>Bounds</key>
-			<string>{{126.97637678852237, 4.999916157886922}, {29.196849412542633, 7.4488200255172359}}</string>
+			<string>{{126.97637678852237, 4.999916157886922}, {19.417322789064542, 7.4488200255172359}}</string>
 			<key>Class</key>
 			<string>ShapedGraphic</string>
 			<key>FontInfo</key>
@@ -164,6 +164,8 @@
 			</dict>
 			<key>Text</key>
 			<dict>
+				<key>Pad</key>
+				<integer>0</integer>
 				<key>Text</key>
 				<string>{\rtf1\ansi\ansicpg1252\cocoartf1265\cocoasubrtf200
 {\fonttbl\f0\fswiss\fcharset0 Helvetica;}
@@ -171,6 +173,8 @@
 \pard\tx560\tx1120\tx1680\tx2240\tx2800\tx3360\tx3920\tx4480\tx5040\tx5600\tx6160\tx6720\pardirnatural\qc
 
 \f0\fs16 \cf0 VM 1}</string>
+				<key>VerticalPad</key>
+				<integer>0</integer>
 			</dict>
 		</dict>
 		<dict>
@@ -2513,7 +2517,7 @@
 	<key>MasterSheets</key>
 	<array/>
 	<key>ModificationDate</key>
-	<string>2014-06-25 14:56:50 +0000</string>
+	<string>2014-07-04 09:26:04 +0000</string>
 	<key>Modifier</key>
 	<string>Thomas Knauth</string>
 	<key>NotesVisible</key>
