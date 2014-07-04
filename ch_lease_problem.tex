@@ -359,6 +359,18 @@ We set the mean VM runtime to either 2 or 4 hours,
 while the shape parameter $\sigma$ is either 0.5, 0.75, or 1.0.
 Resulting instance run times are rounded to full hours,
 because this is the accounting granularity used by large cloud providers, for example, Amazon.
+While hourly billing cycles may seem wasteful if the computation finished 5 minutes after the full hour,
+it allows the leasing party to incorporate some slack when specifying the lease time.
+Restricting runtimes to multiples of one hour also makes sense because of the human preference for round numbers~\citep[sec. 9.1.6]{feitelson2014workload}~\citep{reiss2012trace}.
+
+Because the probability distributions we use to generate VM runtimes produce continuous values,
+we mathematically round the random value to the closest full hour.
+In case of the normal distribution, which may generate negative values,
+all runtimes of less than 30 minutes are ``rounded'' to one hour.
+
+The lease times are fixed, i.e.,
+it is not possible to extend or shorten the lease time after issuing the request.
+Although interesting, we leave scheduling under probabilistic deadlines for future work.
 
 As an alternative, we also investigate VM runtimes following a \emph{log-normal} distribution.
 The log-normal distribution is an interesting alternative because its random values are asymmetrically distributed around the mean.
@@ -498,41 +510,42 @@ $\mu$ determines the random variable's mean, i.e., the mean VM run time in our c
 Based on this information,
 the following formula captures the relationship between the parameters and the system's load:
 
-$$\textrm{resource usage} = \frac{\textrm{mean VM runtime}}{\textrm{mean inter-arrival time}} = \frac{\mu}{\lambda}$$
+$$\textrm{resource usage} = (\textrm{mean VM runtime}) \times (\textrm{mean inter-arrival time}) = \mu \times \lambda$$
 
 Because we know the target resource usage, i.e., our base load,
 and the mean VM run time,
 we can calculate the corresponding mean inter-arrival time.
 
-$$\textrm{mean inter-arrival time} = \frac{\textrm{mean VM runtime}}{\textrm{resource usage}}$$
+$$\textrm{mean inter-arrival time} = \frac{\textrm{resource usage}}{\textrm{mean VM runtime}}$$
 
 Picking the parameters in this way,
 leads to an actual resource usage that oscillates around the targetted resource load.
-The degree of oscillation depends on the run time distribution's shape parameter $\sigma$.
-For simplicity, we set $\sigma$ to $\frac{\mu}{3}$.
+% Not sure where the following insight came from: does not seem to be true.
+% The degree of oscillation depends on the run time distribution's shape parameter $\sigma$.
+For simplicity, we set the shape parameter $\sigma$ to one-third of the average runtime, i.e.,
+$\sigma = \mu/3$.
+Note that the shape parameter does not influence the system's load,
+as the shape only determines the ``diversity'' of VM runtimes.
+A small $\sigma$, leads to runtimes tightly clustered around the mean,
+whereas a large $\sigma$ increases diversity albeit without changing the average.
+Figure~\ref{fig:lease:base-load-generator-example} shows two example workloads with different target loads created according to the scheme above.
 
-We determined the parameters for the log-normal distribution in a similar fashion.
-Because the parameter $\mu$ not directly signify the random variable's mean value,
-$\mu$ is calculated according to the following formula
+\begin{marginfigure}
+  \includegraphics{figs/lease/base-load-generator-example-margin}
+  \caption{Random workload curves for two target loads of 500 and 1000.}
+  \label{fig:lease:base-load-generator-example}
+\end{marginfigure}
+
+\newthought{We determined the parameters} for the log-normal distribution in a similar fashion.
+The log-normal distribution's $\mu$ parameter is defined in terms of the distribution's mean and its variance
 
 $$\mu = log(\textrm{mean}) - 0.5*(\sigma^2)$$
 
-which follows naturally from the formula for the mean value of a log-normal distribution
-
-$$\textrm{mean} = e^{\mu+\sigma^2/2}$$
-
-In our case, $\textrm{mean}$ is the intended average instance run time in minutes, for example, 240 minutes.
-
+In our case, $\textrm{mean}$ is the average instance run time in minutes.
 Defining the workload in terms of VM inter-arrival times and randomly distributed runtimes results in a stationary workload.
 Once the system passed the warm up phase,
 the workload oscillates around the base load.
 The constant arrival of new instances and the expiration of old instances yield a steady state.
-
-\begin{marginfigure}
-  \includegraphics{figs/lease/base-load-generator-example-margin-mock}
-  \caption{Two random processes to generate the base load.}
-  \label{fig:lease:base-load-generator-example}
-\end{marginfigure}
 
 \newthought{What is needed}, in fact, is to make the distribution parameters time dependent, i.e.,
 turning them into time-dependent functions $\lambda(t)$, $\mu(t)$, and $\sigma(t)$.
@@ -542,13 +555,14 @@ meaning faster arrivals, i.e, more work and higher load.
 Similarly, the mean runtime could be increased during peak hours to let instances run for longer.
 
 We decided to keep the ``static'' random process to generate the base load and have a second, time-varying random process to generate peak load.
-Choosing the appropriate parameters for the second random process is a bit more involved.
-The goal is to end up with a bell-like load curve.
+Choosing the appropriate probability distribution parameters for the second random process requires care.
+Ideally, the load curve should look bell-shaped.
 We make two observations related to the load curve's shape:
-first, the rising flank of the curve is primarily defined by the inter-arrival time.
+first, the rising flank of the curve is primarily defined by the VM inter-arrival time.
 The more VMs enter the system per time unit,
-the steeper the curve's rising slope.
-The trailing slope's shape, on the other hand, is predominantly determined by the run time distribution.
+the steeper the load curve's rising slope.
+The trailing slope's shape, on the other hand,
+is predominantly determined by the run time distribution.
 Using a normal distribution for the run time naturally yields a bell-shaped trailing slope.
 
 Second, with a static setup of $\lambda$ and $\mu$,
@@ -557,22 +571,32 @@ For example, if the target load is 400 VMs and the mean run time is two hours,
 choosing $\lambda$ as outlined above,
 it will take two hours to reach the target load.
 This is important, because the peak load (our target load) has to be reached within a bounded amount of time.
-Using a large mean run time, e.g., 12 hours, it would take 12 hours to reach the target load.
+Using a large mean run time, e.g., 12 hours, it takes 12 hours to reach the target load.
+Figure~\ref{fig:lease:workload-rampup-time-margin} illustrates relationship between average VM runtime and delay to reach a certain target load.
 
-The observations outlined above, lead to the following setup:
-a second ``generator'' is active from 8am till 1pm.
+\begin{marginfigure}
+  \includegraphics{figs/lease/workload-rampup-time-margin}
+  \caption{Workload rampup time for three different average VM runtimes.
+As the inter-arrival time depends on the target load and average VM runtime,
+increasing the average runtime, decreases the inter-arrival time, i.e.,
+a fixed target load takes longer to reach as average VM runtimes increase.}
+  \label{fig:lease:workload-rampup-time-margin}
+\end{marginfigure}
+
+The observations above, lead to the following setup:
+a second load generating process is active from 8\,am until 1\,pm.
 The second generator uses a mean run time of four hours.
 Because the generator is active for five hours, i.e.,
 one hour longer than is strictly necessary to reach peak load,
-the resulting workload has a small ``plateau'' at noon.
+the resulting workload has a small ``plateau'' around noon.
 Figure~\ref{fig:simulated-load-curve} shows an example workload generated this way.
 
-Keeping in mind, that humans have to specify the VM run time,
-we only allow the run time to be a multiple of 60 minutes.
-This is in line with established billing practices (e.g., Amazon charges by the hour).
-Charging by the hour allows the leasing party to incorporate some slack when specifying the lease time.
-The lease times are fixed, i.e., it is not possible to extend or shorten the lease time after issuing the request.
-Although interesting, we leave scheduling under probabilistic deadlines for future work.
+\begin{figure}
+  \includegraphics{figs/lease/cgc2012_simulated-load-curve}
+  \caption{Three days of simulated load for 20 physical machines (PM) and a maximum of 16 VMs per machine.}
+  %% exp__phy_machines20__runtime_genNormalGenerator__runtime_mean120__vms_per_pm16
+  \label{fig:simulated-load-curve}
+\end{figure}
 
 %% \begin{figure*}
 %%   \begin{tabular}{cc}
@@ -591,14 +615,6 @@ Although interesting, we leave scheduling under probabilistic deadlines for futu
 %%   \end{tabular}
 %% \end{figure*}
 
-\begin{figure}
-  \includegraphics{figs/lease/cgc2012_simulated-load-curve}
-  \caption{Three days of simulated load for 20 physical machines (PM) and a maximum of 16 VMs per machine.}
-  %% exp__phy_machines20__runtime_genNormalGenerator__runtime_mean120__vms_per_pm16
-  \label{fig:simulated-load-curve}
-\end{figure}
-
-
 \subsection{Simulator}
 
 We wrote a discrete event simulator in Python~\footnote{Code available at \url{https://bitbucket.org/tknauth/cgc2012/}.}.
@@ -609,37 +625,49 @@ Each VM is assigned a random run time also according to the outlined principles.
 The scheduler is responsible for assigning newly created VMs to available host machines.
 These steps are repeated for a given number of iterations.
 For example, two simulated days require 2*24*60 iterations.
-The simulator tracks metrics, such as the number of occupied physical machines, which are used to compare the different schedulers.
+The simulator tracks metrics, such as the number of occupied physical machines,
+which are used to compare the different schedulers.
 
 \section{Schedulers}
 \label{sec:lease:schedulers}
 
 This section describes two scheduling algorithms we developed.
 The algorithms optimize the assignment of virtual to physical machines based on the VMs run time.
-Figure~\ref{fig:example} depicts an example that we will use to explain how each algorithm works.
-The figure shows two physical machines, PM 1 and PM 2.
-PM 1 runs three virtual machines. 
-Each of the three VMs will terminate at $t=3$.
-PM 2 only has one virtual machine which will terminate at $t=2$.
+Figure~\ref{fig:example} depicts an example that we use to explain how each algorithm works.
+The figure shows two physical machines, PM\,1 and PM\,2.
+In our example, each PM\,1 and PM\,2 can each host 4 virtual machines simultaneously.
+PM\,1 runs three virtual machines,
+each of which will terminate at $t=3$.
+PM\,2 only has one virtual machine,
+terminating at $t=2$.
 
 \begin{figure}
+  \centering
   \includegraphics{figs/lease/cgc2012_example}
-  \caption{Example with two physical machines, running virtual machines (gray boxes), and requested virtual machine (hatched box).}
+  \caption{Example with two physical machines, running virtual machines (blue),
+and requested virtual machine (orange).}
   \label{fig:example}
 \end{figure}
 
 \subsection{Reference schedulers}
 
 We use a round robin and first fit scheduler as reference schedulers.
-Round robin assigns the first VM to the first PM, the second VM to the second PM, and so on.
-In many setups, this is the default scheduler, as it load balances requests between physical machines.
-For example, the most recent version (Essex) of the popular OpenStack framework load balances according to each host's available RAM~\footnote{\url{http://docs.openstack.org/essex/openstack-compute/admin/content/ch_scheduling.html}}.
+Round robin assigns the first VM to the first PM,
+the second VM to the second PM, and so on.
+In many infrastructure cloud setups round robin is the default scheduler.
+The benefits of round robin scheduling are its easy implementation and its load balancing properties.
+For example, the Essex version of the popular OpenStack framework uses a variant of round robin scheduling to load balance according to each host's available RAM~\footnote{\url{http://docs.openstack.org/essex/openstack-compute/admin/content/ch_scheduling.html}}.
+However, while distributing requests among all machines is good for load balancing,
+an energy-conscious scheduler would do the direct opposite, i.e.,
+concentrate the requests on a small (sub)set of all available machines.
 
 The second reference scheduler is first fit.
-In the absence of any run time information, first fit is the best strategy for resource conservation.
+In the absence of any run time information, first fit is a good strategy for resource conservation.
 First fit assigns all VMs to a single PM until the PM's resources are depleted.
 At this point, first fit picks another PM and continues to pack as many VMs as possible on the new host.
-We chose first fit as our second reference scheduler, because it represents a more challenging baseline.
+We chose first fit as our second reference scheduler,
+because it represents a more challenging baseline.
+Our achieved savings should be smaller when compared to a first fit scheduler as opposed to a round robin scheduler.
 
 \subsection{Scheduler 1 (S1)}
 
@@ -651,6 +679,7 @@ For each server, a score is calculated according to the following formula:
   \label{eq:alg1.1}
   score_i = \sum_{vm \in PM_i} |vm_{new}.finish - vm.finish|
 \end{equation}
+
 The sum is computed only for PMs that are neither empty nor full.
 By only considering machines that already have at least one VM,
 this algorithm can be seen as a variant of first fit.
@@ -663,15 +692,17 @@ The VM is placed on the PM with the lowest score.
 If all PMs host either zero or the maximum number of VMs,
 the VM is scheduled on some currently unoccupied PM.
 
-Turning to our example: PM 1 would receive a score of 3, PM 2 of 2.
-The new virtual machine would be scheduled on PM 2, because $2<3$.
-However, this is actually a bad choice.
-Scheduling the VM on PM 1, extends the time PM 1 needs to be up by one time unit.
-If the VM would have been scheduled on PM 2, PM 1 could be turned of at $t=3$.
+Turning to our example:
+PM\,1 has a score of $3*1$ because the expiration time difference between the \emph{three} existing instances and the new instance is \emph{one} time unit.
+PM\,2 gets a score of $1*2$ because it only has a single instance running with a delta of 2 time units relative to the new instance.
+The scheduler S1 would assign the instance to PM\,2 because its score is lower.
 
+However, this is actually a bad choice.
+Scheduling the VM on PM\,1, extends the time PM\,1 needs to be up by one time unit.
+If the VM would have been scheduled on PM\,2, PM\,1 could be turned of at $t=3$.
 In fact, this was our first version of the scheduler.
 However, an initial evaluation showed that this scheduler performed consistently worse than first fit.
-Instead of consolidating the virtual machines, the scheduler spread the VMs.
+Instead of consolidating the virtual machines, the scheduler spreads the VMs.
 The reason is, that PMs with a high number of VMs automatically have higher scores.
 To remedy this, the initial score (Equation~\ref{eq:alg1.1}) is divided by the number of virtual machines:
 
@@ -680,6 +711,7 @@ To remedy this, the initial score (Equation~\ref{eq:alg1.1}) is divided by the n
   score_i = \frac{\sum_{vm \in PM_i} |vm_{new}.finish - vm.finish|}{|PM_i|}
 \end{equation}
 
+\noindent
 As a result,
 the second version of this scheduler consistently outperforms first fit.
 
@@ -697,72 +729,21 @@ the scoring formula becomes
 %% \[vm_{max} \in PM_i, \forall vm \in PM_i : vm_{max}.finish \ge vm.finish\]
 \[score_i = vm_{max} - vm_{new} \]
 
-The VM is scheduled on the PM with the lowest positive score.
-If $vm_{new}$ has a termination time that is furthest in the future among all VMs,
-the score will be negative for all PMs.
-In this case, the scheduler picks the PM with the highest score (i.e., closest to zero).
-In our example (see Figure~\ref{fig:example}), PM 1 scores -1 and PM 2 scores -2.
-The VM is scheduled on PM 1, because the scores are all negative (new VM has the longest remaining run time among all VMs in the system),
-in which case the highest scoring PM hosts the VM.
+Note that the score is may be less than zero,
+if $vm_{new}$ has a termination time exceeding that of all running VMs on a host.
+As long as there is a single PM with a positive score,
+the VM is scheduled on the PM with the lowest positive score.
+If the score is negative for all PMs,
+meaning that the new VM runs longer than any of the existing VMs,
+the scheduler picks the PM with the highest score.
+The reasoning is that when all scores are negative,
+choosing the PM with the highest score is synonymous with putting the instance on the PM with the longest remaining runtime.
 
-%% \subsection{Scheduler 3 (S3)}
-
-%% The third scheduler allocates VMs to the PM with the most available resources.
-%% The calculation of available resources is a combination of S1 and S2 with an additional twist.
-%% The VM with the longest run time determines when the PM can be shut down.
-%% The PM's score is the sum of deltas between the longest running VM and the remaining ones.
-%% To this we add the remaining run time of the longest running VM times the number of free slots.
-%% The last bit is important: a PM with a single long running VM and many free slots will receive a high score.
-%% Additional VMs will be allocated on this PM, reducing it's free capacity, and increasing its utilization.
-
-%% \[score = \sum_{vm \in PM_i} vm_{max}.finish - vm.finish + \]
-%% \[\qquad |PM_i|*(vm_{max}.finish - t_{now})\]
-
-\section{Problem -- CloudCom'12}
-\label{sec:problem}
-
-We consider the problem of scheduling virtual machine instances in data centers serving Infrastructure as a Service (IaaS) workloads.
-The provider must decide on which physical machine to place the virtual machine.
-Energy consumption is the most important factor driving the placement decision.
-The scheduling algorithm shall use a possibly minimal number of servers to service a given workload.
-The objective function is cumulative machine uptime (CMU).
-CMU captures the total up time of all machines in the data center.
-The goal is to minimize the cumulative machine uptime.
-By minimizing CMU,
-we directly reduce the data center energy consumption.
-Because lowly utilized servers have the worst energy efficiency,
-driving server utilization to 0 and switching them off is particularly effective.
-
-One of the challenges we face while conducting this study is the lack of publicly available workloads.
-None of the popular infrastructure providers has released any data useful for our analysis.
-To overcome this challenge,
-we developed our own synthetic workload generator~\cite{knauth2012timed}.
-The addition of some parameters, e.g., heterogeneous VM instances,
-required adapting the workload generator as well as the scheduler.
-Where necessary, we detail these modifications.
-
-By pursuing this work,
-we advocate the use of low-power idle states to increase the data center energy efficiency.
-Energy efficient and energy proportional data centers have received a lot of attention lately.
-\citet{meisner2011power}~argued against low-power idle states to achieve energy efficiency.
-While this is certainly true for the workload class they examined,
-called \emph{online data intensive} workloads,
-there exist workload classes,
-that can benefit from low-power idle states.
-In fact, the emerging popularity of on-demand infrastructure provisioning,
-fits the on/off semantics of low-power idle states particularly well.
-Because the server's sole purpose is to host virtual machine instances,
-it can be switched off as soon as all virtual machine instances have been shut down.
-
-% Eucalyptus 3.1 uses round robin as default
-% OpenNebula has packing scheduler, but stripping is default
-% OpenStack uses load balancing scheduler as default
-
-Popular choices for infrastructure management frameworks are Eucalyptus, OpenNebula, and OpenStack.
-In their most recent releases~\footnote{Eucalyptus 3.1, OpenNebula 3.6, and OpenStack Essex}, each framework utilizes a load balancing scheduler by default.
-Although the default scheduler is a safe choice,
-it is not optimized in any way if energy consumption is a concern.
-By spreading resource requests between servers,
-every server is minimally utilized but ineligible for shut down.
-
-% ~/dcsim/code/raw/exp__batch_sizes1__hosts2__instance_sizes2__purchase_type1__runtime_genLogNormGenerator__runtime_mean240__runtime_sigma1.0__vms_per_pm8/
+In our example (see Figure~\ref{fig:example}), PM\,1 scores $-1$ and PM\,2 scores $-2$.
+The VM is scheduled on PM\,1, because the scores are all negative.
+Because the new VM runs longer than any existing VM,
+the new VM is assigned to the highest scoring PM, i.e., PM\,1.
+Again, the idea is that by putting the instance on PM\,1,
+its runtime is extended by only a single time unit,
+while PM\,2's runtime would have been extended by 2 time units.
+PM\,2 can now potentially be shut down one time unit earlier.
