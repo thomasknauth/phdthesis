@@ -35,12 +35,6 @@ ax1 = fig.add_subplot(111)
 
 t_max = 12*60
 
-method2color={'rsync' : '#e41a1c',
-              'dsync' : '#377eb8',
-              'copy' : '#4daf4a',
-              'blockmd5sync' : '#984ea3',
-              'zfs' : '#ff7f00'}
-
 color = {2*60 : '#377eb8',
          4*60 : '#4daf4a',
          8*60 : '#ff7f00'}
