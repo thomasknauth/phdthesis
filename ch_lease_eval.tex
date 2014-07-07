@@ -113,19 +113,38 @@ A number of interesting observations can be made:
 This observation naturally follows from the previous observation that higher VM/PM ratios yield higher savings (on average).
 \end{enumerate}
 
+\begin{marginfigure}
+  \includegraphics{figs/lease/workload-sigma-normal-distribution-example}
+  \caption{Illustration of how the shape parameter, $\sigma$, affects the distribution of instance runtimes.
+As $\sigma$ increases, runtimes further away from the mean, 2 hours, are more frequent.}
+  \label{fig:lease:workload-sigma-normal-distribution-example}
+\end{marginfigure}
+
 For a small subset of configurations we also varied the shape parameter $\sigma$ of the normal and lognormal run time distributions.
-All results presented so far used a fixed value of $\sigma=\mu/3$ or $\sigma=0.5$ for the normal and lognormal distribution, respectively.
+All results presented so far used a $\sigma$ of $\mu/3$, when runtimes were normally distributed,
+or a $\sigma$ of $0.5$ when runtimes followed a lognormal distribution.
 A small $\sigma$ decreases the diversity of instance run times.
-Inversely, increasing $\sigma$ leads to a more heavy tailed distribution, i.e., run times further away from the mean become more likely.
-The results are surprising (Figure~\ref{fig:sigma}): savings increase with heavier tailed distributions.
-If instance run times are more or less homogeneous,
+Inversely, increasing $\sigma$ leads to a more ``heavy tailed'' distribution, i.e.,
+run times further away from the mean become more likely.
+The effect of different $\sigma$ values is illustrated in Figure~\ref{fig:lease:workload-sigma-normal-distribution-example}.
+1000 random instance runtimes with a mean length of 2 hours and three different shape parameters were created.
+The orange bars represent represent the highest $\sigma$ value.
+Runtimes of 5, 6, or 7 hours are much more frequent with a large $\sigma$ than they are for the other two distributions.
+
+The change in reducing the cumulative machine uptime for varying values of $\sigma$ is shown in Figure~\ref{fig:lease:sigma}.
+We find that savings increase with heavier tailed distributions.
+Our explanation is that as the shape parameter increases,
+the probability distribution's entropy grows.
+If instance run times are more or less homogeneous, i.e., $\sigma$ is small,
 the additional information available to the scheduler is not as valuable.
 Even a simple strategy like first fit will inevitably place instances with identical run times on the same physical machine.
+For large values of $\sigma$, however,
+knowing the runtime provides more information, in the information theoretical sense, and pays off more.
 
 \begin{figure}
   \includegraphics{figs/lease/cgc2012_sigma}
   \caption{More diverse instance run times lead to higher savings. Parameters: run times normally distributed with three different means; 1000 PMs, 16 VMs/PM. Note: x-axis starts at 8\%.}
-  \label{fig:sigma}
+  \label{fig:lease:sigma}
 \end{figure}
 
 \subsection{Google cluster workload}
