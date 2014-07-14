@@ -1,5 +1,5 @@
 \section{Evaluation}
-\label{sec:eval}
+\label{sec:lease:eval}
 
 Based on the workload model and scheduling algorithms explained earlier,
 we used simulation to evaluate the schedulers.
@@ -23,8 +23,8 @@ The synthetic workloads used in the first part vary in the following four parame
 \begin{description}
   \item[$p$] is the number of physical machines; $p \in \{20, 100, 500, 1000\}$
   \item[$v$] is the maximal number of VMs per physical machine; $v \in \{2,4,8,16\}$
-  \item[$d$] is the distribution of virtual machine run times; $d$ is either normal or log-normal
-  \item[$m$] is the mean virtual machine run time in minutes; $m \in \{120,240,480\}$
+  \item[$d$] is the distribution of virtual machine runtimes; $d$ is either normal or log-normal
+  \item[$m$] is the mean virtual machine runtime in minutes; $m \in \{120,240,480\}$
 \end{description}
 
 The four-dimensional parameter space $(p, v, d, m)$, along with the possible parameter values,
@@ -88,16 +88,16 @@ A number of interesting observations can be made:
 
 \begin{figure*}
   \includegraphics{figs/lease/cgc2012_savings}
-  \caption{Average savings of S2 scheduler compared with first fit scheduler. VM/PM ratio differs between sub-plots. Results for log-normal run time distribution are similar and omitted for brevity.}
+  \caption{Average savings of S2 scheduler compared with first fit scheduler. VM/PM ratio differs between sub-plots. Results for log-normal runtime distribution are similar and omitted for brevity.}
   \label{fig:lease:savings}
 \end{figure*}
 
 \begin{enumerate}
-\item The run time distribution has significant impact on accrued savings.
+\item The runtime distribution has significant impact on accrued savings.
   For the parameter space covered in the evaluation's first part,
-  the savings range from 3.3\% to 10.7\% (average 6.2\%) for normally distributed run times.
-  With log-normally distributed run times the scheduler reduces the CMU by at least 4.8\% and up to 16.7\% (average 10.1\%).
-  Whatever the real run time distribution is,
+  the savings range from 3.3\% to 10.7\% (average 6.2\%) for normally distributed runtimes.
+  With log-normally distributed runtimes the scheduler reduces the CMU by at least 4.8\% and up to 16.7\% (average 10.1\%).
+  Whatever the real runtime distribution is,
   it has a major impact on achievable savings.
   As long as no real-world data is available, we can only speculate about achievable savings.
 
@@ -120,10 +120,10 @@ As $\sigma$ increases, runtimes further away from the mean, 2 hours, are more fr
   \label{fig:lease:workload-sigma-normal-distribution-example}
 \end{marginfigure}
 
-For a small subset of configurations we also varied the shape parameter $\sigma$ of the normal and lognormal run time distributions.
+For a small subset of configurations we also varied the shape parameter $\sigma$ of the normal and lognormal runtime distributions.
 All results presented so far used a $\sigma$ of $\mu/3$, when runtimes were normally distributed,
 or a $\sigma$ of $0.5$ when runtimes followed a lognormal distribution.
-A small $\sigma$ decreases the diversity of instance run times.
+A small $\sigma$ decreases the diversity of instance runtimes.
 Inversely, increasing $\sigma$ leads to a broader distribution, i.e.,
 runtimes further away from the mean become more likely.
 The effect of different $\sigma$ values is illustrated in Figure~\ref{fig:lease:workload-sigma-normal-distribution-example}.
@@ -135,15 +135,15 @@ The change in reducing the cumulative machine uptime for varying values of $\sig
 We find that savings increase as $\sigma$ increases.
 Our explanation is that as the shape parameter increases,
 the probability distribution's entropy grows.
-If instance run times are more or less homogeneous, i.e., $\sigma$ is small,
+If instance runtimes are more or less homogeneous, i.e., $\sigma$ is small,
 the additional information available to the scheduler is not as valuable.
-Even a simple strategy like first fit will inevitably place instances with identical run times on the same physical machine.
+Even a simple strategy like first fit will inevitably place instances with identical runtimes on the same physical machine.
 For large values of $\sigma$, however,
 knowing the runtime provides more information, in the information theoretical sense, and pays off more.
 
 \begin{figure}
   \includegraphics{figs/lease/cgc2012_sigma}
-  \caption{More diverse instance run times lead to higher savings. Parameters: run times normally distributed with three different means; 1000 PMs, 16 VMs/PM. Note: x-axis starts at 8\%.}
+  \caption{More diverse instance runtimes lead to higher savings. Parameters: runtimes normally distributed with three different means; 1000 PMs, 16 VMs/PM. Note: x-axis starts at 8\%.}
   \label{fig:lease:sigma}
 \end{figure}
 
@@ -287,7 +287,7 @@ $5*7\%=35\%$ are feasible.
 
 \begin{figure*}
   \includegraphics{figs/lease/cgc2012_maximal}
-  \caption{Percentage of maximum possible savings achieved by scheduler 2.  VM/PM ratio differs between sub-plots. Results for log-normal run time distribution are similar and omitted for brevity.}
+  \caption{Percentage of maximum possible savings achieved by scheduler 2.  VM/PM ratio differs between sub-plots. Results for log-normal runtime distribution are similar and omitted for brevity.}
   \label{fig:lease:maximal}
 \end{figure*}
 
@@ -297,22 +297,58 @@ $5*7\%=35\%$ are feasible.
 
 %% projected savings depending on data center size
 
+\newthought{To summarize} the evaluation's first part:
+using our workload model we compared two schedulers, creatively named S1 and S2,
+regarding their effectiveness to reduce the cumulative machine uptime.
+Because we lack real data from production infrastructure clouds,
+we varied key parameters of our workload model, such as,
+number of physical servers, VMs per server ratio, runtime distribution,
+and the mean instance runtime.
+We found that our schedulers, making use of the known instance runtime,
+were able to decrease the cumulative machine uptime when compared to the baseline first fit and round robin schedulers.
+Further, we adapted a real-world cluster trace from one of Google's data centers to drive our simulator.
+Our schedulers, again, successfully reduced the cumulative machine uptime.
+Last, we performed an analysis of how many servers our schedulers use when compared to the theoretical lower bound.
+We find that for certain workloads our schedulers come close to the lower bound,
+while at other times they only come within 20\% of the theoretical minimum.
+
 \subsection{Evaluation -- Part II}
 \label{sec:lease:eval-part2}
 
-Our previous work~\cite{knauth2012timed} evaluated the overall viability of timed instances.
-We compared multiple algorithms for incorporating virtual machine lease time information into the scheduling decision.
-The goal of each algorithm was to reduce the cumulative machine uptime~(CMU).
-Compared to round robin, {\sched} reduces the CMU by 14.7\% to 44.7\%.
-{\sched} also achieves a reduction of 3.3\% to 16.7\% when compared to first fit.
-This evaluation focuses on the following previously unanswered questions:
+The evaluation's second part focuses on a different set of questions.
+We extend the workload model to make it more realistic.
+The first part assumed homogenous physical servers, a single VM instance size, and only a single instance type whose runtime is known.
+While those assumptions ease some analysis, for example,
+to derive the minimal number of required servers for a given number of VM instances,
+it is also a rather simplistic model.
+The following aspects of the workload model change for the evaluation's second part:
 
 \begin{itemize}
-\item How does the run time distribution's shape parameter $\sigma$ influence CMU reductions?
-\item What is the effect of heterogeneous hosts and instances?
-\item How do multiple purchase options affect the scheduler?
-\item Do batch requests increase or decrease savings?
+
+\item Heterogeneous host machines.
+The servers can host varying numbers and sizes of virtual machines.
+This also implies that the system's total capacity is no longer equal to the total number of servers multiplied with the server capacity.
+Instead, the total capacity is the sum over the capacity and number for individual server types.
+
+\item VM instances come in various sizes.
+This impacts how many instances can run in parallel on server.
+For example, if the server has 8 ``slots'' it can host 2 instances each occupying 4 slots.
+Alternatively, it can host 8 instances each occupying only a single slot.
+
+\item Instances of multiple purchase types, i.e.,
+a mix of instances with known and unknown runtimes.
+
+\item Batch requests, i.e., instead of requesting a single instance at a time,
+requests can specify multiple instances.
+
 \end{itemize}
+
+% \begin{itemize}
+% \item How does the runtime distribution's shape parameter $\sigma$ influence CMU reductions?
+% \item What is the effect of heterogeneous hosts and instances?
+% \item How do multiple purchase options affect the scheduler?
+% \item Do batch requests increase or decrease savings?
+% \end{itemize}
 
 %% norm, lognorm
 %% 120, 240
@@ -323,42 +359,50 @@ This evaluation focuses on the following previously unanswered questions:
 %% purchase type 1,2
 %% 100 runs per combination
 
-To answer these questions we performed 100 runs for each of the 576 parameter combinations.
-When talking about savings we refer to the average reduction in cumulative machine uptime achieved by {\sched} over first fit.
+We varied the following parameters of our workload model:
+runtime distribution (2), mean (2) and shape (3) parameter,
+the host population (3), instance sizes (4), purchase type mix (2), and ran with and without batch instances (2).
+In parentheses we give the number of possible values for each workload parameter.
+In total, there are $2*2*3*3*4*2*2=576$ different parameter combinations.
+
+We performed 100 simulation runs for each combination.
 Each simulation run covers three days.
-The change in cumulative machine uptime is only calculated for the last two days.
-The first day is for the system to stabilize.
+The first day is for the system to stabilize,
+and the change in cumulative machine uptime is only calculated for the last two days.
+The next sections will look at the workload parameters individually. 
+Specifically, how changing the parameter affects the cumulative machine uptime.
+Savings are expressed relative to first fit, i.e.,
+by how many percent did the runtime-aware scheduler S3 decrease the cumulative machine uptime compared to first fit.
 
 \subsection{Impact of sigma}
 
-Previously, we used only a single value for the run time distribution's shape parameter $\sigma$.
-The shape parameter determines the likelihood of events far away from the distribution's mean.
-If sigma is small, events cluster around the distribution's mean.
-Conversely, events further away from the mean are more likely if sigma is large.
-
-We looked at sigma values of 0.5, 0.75, and 1.0.
+We briefly looked at how the runtime distribution's shape parameter, $\sigma$,
+affects the results in the first part.
+Here we have a more thorough evaluation by aggregating results over a larger parameter space.
+We consider sigma values of $0.5\mu$, $0.75\mu$, and $1.0\mu$ for normally distributed runtimes and
+0.5, 0.75, and 1.0 for log-normally distributed runtimes.
 %% Independent of the other simulation parameters, the CMU reductions roughly doubled changing $\sigma$ from 0.5 to 1.0.
-In all but 7 cases (out of 244) did a higher sigma increase the effectiveness of {\sched}.
-The reduction in CMU stayed constant in the other 7 cases.
+In 237/244 cases did a higher sigma increase the savings,
+while the savings remained constant in the other cases.
 Changing sigma from 0.5 to 1.0,
-CMU increases by an average of 1.9 percentage points, with a maximum increase of 10.5 percentage points.
+CMU increases by an average of 1.9 percentage points,
+with a maximum increase of 10.5 percentage points.
 The highest increase in percentage points is for scenarios that already have high CMU reductions.
-For example, with a single instance size, only timed instances, a log-normal run time distribution, 240 min mean run time, and 8 instances per host,
+For example, with a single instance size, only timed instances, a log-normal runtime distribution, 240 min mean runtime, and 8 instances per host,
 the savings increase from 10.7\% to 21.2\%.
-Conversely,
-savings were unaffected by a change in sigma for an already difficult optimization scenario:
-multiple host and instance sizes, multiple purchase types, and a normal run time distribution with mean of 120 min.
+Conversely, savings were unaffected by a change in sigma for an already difficult optimization scenario:
+multiple host and instance sizes, multiple purchase types, and a normal runtime distribution with a mean of 120 min.
 
-Diverse run times improve the efficacy of {\sched}.
-Because the entropy in run times is higher,
-the additional knowledge is more advantageous.
-If the majority of instances have identical run times,
-knowing the run time is less valuable.
-The flatter the run time distribution,
-the more savings in CMU and energy {\sched} will achieve.
+Diverse runtimes improve the efficacy of S3.
+Because the distribution's entropy is higher, i.e.,
+runtimes are more widespread instead of clustered around the mean,
+knowing the runtime is more advantageous.
+If the majority of instances have identical runtimes,
+knowing the runtime is less valuable.
+In general, we expect CMU and energy savings to increase with ``flatter'' runtime distributions.
 
 %% {\bf
-%% We verified this by running the same set of experiments with a uniform run time distribution.
+%% We verified this by running the same set of experiments with a uniform runtime distribution.
 %% Changing only the distribution from (log-)normal to uniform,
 %% increased the savings for all parameter combinations.
 %% }
@@ -366,23 +410,11 @@ the more savings in CMU and energy {\sched} will achieve.
 \subsection{Heterogeneous hosts}
 
 We contrast a homogeneous infrastructure,
-with a 25/75 split between brawny and wimpy nodes.
-Brawny nodes are twice as powerful as wimpy nodes.
-The make up of Google's infrastructure provides a third configuration.
-Table~\ref{tab:google-hosts} summarizes the number of hosts as well as their normalized processor and memory resources for an exemplary Google cluster.
-The majority of machines (53\%) belong to a single configuration class with 0.5 normalized CPU and RAM.
-If we add to this class the machines with 0.5/0.25 and 0.5/0.75 normalized CPU/RAM configurations~\footnote{
-Our model does not capture individual resources such as CPU and RAM.},
-the class covers 92\% of all machines.
-6\% of the machines have a 1.0/1.0 CPU/RAM configurations.
-All other configuration types make up one percent or less.
-Even though the data center has heterogeneous servers,
-the number of different configurations is small (less than ten in the Google example).
-
-We denote used host configurations with $\{(hosts, size)\}$:
-(1)~$\{(526,8)\}$, (2)~$\{(460,8), (32,16), (5,4)\}$, (3)~$\{(263,8), (526,4)\}$.
-For example, the third configuration has 263 servers with resource size 8 and 526 servers with resource size 4.
-The total number of resources for each configuration is as close to identical as possible.
+with a 33/66 split between brawny and wimpy nodes.
+Brawny nodes are twice as powerful as wimpy nodes, for example,
+brawny nodes can host 8 instances instead of 4.
+The make up of Google's infrastructure, as reflected in their cluster trace,
+provides a third configuration.
 
 \begin{table}
 \begin{center}
@@ -400,54 +432,76 @@ The total number of resources for each configuration is as close to identical as
 \end{center}
 \end{table}
 
+Table~\ref{tab:google-hosts} summarizes the number of hosts as well as their normalized processor and memory resources.
+The most powerful processor is assigned 1.0, as is the largest RAM configuration.
+Actual configurations of other machines are assigned fractional values,
+relative to the maximum in each category.
+The majority of machines, 53\%, belong to a single configuration class with 0.5 normalized CPU and RAM.
+We add to this class the machines with 0.5/0.25 and 0.5/0.75 normalized CPU/RAM configurations,
+because our model does not capture individual resources.
+Aggregating the three configuration in a single class,
+it represents 92\% of the total server population.
+6\% of the machines have a 1.0/1.0 CPU/RAM configurations.
+An even smaller number of servers, ca. 1\%, has 0.25/0.25 CPU/RAM.
+All other configuration types make up one percent or less.
+Even though the data center has heterogeneous servers,
+the number of different configurations is small, i.e.,
+less than ten in Google's sample cluster.
+
+Ultimately, we investigate three different server populations:
+(1)~526 servers with 8 slots each.
+(2)~263 servers with 8 slots, and 526 servers with 4 slots.
+(3)~460 server with 8 slots, 32 server with 16 slots, and 5 servers with 4 slots.
+A homogenous configuration, a 33/66 split between brawny and wimpy nodes,
+and a population modeled after data from Google's cluster trace.
+The total number of resources for each configuration is as close to identical as possible.
+
+\newthought{After introducing heterogeneous hosts},
+we were surprised to see S3 perform consistently worse than first fit.
+In fact, the performance of S3 depends on the \emph{order} in which server classes are filled.
+Utilizing wimpy machines first, S3 performs better than first fit.
+Conversely, filling brawny machines first, S3 has a higher CMU than first fit.
+Clearly, the order in which machines are filled should not impact the results.
+
+Also, we actually want to utilize brawny machines first because of their more favorable energy-performance characteristics.
+The overall energy consumption is worse if wimpy machines are used first,
+even though the relative savings may be high.
+For example, hosting 8 instances on two wimpy server incurs a higher CMU than consolidating the VMs on a single brawny server.
+
 \begin{figure*}
   \includegraphics{figs/lease/cloudcom2012_mixed-hosts}
-  \caption{Reduction in number of powered up machines over time. Lower is better. Positive values mean first fit uses fewer hosts than \sched. (a)~Brawny hosts filled first; (b)~wimpy hosts filled first; (c)~scheduler aware of mixed host capacities}
+  \caption{Reduction in number of powered up machines over time.
+Lower is better. Positive values mean first fit uses fewer hosts than S3.
+(a)~Brawny hosts filled first;
+(b)~wimpy hosts filled first;
+(c)~scheduler aware of mixed host capacities}
   \label{fig:mixed-hosts}
 \end{figure*}
 
-After introducing heterogeneous hosts into our simulation,
-{\sched} performed consistently worse than first fit.
-Whether {\sched} would perform better or worse than first fit,
-depended on the order in which servers were filled.
-Utilizing wimpy machines first, {\sched} performed better than first fit.
-If brawny machines were used first, first fit had a lower CMU than {\sched}.
-Clearly, the order in which machines are filled should have no impact on the results.
-Also, brawny machines should be preferred over wimpy machines because of their more favorable energy-performance characteristics.
-The overall energy consumption will be worse if wimpy machines are used first,
-even though the relative savings may be high.
-
-% 1. brawny nodes should of course be used if possible
-% 2. scheduler was not aware of brawny/wimpy distinction
-% 3. lead to interesting effect illustrated by figure
-% 4. how we solved the problem
-% 5. what are the savings? 
-
 Figure~\ref{fig:mixed-hosts} illustrates the behavior.
-Each plot shows the delta in used hosts for the first fit scheduler and {\sched}.
-For example, $-40$ means  {\sched} used 40 hosts less than first fit.
-A positive value means that first fit is better than {\sched}.
-Sub-plot~(a) of Figure~\ref{fig:mixed-hosts} shows the behavior for filling brawny machines first.
-Even though {\sched} uses fewer hosts for the period $t=2200$ until $t=2600$,
-first fit uses fewer hosts during the rest of the time.
-Overall, first fit has a lower CMU than {\sched} in this example.
+Each plot shows the delta in used hosts for the first fit scheduler and S3.
+For example, $-40$ means  S3 used 40 hosts less than first fit.
+A positive value means that first fit is better than S3.
+The leftmost plot of Figure~\ref{fig:mixed-hosts} shows the behavior for filling brawny machines first.
+Even though S3 uses fewer hosts for the period $t=2200$ until $t=2600$,
+first fit has a lower overall CMU in this example.
 
-The effect of filling wimpy nodes first is illustrated by Figure~\ref{fig:mixed-hosts}~(b).
-The shape of the curve is completely different,
-even though the workload is the same.
-At no point in time does first fit occupy fewer hosts than {\sched}.
+The effect of filling wimpy nodes first is illustrated in the center plot of Figure~\ref{fig:mixed-hosts}.
+The curve's shape is completely different,
+even though the workload is identical.
+At no point in time does first fit occupy fewer hosts than S3, i.e.,
+S3's CMU is better than first fits.
 
-Up to this point, the scheduler was unaware of the distinction between ``brawny'' and ``wimpy'' servers.
-This episode showed,
-that a successful energy-aware scheduler has to be aware of different host capacities.
-We modified the scheduler to partition the servers by capacity.
-The algorithm optimizes the assignment only within a partition,
-beginning with the partition consisting of highest capacity machines.
-Only if there are no more resources left in the current partition,
-does {\sched} assign instances to partitions consisting of lower capacity servers.
-Figure~\ref{fig:mixed-hosts}~(c) shows the effectiveness of this change.
+\newthought{As a result of this discovery},
+we made the scheduler aware of different server capacity classes.
+We modified the scheduler to partition the server population by capacity.
+The algorithm optimizes the assignment only within a single capacity class,
+beginning with the highest capacity servers.
+Only if an instance does not fit in the highest server class,
+does S3 assign instances to machines of the second highest class.
+The rightmost plot of Figure~\ref{fig:mixed-hosts} shows the effectiveness of this change.
 The capacity-aware scheduler utilizes a similar number of hosts as first fit until $t=2300$.
-For the period from $t=2300$ until $t=2700$ the benefit of {\sched} is evident.
+For the period from $t=2300$ until $t=2700$ the benefit of S3 is clearly visible.
 
 %% Moving away from a homogeneous data center reduced CMU savings in each case.
 %% For the second scenario with a 25/75 split between wimpy and brawny machines the savings are reduced by XX percentage points on average.
@@ -462,41 +516,39 @@ For the period from $t=2300$ until $t=2700$ the benefit of {\sched} is evident.
 %% As a guideline, the cloud provider can expect fewer relative savings,
 %% if the data center contains heterogeneous hardware.
 
-Comparing a homogeneous data center of 526 hosts with 8 resources (configuration~(1)) with a data center where the majority of machines are identical (configuration~(2)) reveals the following:
-in 69 out of 192 cases did the savings of {\sched} decrease.
-Savings are unaffected in 85 cases.
-Savings actually increased slightly in 38 cases.
-The average change is a slight decrease of 0.1 percentage points.
-We recorded a maximum decrease of 1.9 percentage points.
-If we compare the homogeneous configuration~(1) with the 25/75 split configuration~(3),
+\newthought{Comparing a homogeneous data center}, configuration 1, with the 33/66 split, configuration 2, 
 we observe that relative CMU savings decrease in 167 cases.
 In one cases,
 there was no change, and in 24 cases did the savings increase.
 The average decrease is 2.1 percentage points,
 with a maximum of 11.6.
-Parameter combinations that were favorable to {\sched} before introducing heterogeneous hosts,
+Parameter combinations that were favorable to S3 before introducing heterogeneous hosts,
 had the highest absolute decrease in savings.
 For example, the configuration with a maximum decrease of 11.6 percentage points was:
-no batches, single host and instance size, only timed instances, sigma of 1.0, and a log-normal run time distribution with a mean of 120 min.
+no batches, single host and instance size, only timed instances, sigma of 1.0, and a log-normal runtime distribution with a mean of 120 min.
+
+Comparing a homogenous host population with an almost homogenous population, configuration 3, reveals the following:
+in 69 out of 192 cases did the savings of S3 decrease.
+Savings are unaffected in 85 cases.
+Savings actually increased slightly in 38 cases.
+The average change is a slight decrease of 0.1 percentage points.
+We recorded a maximum decrease of 1.9 percentage points.
 
 In the common case,
-{\sched} achieves higher reductions in CMU and energy consumption if the host population is homogeneous.
+S3 achieves higher reductions in CMU and energy consumption if the host population is homogeneous.
 Because optimization is only performed within a capacity class,
 optimization potential is lost if multiple capacity classes exist.
-Skewed host populations, like in configuration~(2),
-are less of a problem than 50/50 splits resource-wise.
-The more homogeneous the better.
+Skewed host populations, like in configuration 2,
+are less problematic than 50/50 resource-splits.
+In summary, a homogeneous server population helps S3 to better optimize the VM assignment.
 
 \subsection{Heterogeneous instances}
 
 Considering only a single instance size simplifies the problem of resource allocation.
-Each host accommodates a fixed number of virtual machines depending on its capacity.
-If virtual machines differ in size,
-resource allocations of already running instances must be considered.
-With multiple resource sizes the problem of fragmentation arises.
-Even though the system's total resources may be sufficient to host an instance,
-the resources may be scattered across multiple hosts.
-Individually, no single server has enough resources to host the instance.
+The maximum number of instance a host can accommodates only depends on the host's capacity.
+With multiple VMs sizes,
+the maximum instance count per host depends on the instances' size.
+A related problem is fragmentation, where resources are unused because they are too small to fit a particular VM.
 
 %% Multiple instance sizes are sensible,
 %% because customers can better match their computational needs to the offered resource types.
@@ -506,47 +558,44 @@ Individually, no single server has enough resources to host the instance.
 %% Processing power, RAM size and local disk storage roughly double with each progressively larger instance type.
 %% Our simulator appropriates this concept by assigning a \emph{resource size} to each instance.
 
-The simulated instances occupy 1, 2, 4, or 8 resources.
-We expect savings to decrease, because the scheduling algorithm has fewer hosts to chose from.
-Considering different resource sizes means the scheduler has to apply an additional filter, before ranking hosts.
-All hosts with insufficient available resources for the current instance are discarded.
-Hosts with sufficient resources are ranked according to their expiration time difference.
+Our simulated instances occupy 1, 2, 4, or 8 resources.
+We expect savings to decrease, because of the fragmentation issue..
+With different resource sizes, the scheduler has to discard all hosts with insufficient resources.
+The remaining hosts with sufficient resources are ranked according to their score.
 
-Having multiple instance sizes decreases the overall number of instances in the system.
-This is a result of two factors:
-(a)~fragmentation lead us to increase the inter-arrival time by a factor equivalent to the mean resource size.
-For example, using resource sizes of 1, 2, 4, and 8, and assuming a uniform resource size distribution the mean resource size is
+Due to multiple instance sizes,
+we have to adapt the instance inter-arrival time accordingly to keep the overall system load within appropriate bounds.
+First, instead of using a single resource size to calculate the inter-arrival time,
+we now use the average instance size.
+For example, with four resource sizes of 1, 2, 4, and 8, and a uniform distribution among them,
+the average instance size is $(1+2+4+8)/4=3.75$.
+Further, due to fragmentation, we scale the original inter-arrival distribution's $\lambda$ parameter by a fixed factor:
+
 \begin{equation}
-\frac{1+2+4+8}{4}=3.75  
+  \lambda_{mod} = \frac{\lambda}{\textrm{avg instance size} * 1.5}
 \end{equation}
 
-Factoring in resource fragmentation, we adapt the original inter-arrival distribution's $\lambda$ as follows:
-\begin{equation}
-  \lambda_{mod} = \frac{\lambda}{\mbox{avg resource size} * 1.5}
-\end{equation}
-
-We call 1.5 the \emph{fragmentation factor}.
-The fragmentation factor was determined experimentally by observing the number of rejected instances.
+The \emph{fragmentation factor} of 1.5 was determined experimentally by observing the number of rejected instances.
 If no host has sufficient resources to accommodate an instance,
 the instance is rejected.
 The simulator records the number of rejected instances.
+With a fragmentation factor of 1.5 we observed no rejected instance anylonger.
 
-Our baseline is a single instance size.
-Each instance occupies one resource.
+Our baseline is a homogenous instance population where each instance occupies one resource.
 We compare this to instance size mixes of $\{1,2\}$, $\{1,2,4\}$, and $\{1,2,4,8\}$.
-Instance sizes are assigned randomly with equal probability.
+Instance sizes are assigned randomly with uniform probability.
 
 For each instance size mix, there are 144 possible combinations of other parameters.
-Moving to four different instance sizes, increased CMU savings in 12/144, and decreased them in 132/144 cases. 
-The mean and maximum increase are 1.2 and 1.9 percentage points.
-More pronounced, however,
-is the decrease in savings with an average and maximum drop of 4.6 and 17.3 percentage points, respectively.
-The maximum decrease is, again, from a setting favorable to {\sched}:
-no batches, homogeneous instances and hosts, only timed instances, sigma of 1.0, and a log-normal run time distribution with a mean of 120 min.
-Reductions happen more often and include more percentage points for the other instance size mixes as well.
-An environment consisting of a single instance size is better for {\sched},
-as the realized savings are generally higher.
-Resource fragmentation counteracts {\sched}'s attempts to reduce the total number of hosts.
+Moving to four different instance sizes, the savings decreased in 132/144 cases and increased in the remaining 12 cases.
+The savings decreased by an average of 4.6 and a maximum of 17.3 percentage points.
+The mean and maximum increase was much smaller with only 1.2 and 1.9 percentage points.
+The maximum decrease was observed for a setting favorable to S3:
+no batch requests, homogeneous instances and hosts, only timed instances, sigma of 1.0, and a log-normal runtime distribution with a mean of 120 min.
+
+Savings are reduced more often and are more pronounced for the other instance size mixes as well.
+We conclude that an environment consisting of only a single instance size is better when optimizing for CMU,
+as the savings are generally higher than with multiple instance sizes.
+Resource fragmentation hampers the colocation based on expiration times as it restricts the number of eligible hosts.
 
 \subsection{Multiple purchase types}
 
@@ -569,66 +618,56 @@ Resource fragmentation counteracts {\sched}'s attempts to reduce the total numbe
 %% making timed instances an alternative to the less reliable spot instances, while still costing less than on-demand instances.
 
 Intuitively, savings should decrease if the workload contains multiple purchase options.
-After all, we can only optimize the assignment of instances if the instance run time is known.
+After all, we can only optimize the assignment of instances if the instance runtime is known.
 For on-demand instances,
 the scheduler does not have this knowledge.
 
-Two scenarios are compared:
-only timed instances with a 50/50 mix of on-demand and timed instances.
-Across the entire parameter space (288 combinations),
+We compare two scenarios:
+(1)~only timed instances and (2)~a 50/50 mix of on-demand and timed instances.
+Across the entire parameter space, 288 combinations of other parameters,
 savings decrease with multiple purchase types.
 Because of the equal split between on-demand and timed instances,
-we expect savings to decrease by 50\%.
-The simulations confirm our expectation:
+we expect savings to decrease by 50\%,
+which our simulations confirm.
 on-demand instances reduce CMU savings by 3.9 percentage points on average.
 For some settings,
-the savings decrease to 0, i.e., {\sched} does not have any effect.
+the savings decrease to 0, i.e., S3 does not have any effect.
 For example,
-CMU reductions of 1.8\% dropped to 0\% for no-batches, 25/75 host split, four instance sizes, only timed instances, sigma 0.5, and normal run time distribution of 240 min.
+CMU reductions of 1.8\% dropped to 0\% for no-batches, 33/66 host split, four instance sizes, only timed instances, sigma 0.5, and normal runtime distribution of 240 min.
 
 The higher the fraction of on-demand instances is in the total workload,
-the less beneficial {\sched} will be.
-Savings tend toward 0,
-as the fraction of on-demand instances tends toward 100\%.
+the lower the benefit of S3 will be.
+An open question is how many users would be willing to use timed instead of on-demand instances.
+The fraction of timed instances in relation to all instances already determines an upper bound on the expected savings.
+Conversely, savings tend toward zero as on-demand instances make up more and more of the instance population.
 
 \subsection{Batch requests}
 
-When allocating resources on-demand, customers do not only request a single instance at a time.
-For example, when using map-reduce-style computations,
-the workload is split across multiple (virtual) machines.
-To simulate this behavior we include batch requests.
+When allocating resources on-demand, customers occasionally need more than a single instance,
+for example, for MapReduce-style computations.
+To simulate this behavior we introduced \emph{batch requests}.
 With batch requests enabled,
-a certain percentage of requests allocate multiple instances.
+the number of instances requested instance varies uniformly between 1 and 10.
 Batch instances are identical in their configuration, i.e.,
 each occupies the same number of resources.
-The number of instances per batch, the \emph{batch size},
-is uniformly distributed between 1 and 10.
 
-With only one instance per request the scheduler treats each instance independently.
-However, with batch instances, the scheduler must assign multiple instances at once.
-A viable solution is to treat every instance of a batch requests independently.
-This requires no change to the scheduler,
-but sacrifices optimization potential.
-Irrespective of the purchase type (on-demand, spot, or timed) knowing that certain instances belong to the same request may be beneficial.
-The probability of batch instances to finish at the same time is higher than for instances from independent requests.
-It makes intuitive sense to co-locate batch instances.
+With only one instance per request,
+the scheduler treats each instance independently.
+However, with batch instances,
+the scheduler can make placement decisions by considering multiple instances.
+Hopefully, looking at multiple instances in unison improves the overall results.
+Irrespective of the purchase type, on-demand, spot, or timed,
+knowing that certain instances belong to the same request is beneficial.
+The probability of two instances to finish at the same time is higher for batch instances than for random instances from independent requests.
 
-We consider the following strategy to handle batch requests:
-completely fill as many unoccupied hosts as possible with batch instances.
-Only the ``remainder'', i.e., instances that do not fill up a host,
-are scheduled using the algorithm outlined in Listing~\ref{lst:scheduler}.
-In case of multiple instance and host sizes this strategy works best,
-if multiples of each instance size fill each host size with no left over resources.
-Stated differently, each instance size evenly divides every host size.
-Otherwise, the introduced fragmentation may cancel the savings.
-
-We adapted both our optimizing scheduler and first fit with the batch-awareness logic.
-Although first fit behaves similar to the batch-awareness modification,
+We incorporated the batching logic to all schedulers, including our baseline scheduler first fit.
+Although first fit already does ``batching'',
+by putting as many instances as possible on the first host with sufficient resources,
 it still benefits from batch-awareness.
-By making first fit batch-aware,
-the CMU was reduced by 2.9 percentage points on average compared to a batch-unaware first fit.
-{\sched} benefits from batch-awareness too.
-On average, CMU reductions are 1.8 percentage points higher.
+The batch-aware first fit reduces the CMU by, on average,
+2.9 percentage points compared to a batch-unaware first fit.
+S3 benefits from batch-awareness too:
+on average, CMU reductions are 1.8 percentage points higher than without.
 Averaged over all outcomes,
 batch requests reduce CMU savings by 1.0 percentage points.
 104/288 increases, 173/288 decreases, and no change in 11/288 cases.
@@ -637,12 +676,12 @@ Decreases are more frequent and on average more pronounced:
 on average 2.4 percentage points are lost.
 An increase on average means a rise by 1.3 percentage points.
 
-\subsection{Summary}
+\subsection{Evaluation Summary}
 
 \begin{table}
 \begin{center}
 \begin{tabular}{l|c|c}
-parameter & avg (pp) & max (pp) \\
+Parameter & Average (p.p.) & Maximal (p.p.) \\
 \hline
 increase sigma          &  1.9 &  10.5 \\
 heterogeneous hosts     & -1.8 & -11.6 \\
@@ -650,28 +689,37 @@ heterogeneous instances & -4.1 & -17.3 \\
 multiple purchase types & -3.9 & -13.4 \\
 batch requests          & -1.0 & -10.9 \\
 \end{tabular}
-\caption{Avg/max change in percentage points for CMU savings.}
-\label{tab:summary}
+\caption{Average and maximal change in percentage points for CMU savings.}
+\label{tab:lease:summary}
 \end{center}
 \end{table}
 
-Table~\ref{tab:summary} gives an overview of the results.
+Table~\ref{tab:lease:summary} gives an overview of the results.
 For each parameter the average change (positive or negative) in percentage points of CMU savings is shown.
 As an example take heterogeneous hosts:
-going from a homogeneous server landscape to a 25/75 split between brawny/wimpy servers reduces the CMU savings by 4.4 percentage points on average.
+going from a homogeneous server landscape to a 33/66 split between brawny and wimpy servers reduces the CMU savings by 4.4 percentage points on average.
 The table can be used as a reference to quickly assess how a change in one of the parameters will affect the cumulative machine uptime.
 Averaged over all parameter combinations,
-{\sched} reduces the CMU compared to round robin by 26.5\% on average;
+S3 reduces the CMU compared to round robin by 26.5\% on average;
 in favorable settings by as much as 60.1\%.
 On average 4.9\% are saved over first fit, sometimes as much as 21.4\%.
+
+A critical look at these results suggests that CMU savings in a production environment will be small compared against a standard first fit scheduler.
+As the our workload model became more realistic,
+the additional constraints limit the freedom of our energy-conscious scheduler to co-locate instances with similar expiration times.
+We expect even more constraints in a real infrastructure cloud.
+For example, customers may explicitly request certain instances to run on distinct hosts, racks, or data centers.
+Constructing a good schedule within reasonable time bounds for large compute clusters then becomes a problem in its own right~\cite{schwarzkopf2013omega}.
+It also remains to be seen how many customers could be motivated to provide the additional runtime information.
+The prospective savings depend, first and foremost, on the fraction of timed instances with respect to all other instances types.
 
 %% \subsection{Google cluster workload}
 
 %% We use an adapted Google cluster workload to test our scheduling algorithm in a realistic, non-synthetic environment.
-%% Because the median job run time is only 3 minutes,
+%% Because the median job runtime is only 3 minutes,
 %% we performed three simple steps to adapt the workload to our needs:
 %% (1)~round the job duration to full minutes,
-%% (2)~discard jobs with 0 minute run time,
+%% (2)~discard jobs with 0 minute runtime,
 %% (3)~interpret minutes as hours.
 %% Each job may consist of multiple tasks.
 %% The task number is the batch size in our context.
