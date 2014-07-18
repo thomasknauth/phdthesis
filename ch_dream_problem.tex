@@ -73,6 +73,20 @@ Even with an aggressive 60 second timeout,
 the Saskatchewan server could only be suspended for roughly 10\% of the time.
 That is OK though, because not every service exhibits the request patterns that we are targeting with {\sn}.
 
+\begin{table}
+  \begin{center}
+    \begin{tabular}{l|r|r}
+      Name & Period [days] & Requests [$10^{6}$] \\
+      \hline
+       Dresden      & 318 & 4.2 \\
+       Saskatchewan & 214 & 2.4 \\
+       Calgary      & 353 & 0.7 \\
+    \end{tabular}
+  \end{center}
+  \caption{Trace length and total number of requests for three exemplary web services.}
+  \label{tab:web-server-traces}
+\end{table}
+
 %% Billing period
 Our strive for more flexible on-demand cloud offerings is in line with the recent move towards finer granular accounting intervals by the major cloud providers.
 Ever since Amazon started to rent its infrastructure in 2006,
@@ -86,6 +100,20 @@ and Microsoft\footnote{\url{http://goo.gl/NZEOLN}}
 %% http://weblogs.asp.net/scottgu/archive/2013/06/03/windows-azure-announcing-major-improvements-for-dev-test-in-the-cloud.aspx
 have already announced that they would charge customers of their respective cloud offerings by the minute.
 Other researchers have already speculated whether the current model of selling fixed-size resource bundles by the hour may soon be replaced by a market where individual resources are traded for even shorter time frames~\cite{ben2012resource, agmon-ben-yehuda2014ginseng}.
+
+\newthought{The techniques to detect idleness} are not limited to virtual machines running in the cloud,
+but can equally well be applied to physical machines in home and office networks, as well as, server clusters.
+According to a study by \citeauthor{nedevschi2009skilled}~\cite{nedevschi2009skilled} there is a large potential to save energy by powering down idle desktop machines.
+In their study, the machines were actively used less than 10\% of the time, on average.
+We made similar observations of low overall utilization values for our research group's 50 machine cluster.
+A controlled and automated solution to power down idle machines,
+and resume them transparently on activity,
+would enable significant power savings without manual intervention.
+As presented later on, our novel mechanism to determine idleness at the network layer with Software Defined Networking is one possible solution.
+It can be used either to conserve resources, for example, by suspending idle virtual machines,
+or for automated power management of a server cluster.
+We explore the former in the following sections,
+leaving the latter for future work.
 
 %% Cost saving example
 %% Truly on-demand services help save money and possibly energy too.
@@ -141,20 +169,6 @@ The next section describes our {\sn} architecture and how we achieved those goal
 %% must also consider pre-paid instances
 %% shared hosting providers
 %% ... may have to change the story, if this makes us look bad
-
-\begin{table}
-  \begin{center}
-    \begin{tabular}{l|r|r}
-      Name & Period [days] & Requests [$10^{6}$] \\
-      \hline
-       Dresden      & 318 & 4.2 \\
-       Saskatchewan & 214 & 2.4 \\
-       Calgary      & 353 & 0.7 \\
-    \end{tabular}
-  \end{center}
-  \caption{Trace length and total number of requests for three exemplary web services.}
-  \label{tab:web-server-traces}
-\end{table}
 
 % On-demand web services.
 % Resurrect virtual machine whenever there is an incoming request

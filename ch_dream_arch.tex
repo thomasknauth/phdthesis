@@ -2,10 +2,19 @@
 \label{sec:architecture}
 
 {\sn} depends on two central building blocks:
-(1)~a suspension-aware reverse proxy as well as
+(1)~a network-level idleness detector, as well as
 (2)~a mechanism to quickly resume inactive virtualized services.
-Infrastructure providers routinely use operating system level virtual machines to isolate different users from each other.
-Hence, when referring to virtualized services, we mean services running inside of an OS-level virtual machine.
+Infrastructure providers routinely use hardware virtualization to isolate users' operating systems from each other.
+Hence, when referring to virtualized services, we mean services running inside a virtual machine.
+
+The network-level idleness detector can be implemented in many ways.
+In the following sections,
+we present two possible idleness detectors realized with different technologies.
+We start with the reverse proxy solution, which interposes messages at the HTTP level,
+before presenting the more generic solution based on Software Defined Networking.
+What both solutions have in common is that they must be placed somewhere along the communication path between client and server.
+This is necessary because we want to detect idleness solely by observing the communication between the two parties.
+In particular, our idleness detector works without any modifications to the hypervisor or guest operating systems.
 
 \subsection{Reverse-Proxy}
 
@@ -36,7 +45,7 @@ the hosting provider can serve multiple customers with only a single IP address.
 However, individual customers still want to use their own HTTP server.
 This is where the reverse proxy helps.
 The reverse proxy listens on port 80 of the shared IP address, i.e.,
-it sees every request destined for any of the domains serviced by this IP address.
+it sees every request destined for any of the domains associated with this IP address.
 The proxy inspects the \emph{Host} field of the HTTP request header
 to determine which backend server should receive the current request.
 The proxy has a mapping of domain names to (private) backend IP addresses.
@@ -69,7 +78,7 @@ The proxy resumes backend servers as soon as a request for a suspended backend a
 A separate process, independent of the proxy, suspends idle backend servers.
 The suspender process runs on the same machine as the reverse proxy and uses its statistics to determine idleness.
 For example, for each backend server, the proxy records the time stamp of the most recent request.
-Based on time stamp and the current time, we can easily determine how long the backend has been idle.
+The difference between the time stamp and current time tells us how long the backend has been idle.
 A straightforward strategy to suspend idle servers is to wait for a certain amount of time, say 30 seconds,
 before suspending the backend.
 Naturally, more elaborate schemes are possible, but we do not investigate them further here.
@@ -81,19 +90,27 @@ However, more frequent suspend/resume cycles may negatively impact the service's
 %% although this currently restricts the applicability of our prototype to monitor services communicating over HTTP.
 Monitoring requests with an application-specific proxy is one possibility to determine service (in)activity.
 However, this restricts the applicability of our prototype to services communicating over HTTP.
-Each protocol we would want to support would potentially require its own application-specific proxy.
-Ideally, we would prefer a solution that works independently of the application layer protocol.
-We are currently working on a more generic solution employing Software Defined Networking~(SDN).
-With SDN, it is possible to use {\sn} in a wider range of settings, i.e., for arbitrary application layer protocols.
+Each supported protocol would potentially require its own application-specific reverse proxy.
+An ideal solution would work independently and regardless of the application layer protocol.
+We developed a generic solution that works for any type of network traffic using Software Defined Networking~(SDN) technologies~\cite{knauth2014sloth}.
+With SDN, it is possible to use {\sn} in a wider range of settings, i.e.,
+for arbitrary application layer protocols.
 As an example, imagine a personal ssh server ``in the cloud'',
-that is only spawned when the user actually tries to connect to it.
+that is only started whenever the user connects to it.
 
-{
-\renewcommand{\sn}{{Sloth}}
+Similar ideas, based on network-layer idleness detection,
+have been previously used to switch off idle desktop and laptop computers~\cite{nedevschi2009skilled}.
+{\sn} extends the reach of these concepts to virtualized services running in anonymous data centers.
+Instead of ``unplugging'' physical office desktops to conserve energy,
+we ``power off'' virtual machines to efficiently reuse resources.
+Because memory is often limiting consolidation of virtual machines,
+techniques have been developed to relief the memory pressure through, for example, page sharing~\cite{barker2012sharing} and compression~\cite{tuduce2005adaptive}.
+Explicitly suspending inactive VM's by writing their in-memory state to disk,
+is another technique to free up physical memory to reuse for other purposes.
+
 \input{ch_dream_arch_sdn.tex}
-}
 
-\subsection{Lazy Resuming of Virtual Machines}
+\section{Fast Resume of Virtual Machines}
 
 To realize our goal of provisioning virtualized resources within only a few seconds,
 we build on extensive previous work in this area~\cite{zhang2013esx, zhang2011workingset, knauth2013fast-resume, zhu2011twinkle}.

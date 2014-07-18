@@ -1,17 +1,16 @@
 In the previous chapter we presented a solution for synchronizing the state of two block devices efficiently.
-This enables us, for example, to keep multiple copies of virtual machine disks with low overhead.
-We can now switch off select physical servers,
-knowing that their local persistent state consisting of, for example, virtual machine disks,
-is still accessible at other, live servers.
+This enables us, for example, to synchronize copies of virtual machine disks with low overhead among a set of physical servers.
+We can then switch off select physical servers,
+knowing that the server's on-disk state, e.g., VM disks, is still accessible at other, live servers.
 When a particular virtual machine is needed again,
-we locate a copy of the VM's state on a live server,
-and re-create the VM.
+a copy of the VM's state on a live server is located,
+and the VM reinstantiated on this server.
 
 This chapter deals with the challenges of how to re-activate a dormant virtual machine swiftly.
-We start by introducing the need for a fast virtual machine resume mechanism and concisely describing the problem we are solving.
-The remainder of the chapter follows the traditional system's paper structure:
-presenting the architecture, followed by empirical measurements related to the system's properties,
-and concluding with related work.
+We start by introducing the need for a fast virtual machine resume mechanism and describe the challenges involved in quickly resuming VMs.
+The remaining sections present the design considerations and architecture,
+followed by empirical measurements, for example, the wall-clock time to resume a VM instance.
+We finish with related work and a clonclusion.
 
 \section{Introduction}
 
@@ -32,7 +31,7 @@ While some cloud providers, at the time of writing,
 still charge users by the hour, for example, Amazon,
 there is no fundamental technical reason preventing the adoption of more fine grained billing cycles.
 For example, Google Compute Engine and Microsoft Azure, recently started to charge by the minute.
-Even shorter billing intervals are probably only useful if the startup latency, i.e.,
+Even shorter billing intervals are only useful if the startup latency, i.e.,
 the time between submitting a resource request and gaining access to the resource,
 is reduced at the same time.
 Currently, the fastest startup times are still on the order of tens of seconds~\footnote{http://gigaom.com/2013/03/15/by-the-numbers-how-google-compute-engine-stacks-up-to-amazon-ec2/}.
