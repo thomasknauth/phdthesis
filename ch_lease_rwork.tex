@@ -47,11 +47,14 @@ they at least theoretically give the scheduler more information to better plan t
 Even when job runtimes are taken into account,
 the purpose of a traditional batch scheduling system is different from a virtual machine scheduler.
 Batch scheduling systems typically maintain one or multiple job queues,
-to temporarily store the until they are executed.
-It is the scheduler's responsibility to balance wait times, fairness, and overall turn-around times of submitted jobs.
+to temporarily hold jobs until they can be executed.
+It is the scheduler's responsibility to balance wait times, fairness, and overall job turn-around times.
+Often, the scheduler has to weight and prioritize the different objectives,
+as they may conflict with each other.
+
 The reason such job queues exist,
-is because in total the number of resources requested by all jobs, queued and running,
-is usually higher than the physically available resources.
+is because the total number of resources requested by all jobs, queued and running,
+exceeds the physically available resources.
 If sufficient resources for running all jobs simultaneously were available,
 each job could run as soon as it is submitted.
 Job runtime estimates influence the job execution order where the goal is to fill gaps with smaller jobs by executing them in between ``big'' jobs;
@@ -59,9 +62,8 @@ a technique also known as \emph{backfilling}~\cite{lawson2002multiple}.
 
 Contrast this to the experience provided by cloud computing:
 virtual machines are ready for service in a few minutes at most.
-In a sense, the situation compared to batch scheduling systems is reversed:
-the available capacity is larger than the demand.
-A cloud scheduler does not need to create an elaborate schedule to efficienctly execute as many jobs as possible on a constrained set of resources.
+The ``cloud'' is essentially the complete opposite of a batch processing system as its available capacity is larger than the demand.
+A cloud scheduler does not need to maintain job queues and create an elaborate schedule to efficiently execute as many jobs as possible on a constrained set of resources.
 Instead, the question faced by our virtual machine scheduler is which VMs to co-locate in order to minimize the overall number of powered-on machines.
 
 But even this seemingly simpler problem of co-locating VMs without over-committing major resources, such as CPU and memory,
@@ -74,8 +76,8 @@ and optimizations to reduce traffic between racks always welcome~\cite{meng2010i
 In the less generic context of data processing frameworks,
 researchers also identified the potential of co-locating VMs with similar run times~\cite{cardosa2011exploiting}.
 While the intentions of their work are similar to ours, i.e.,
-reduce the number of live physical servers by aggregating MapReduce jobs with similar runtimes on the same machines,
-the authors only consider doing so in the context of MapReduce workloads.
+reduce the number of active physical servers,
+they achieve this goal by aggregating MapReduce jobs with similar runtimes on the same machines.
 Applying the same ideas at the virtual machine level is argueably more widely applicable.
 Also, our problem definition is more general in that we assume time-varying demand,
 whereas \citeauthor{cardosa2011exploiting}'s setup is static, i.e.,

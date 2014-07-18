@@ -1,54 +1,6 @@
-\section{Conclusion -- CloudCom'12}
-\label{sec:conclusion}
+\section{Discussion}
 
-We presented our energy-aware scheduler for infrastructure clouds called {\sched}.
-{\sched} reduces the cumulative machine uptime by up to 60.1\% compared to round robin,
-and 16.7\% for first fit.
-{\sched} utilizes the reservation length of timed instances to optimize the virtual to physical machine mapping.
-For each of the simulation parameters,
-we have shown how expected energy savings change.
-The parameters covered in this study are data center and virtual machine heterogeneity,
-the long-tailedness of run time distributions,
-sensitivity to batch requests,
-and mixed purchase types.
-%% We can conclude that only an increase in the run time distribution's shape parameter lead to an increase in savings.
-%% Savings decreased due to host and instance heterogeneity.
-%% Batch requests and mixed purchase types also had a negative impact.
-We can conclude that the environment where {\sched} yields the most savings consists of homogeneous instance sizes and hosts,
-has no batch instances, and only offers a single purchase type (i.e., timed instances).
-Even though CMU savings are reduced by heterogeneity, batching, and mixed purchase types,
-{\sched} was still able to reduce CMU.
-%% Timed instances are an attractive alternative to on-demand and spot instances.
-%% Cloud providers should consider adding timed instances as an attractive alternative to their offerings.
-
-We conclude with a back-of-the-envelope calculation to motivate why even savings of a few percent are worthwhile:
-According to the U.S. Environmental Protection Agency~\cite{epa-datacenter-report}, servers in mid-sized data centers in the US alone consumed a total of 3.7 billion ($10^{12}$) kWh.
-Reducing this energy consumption by a modest 5\% already saves thousands of millions of dollars~\footnote{At \$0.08/kWh 5\% of $3.7*10^{12}*0.08$ is \$14,800,000,000} let alone carbon emissions.
-Of course, not all of the data centers serve as infrastructure ``clouds''.
-However, even for a single data center, the potential dollar savings are on the order of \$100,000 per year.
-%% Assuming a 20 MW data center, where servers consume 60\% of the energy,
-%% reducing the server up time and thus energy consumption by 5\% saves \$420,000 annually
-%% ~\footnote{\$420,480 = 24 * 365 * 20 MW * 0.6 * 0.05 * \$0.08/kWh}.
-
-%% >>> 3.7*(10**12)*0.05*0.08
-%% 14800000000.0
-%% >>> 24*365*20*1000*0.6*0.05*0.08
-%% 420480.0
-
-\section{Conclusion -- CGC'12}
-\label{sec:conclusion}
-
-Using simulation, we showed that virtual machine lease time information helps to optimize the virtual-to-physical machine mapping.
-The cumulative machine up time was reduced by 28.4\% to 51.5\% (w.r.t. round robin) and 3.3\% to 16.7\% (w.r.t. first fit).
-The real-world Google cluster trace revealed possible reductions of 36.7\% and 9.9\%.
-How this translates into monetary savings depends on factors such as energy price, data center size, and power usage effectiveness (PUE).
-The monetary savings, in turn, determine the price difference between on-demand and timed instances.
-A mere 3.3\% reduction in price is unlikely to persuade many customers to start using timed instances;
-a reduction of 16.7\% may be already worthwhile.
-
-
-\subsection{Actual power savings}
-
+The evaluation determined how many machine hours are saved when the scheduler knows the instance runtimes.
 An open question still is how the reduction in cumulative machine uptime translates into actual power savings.
 We will give an analytical answer to this here.
 The power consumption of a server is typically modeled as a linear function in relationship to the CPU utilization.
@@ -100,12 +52,13 @@ $$savings_{upper\ bound}=\frac{P_{before}-P_{after}}{P_{before}} = \frac{\Delta 
 We can now apply the formulas to determine an upper and lower bound on the power savings based on the CMU reduction achieved through clever scheduling.
 We distinguish two scenarios,
 giving credit to the advances in reducing the baseline power consumption of modern servers.
-For old servers, with a high baseline power consumption we assume a peak-to-idle ratio of 2,
-while optimistically assuming the peak-to-idle ratio of modern server to be 5.
-That is, baseline power consumption is only 1/5th of the peak power consumption for modern servers.
+For old servers, with a high baseline power consumption,
+we assume a peak-to-idle ratio of 2.
+while we assume a peak-to-idle ratio of 5 for more modern servers.
+That is, baseline power consumption is only 1/5th of the peak power for modern servers.
 The only other value required, according to the formulas we just derived, is the CMU reduction.
 As an example, we assume a CMU reduction of 20\%.
-Based on this, $Delta CMU$, $CMU_{before}$, and $CMU_{after}$ can be derived:
+Based on this, $\Delta CMU$, $CMU_{before}$, and $CMU_{after}$ can be derived:
 $CMU_{before} = 1$, $CMU_{after} = 0.8$, $\Delta CMU = 0.2$.
 
 Plugging those values into the formulas for lower and upper bound power savings gives
@@ -114,15 +67,87 @@ $$savings_{lower\ bound} = \frac{\Delta CMU}{r_{p2i} * CMU_{after} + \Delta CMU}
 
 $$savings_{upper\ bound} = \frac{\Delta CMU}{CMU_{before}} = \frac{0.2}{1} = 0.2$$
 
-That is, an CMU reduction of 20\% results in a reduction in server power consumption between 11-20\%.
-For modern servers, with a larger peak-to-idle ration, the lower bound is even lower at around 5\%:
+\noindent
+That is, a 20\% CMU reduction reduces the server power consumption by 11-20\%.
+For modern servers, with a larger peak-to-idle ratio,
+reducing the CMU by 20\% only yields power savings close to 5\%:
 
 $$savings_{lower\ bound} = \frac{\Delta CMU}{r_{p2i} * CMU_{after} + \Delta CMU} = \frac{0.2}{5 * 0.8 + 0.2} = 0.05$$
 
-We expect savings to be closer to the upper/lower bound based on recent utilization statistics for recent IaaS data centers~\cite{birke2013state}.
+Based on the formulas, we can plot how a CMU reduction translates into power savings across the entire spectrum.
+Figure~\ref{fig:lease:cmu-savings-vs-power-savings} shows the upper bound,
+as well as the lower bound for our two generations of servers.
+We observe that the power saving's upper bound is identical to the CMU savings,
+while the lower bounds are convex, non-linear functions.
+Based on recently published low average utilization values for real-world cloud data centers~\cite{birke2012datacenters, birke2012data},
+we expect actual savings to be closer to the upper than the lower bound.
 
 \begin{figure}
-  \includegraphics{figs/lease/cmu-savings-vs-power-savings-mock}
+  \includegraphics{figs/lease/cmu-savings-vs-power-savings}
   \caption{Upper and lower bound on power savings based on CMU reductions.}
   \label{fig:lease:cmu-savings-vs-power-savings}
 \end{figure}
+
+
+
+\section{Conclusion}
+\label{sec:lease:conclusion}
+
+We presented our idea of \emph{timed instances},
+a new class of virtual machines instances.
+Besides established VM configuration parameters, for example, operating system, memory and CPU size,
+the user also specifies the VM's runtime when requesting an instance.
+The infrastructure provider incorporates the VM's runtime into the scheduling algorithm.
+
+As our primary concern is energy consumption,
+we evaluated three different schedulers with respect to their ability to reduce the overall number of used servers for a given workload.
+In some cases, our schedulers reduces the cumulative machine uptime by up to 60.1\% compared to round robin,
+and 16.7\% for first fit,
+while typical savings are only one-third of the maximum.
+
+Because we lacked real-world input data to drive our simulations,
+we developed a workload model and generator.
+The parameters covered by the workload model are data center size and server mixes,
+various VM sizes and mixes,
+different runtime distributions,
+batch requests,
+and mixed purchase types.
+%% We can conclude that only an increase in the run time distribution's shape parameter lead to an increase in savings.
+%% Savings decreased due to host and instance heterogeneity.
+%% Batch requests and mixed purchase types also had a negative impact.
+We conclude that an optimal environment yielding maximal savings consists of homogeneous instance sizes and hosts,
+has no batch instances, and consists solely of timed instances.
+Even though CMU savings decrease with server and instance heterogeneity,
+batch requests, and mixed purchase types,
+some single digit savings could still be realized.
+How this translates into monetary savings depends on factors such as energy price,
+data center size, and power usage effectiveness (PUE).
+The monetary savings, in turn, determine the price difference between on-demand and timed instances.
+%% Timed instances are an attractive alternative to on-demand and spot instances.
+%% Cloud providers should consider adding timed instances as an attractive alternative to their offerings.
+
+A back-of-the-envelope calculation shows that even seemingly small savings of a few percent can translate into cost reductions of multiple hundred thousand dollars:
+according to the U.S. Environmental Protection Agency~\cite{epa-datacenter-report},
+servers in mid-sized data centers in the US alone consumed a total of 3.7 billion ($10^{12}$) kWh.
+Reducing this energy consumption by 5\% already saves thousands of millions of dollars~\footnote{At \$0.08/kWh 5\% of $3.7*10^{12}*0.08$ is \$14,800,000,000} let alone carbon emissions.
+Of course, not every data center serves as an infrastructure clouds,
+but even for a single site, the potential savings are on the order of \$100,000 per year.
+%% Assuming a 20 MW data center, where servers consume 60\% of the energy,
+%% reducing the server up time and thus energy consumption by 5\% saves \$420,000 annually
+%% ~\footnote{\$420,480 = 24 * 365 * 20 MW * 0.6 * 0.05 * \$0.08/kWh}.
+
+%% >>> 3.7*(10**12)*0.05*0.08
+%% 14800000000.0
+%% >>> 24*365*20*1000*0.6*0.05*0.08
+%% 420480.0
+
+%% \section{Conclusion -- CGC'12}
+%% \label{sec:conclusion}
+
+%% Using simulation, we showed that virtual machine lease time information helps to optimize the virtual-to-physical machine mapping.
+%% The cumulative machine up time was reduced by 28.4\% to 51.5\% (w.r.t. round robin) and 3.3\% to 16.7\% (w.r.t. first fit).
+%% The real-world Google cluster trace revealed possible reductions of 36.7\% and 9.9\%.
+%% How this translates into monetary savings depends on factors such as energy price, data center size, and power usage effectiveness (PUE).
+%% The monetary savings, in turn, determine the price difference between on-demand and timed instances.
+%% A mere 3.3\% reduction in price is unlikely to persuade many customers to start using timed instances;
+%% a reduction of 16.7\% may be already worthwhile.
