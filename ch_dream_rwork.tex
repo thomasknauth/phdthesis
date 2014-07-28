@@ -1,32 +1,29 @@
 \section{Related Work}
 \label{sec:rwork}
 
-Our work is closely related to \citet{zhang2011workingset}.
+Our work is closely related to \citeauthor{zhang2011workingset}~\cite{zhang2011workingset}.
 They were the first to investigate techniques for speeding up the resume of suspended virtual machines.
 Experimenting with different resume strategies,
 \citeauthor{zhang2011workingset} found that an entirely lazy resume could decreases the VM's performance to the point where customers considered it unusable.
 Working set prediction helped to resume the VM faster and with minimal performance impact on the guest's workload.
 We apply their findings and present an implementation for the open-source virtual machine emulator qemu.
-We use a different predictor than \citet{zhang2011workingset} because the VMs we suspend are idle.
-Tracing execution past the suspend will gain little insight into the pages required during the next resume.
-Our modifications to qemu are exclusively in the userspace part.
-While kernel space may give us more freedom,
-we feel that the current prototype works sufficiently well to not require this.
+The key difference of {\sn} to \citeauthor{zhang2011workingset} initial work is our use of a different predictor.
+Tracing the execution past the point where the VM is suspended makes little sense in our case.
+An idle VM, accessing a minimum of pages,
+is a bad predictor for pages accessed upon the next incoming request.
+Instead, we use the pages accessed during resume $N$ as the predicted pages for resume $N+1$.
 
-%% This work extends \citet{zhang2011workingset} work in several aspects.
-%% First, we implemented our changes in the open-source virtual machine emulator qemu,
-%% which can be downloaded and re-used freely.
-%% The virtualization product also directly influences the implementation details.
-%% All our modifications are restricted to user-space,
-%% which makes the code more portable across platforms and easier to develop and debug.
-%% More advanced prediction techniques may require access to information only available inside the kernel,
-%% but our current prototype works well enough that there is currently no need to do so.
+Our modifications to qemu are exclusively in the userspace part,
+which makes our system more akin to \citeauthor{zhang2011workingset} earlier work based on VMware's Workstation product.
+In later work~\cite{zhang2013esx}, \citeauthor{zhang2013esx} required access to core parts of the memory managements to implement their ideas,
+which was only possible with VMware's ESXi virtualization software.
+We feel that the our current prototype works sufficiently without access to privileged kernel-level information.
 
-Further, we use a different hard- and software setup to evaluate our lazy resume mechanism.
-In addition to spinning disks, we use SSD,
+We also set us apart from \citeauthor{zhang2011workingset} by using a different hard- and software setup.
+In addition to spinning disks, we use SSDs,
 to see how much a higher IOPS count helps lazy resume.
 We also presented data for local and remote storage to further diversify the environment.
-Our application mix is also different from \citet{zhang2011workingset} and \citet{zhu2011twinkle} in that we focus on web services instead of CPU-intensive benchmarks.
+Our application mix is also different from in that we focus on web services instead of CPU-intensive benchmarks.
 We primarily care about a swift initial response,
 instead of the resume/suspend cycle's impact on the turn-around time of a standardized benchmark.
 
@@ -37,6 +34,9 @@ The evaluation section of their Halite system reports, among other things,
 the resume time of a web server with 7.3 seconds.
 This is faster then their baseline, but still slower than what we were able to achieve.
 For example, our appliances routinely reply to the first request in around 2 seconds (cf. Figure~\ref{fig:dream:resumetime-bar-hdd-direct}) or even faster when stored on SSD.
+Although it is difficult to compare the two resume times directly,
+as the benchmark setups are different,
+it is still illustrative to highlight the achievable resume times.
 
 While virtual machines allow to run existing applications without modifications,
 a tailored runtime environment may also reduce the initial startup overhead.
@@ -48,30 +48,38 @@ Techniques to reduce the start up and resume latency are relevant for {\sn},
 because it ensures swift responses whenever there is an incoming request for a suspended service.
 Fast resume times also allow to exploit progressively smaller intervals of idle time
 as the resume penalty is getting smaller and smaller.
-
 Another noteworthy approach in the same direction is ZeroVM~\cite{zerovm},
 which also aims to remove the traditional virtualized operating system from the cloud computing environment.
 By repurposing a sandboxed environment originally developed for Google's Chrome web browser,
 the hypervisor becomes unnecessary to provide security and isolation between co-located applications.
+Less clutter, in the form of duplicate functionality at different levels of the software stack,
+is beneficial to speed up application deployment and launch.
 
 %% Then there is a large body of work in the related field of virtual machine migration.
 %% From virtualized compute environments~\cite{kozuch2002internet} that provide users an identical experience wherever they go,
 %% over the instantaneous creation of hundreds of identical worker VMs~\cite{lagar2009snowflock} in cluster computing scenarios,
 %% to consolidating virtualized desktops in order to save energy~\cite{das2010litegreen, bila2012jettison},
-\high{
-replication for fault tolerance~\cite{cully2008remus}, and
-lightweight VM cloning for forensic analysis~\cite{vrable2005scalability}.
-They all face the same basic challenges of deciding which parts of the virtual machine to migrate and when.
-Each system has to trade off responsiveness, data volume, and migration overhead, among others.
-Speeding up the resume process also aims to selectively read data from disk to reduce the overall data volume.
-In our environment we expect the similarity between VMs to be small and techniques used in previous work, e.g., Snowflock~\cite{lagar2009snowflock} or Potemkin~\cite{vrable2005scalability},
-to efficiently clone VMs not applicable.
-}
+%% \high{
+%% replication for fault tolerance~\cite{cully2008remus}, and
+%% lightweight VM cloning for forensic analysis~\cite{vrable2005scalability}.
+%% They all face the same basic challenges of deciding which parts of the virtual machine to migrate and when.
+%% Each system has to trade off responsiveness, data volume, and migration overhead, among others.
+%% Speeding up the resume process also aims to selectively read data from disk to reduce the overall data volume.
+%% to efficiently clone VMs not applicable.
+%% }
 
-\citet{zhu2011twinkle} also employ techniques to reduce the time to spin up new virtual machines.
+\citeauthor{zhu2011twinkle}~\cite{zhu2011twinkle} also employ techniques to reduce the time to spin up new virtual machines.
 The details are, however, geared towards clusters of virtual machines running identical, stateless software components, e.g.,
 the web servers of a three-tiered web service.
-As we focus on small services from different customers that explicitly do not span multiple machines, we see little benefit in exploiting cross-VM commonalities.
+As we focus on small services from different customers that explicitly do not span multiple machines,
+the techniques to quickly instantiate almost identical instances, have no direct application in our scenario.
+Snowflock~\cite{lagar2009snowflock} and Potemkin~\cite{vrable2005scalability} are two more systems with similar goals.
+
+An interesting direction for future work would be to exploit commonality of instances to reduce the amount data to read from disk when resuming a guest.
+Previous work, for example by \citeauthor{gupta2010difference}~\cite{gupta2010difference} on page sharing between VMs,
+revealed that up to 50\% of memory can be shared between VMs.
+This cannot only be exploited to save memory while the VMs are running,
+but also when resuming instances from disk.
 
 %%  used virtualized to provide the user with a consistent compute environment between physically distinct and distant workstations.
 %% Advances in operating system virtualization technology made it possible abstract the physical hardware and move the resulting virtual machine between different servers.
@@ -114,9 +122,9 @@ A recent study~\cite{mao2012performance} found that it takes on average more tha
 Waiting more than a minute for a reply to the initial request is intolerable, i.e.,
 today's cloud providers do not yet support the operational model suggested by {\sn}.
 
-Related work also exists in the domain of powering down machines to reduce the overall energy consumption.
-\citet{krioukov2011napsac} deal with the problem of power-proportionality in stateless web clusters,
-while \citet{chen2008energy} save energy in the context of stateful connection servers.
+\newthought{Another area of related work} is on energy efficient computing infrastructure.
+For example, \citeauthor{krioukov2011napsac}~\cite{krioukov2011napsac} deal with the problem of power-proportionality in stateless web clusters,
+while \citeauthor{chen2008energy}~\cite{chen2008energy} save energy in the context of stateful connection servers.
 With our work we target a different environment in which multiple virtualized services share the same infrastructure.
 To benefit from the service's idle times,
 the virtualized containers must be quickly reactivated on incoming requests.

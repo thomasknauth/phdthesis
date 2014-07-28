@@ -479,13 +479,20 @@ it is reasonable to pay more than customers with more flexible requirements.
 We finish the evaluation by analyzing the potential of periodically suspending idle VMs.
 The overall goal is to reduce the total number of running VMs.
 Explicitly decommissioning idle instances either results in multiplexing a larger number of instances with the same physical hardware or the ability to turn of vacant physical servers, e.g., to save energy.
-In Section~\ref{sec:problem} we already hinted at the savings potential of lower end services that motivated our work.
+In our motivation we already hinted at the savings power savings potential of lower end services that motivated our work.
 Figure~\ref{fig:dream:timeout-vs-savings} illustrated the accumulated idle time of a single service over an extended time period.
 Pushing this idea further, we now analytically quantify the savings across a set of VMs.
 To this end, we randomly selected 80 days of traffic from the Dresden trace.
 We pretend that each of the 80 days represents an independent service and is hosted in a separate VM.
 We further assume that each VM instance is suspended after 60 seconds of inactivity.
 The result of this analysis is represented in Figure~\ref{fig:dream:savings}.
+
+\begin{figure*}
+  \includegraphics{figs/dream/savings}
+  \caption{Simulating 80 independent VMs with an idle timeout of 60 seconds.
+Suspending idle instances reduces the accumulated VM runtime by 46\%.}
+  \label{fig:dream:savings}
+\end{figure*}
 
 We visually determine that the number of active VMs averages about 40 over the course of a 24 hour period.
 This is half the number of active VMs compared to a static resource provisioning scenario where VMs are constantly on.
@@ -503,13 +510,6 @@ We repeatedly calculated the savings for various combinations and consistently a
 %% Heuristic resume set estimation is a well studied problem in computer science~\cite{denning1968working}.
 %% Improved estimation will decrease resume times even further~\cite{jiang2005clock}.
 %% We leave investigating more advanced prediction techniques for future work.
-
-\begin{figure*}
-  \includegraphics{figs/dream/savings}
-  \caption{Simulating 80 independent VMs with an idle timeout of 60 seconds.
-Suspending idle instances reduces the accumulated VM runtime by 46\%.}
-  \label{fig:dream:savings}
-\end{figure*}
 
 \subsection{End-to-End Measurements with SDN}
 
