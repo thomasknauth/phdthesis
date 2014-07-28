@@ -1,5 +1,57 @@
 \chapter{Introduction}
 
+\subsection{When did energy become a concern?}
+
+There are mainly X reasons to worry about energy consumption of computers at the small,
+and data centers at the large scale.
+First, energy, as any other resource, has a price.
+While the energy consumed by a single computer is insignificant for the average household,
+the energy-related costs are a significant fraction to keep the hundreds and thousands of computers operational that make up the internet-scale services we have grown accustomed to these days.
+Although notoriously hard to calculate,
+because many factors come into play,
+according to an example breakdown by Google,
+the energy-related costs for a data center can make up to 22\% of the TCO~\cite{barroso2009datacenter}.
+That is, companies operating warehouse-sized compute facilities have a vested financial interest to reduce the energy consumption of their compute operations.
+
+Even if we ignore the financial aspects for a moment,
+energy efficiency is also a concern when planning and designing a data center.
+Because servers, and especially the CPUs within those server, are,
+fundamentally, just converting energy into heat,
+there is a limit at how dense these ``heating elements'' can be packed~\cite{patel2002thermal}.
+To stay within suggested operating margins with respect to environmental factors,
+temperature being the most obvious,
+the data center must provide sufficient cooling for the computational equipment.
+
+The guiding metric here is \emph{Watt per unit of area}, for example, Watt per square meter.
+Sometimes it is necessary to maximize the compute power per square meter,
+because physical space is limited and expensive, for example, in downtown New York.
+On the other hand, if your data center is situated in remote North Carolina, for example,
+maximizing for Watt per square meter is misguided,
+because the required cooling infrastructure is expensive.
+
+There has been a lot of work in the area of energy efficient data centers~\cite{},
+on how to direct the air flow,
+...,
+and ...
+Google, known for driving innovation in this sector,
+even built a data center that does not require any active cooling elements,
+but instead uses free ``environmental cooling''.
+If this should be insufficient, the data center can be powered down incrementally,
+which, fortunately, is necessary only very infrequently.
+
+%% Mention/explain Koomey's Law
+Koomey's Law: energy efficiency of integrated circuits has doubled roughly every 18 months~\cite{koomey2011implications}
+
+When was first low power CPU mode introduced?
+
+Power delivering limit for HPC sites? 20~Megawatt?
+
+%% https://gigaom.com/2013/11/18/apple-solar-farm-fuel-cell-farms-exclusive-photos-investigative-report/
+Companies starting to build their own power generating facilities.
+For example, Apple has built two solar farms which provide a maximum of $20\,\textrm{MW}$ each.
+The solar farms are supplemented by a fuel cell farm, also generating $10\,\textrm{MW}$ at full capacity.
+
+\subsection{Energy vs. power}
 
 When talking about energy efficient computing,
 it is important to understant the fundamental relationship between \emph{energy} and \emph{power}.
@@ -8,10 +60,11 @@ may or may not reduce the overall power consumption.
 The relationship between energy and power is as follows:
 In physics, power refers to the rate of doing work, i.e.,
 it measures the energy consumed per unit of time.
-Thus, the notion of reducing the power consumption by reducing the energy consumption only holds if the duration for which energy is consumed is not prolonged excessivley at the same time.
+Thus, the notion of reducing the power consumption by reducing the energy consumption only holds
+if the duration for which energy is consumed is not prolonged disproportionally at the same time.
 
 This is easily demonstrated by an example.
-Assume that our imaginary machine consumes 100 W while performing a complex compluting task.
+Assume that our imaginary machine consumes $100\,\textrm{Watt}$ while performing a complex compluting task.
 It takes the machine 1 hour to finish the task,
 after which it will have consumed $100\,\textrm{Watt} * 1\,\textrm{hour} = 100\,\textrm{Watt hours}$ of power.
 Now assume further that the machine offers two computing modes:
@@ -527,7 +580,7 @@ An alternative might be two kinds of locks: exclusive and shared usage locks,
 reminiscent of reader and writer locks in shared memory systems.
 
 \begin{marginfigure}
-  \includegraphics[width=1.2in]{figs/shot}
+  \includegraphics[width=1.2in]{figs/google-calendar}
   \caption{Screenshot showing machine reservations as entries in a shared Google Calendar.}
   \label{fig:intro:reservation-calendar}
 \end{marginfigure}
