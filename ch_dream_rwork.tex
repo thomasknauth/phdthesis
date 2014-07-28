@@ -121,3 +121,16 @@ With our work we target a different environment in which multiple virtualized se
 To benefit from the service's idle times,
 the virtualized containers must be quickly reactivated on incoming requests.
 The two examples of previous work do not use virtualization and have a single service spanning multiple physical machines.
+
+\subsection{Software Defined Networking}
+\label{sec:dream:rwork:sdn}
+
+The novelty with {\sn} is in the use of SDN technology instead of a special purpose application-level proxy.
+With SDN we are able to determine (in)activity by monitoring network traffic at the transport level.
+Previously, we relied on a customized HTTP proxy to forward requests and initiate the wake up of suspended VMs.
+{\sn} is more generic, as it works for any application layer protocol,
+but requires SDN-compliant switches, either in hard- or software.
+
+While SDN has been used to implement various networking functions such as firewalls~\cite{wang2013firewall},
+load balancers~\cite{wang2011openflow}, network anomaly detectors~\cite{mehdi2011revisiting},
+we are not aware of any prior work where SDN is used to control the life cycle of VMs like in Sloth.

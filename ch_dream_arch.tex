@@ -112,18 +112,27 @@ is another technique to free up physical memory to reuse for other purposes.
 
 \section{Fast Resume of Virtual Machines}
 
+Detecting idleness is only one part of {\sn}.
+The second important part is the fast, ideally sub-second,
+reactivation of virtualized services.
 To realize our goal of provisioning virtualized resources within only a few seconds,
 we build on extensive previous work in this area~\cite{zhang2013esx, zhang2011workingset, knauth2013fast-resume, zhu2011twinkle}.
-The basic idea to speed up the resume process is to selectively read only portions of the on-disk state into memory (\emph{lazy resume}).
+The basic idea to speed up the resume process is to \emph{selectively} read portions of the on-disk state into memory (\emph{lazy resume}).
 Exactly what is read depends on the memory pages accessed as part of the VM's workload.
 The alternative is to read the entire state into memory before continuing execution (\emph{eager resume}).
 However, because VM checkpoints can be multiple gigabytes in size,
 resuming the VM eagerly incurs a high, tens of seconds, penalty which must be avoided.
-Eager and lazy resume are analogous to pre- and postcopy migration~\cite{clark2005livemigration, hines2009post},
-with the distinction that during migration the VM's in-memory state is not persisted to disk.
+
+Eager and lazy resume are similar to the two live migration algorithms \emph{pre-copy}~\cite{clark2005livemigration} and \emph{post-copy}~\cite{hines2009post}.
+During a pre-copy migration, the VM runs on the migration source until almost all the VM's state has been copied to the destination.
+With a post-copy migration, only a very small part of the VM's state is copied to the destination before the execution is switched.
+If the VM, executing at the destination, access state which has not yet been copied,
+the VM is briefly paused to fetch the missing state from the source.
+The main distinction between live migration and suspend/resume is that the former is a memory-to-memory transfer,
+whereas the latter involves writing and reading data to and from disk.
 
 Even though lazy resume is attractive due to its low initial overhead,
-it is currently not supported by the popular open-source virtualization tool qemu.
+it is currently not supported by the popular open-source hardware emulator qemu.
 While the ideas and techniques of lazily resuming VMs are not new,
 we are, to the best of our knowledge, the first to bring lazy resume support to qemu.
 Next, we detail the design and implementation of our qemu-based implementation.
