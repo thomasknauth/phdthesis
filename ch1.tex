@@ -1,57 +1,94 @@
 \chapter{Introduction}
 
-\subsection{When did energy become a concern?}
+This thesis presents work done at the confluence of two established topics in the area of systems engineering,
+a sub-field within the more practical realms of computer science.
+\emph{Hardware virtualization}, the first of the two topics,
+became mainstream in the early 2000s when solutions to virtualize the ubiquitous x86 instruction set started to be widely available.
+It has since moved on to become an established functionality being routinely used by small businesses and warehouse-sized computing installations alike.
+The second topic, \emph{energy}, started to receive attention in the first half of the 2000s,
+but really took off in the second half.
+As the demand for compute and storage capacity continued to grow,
+so did the size and dimensions of data centers being built;
+to the effect that people started to worry about all the megawatts consumed by these warehouse-sized facilities.
 
-There are mainly X reasons to worry about energy consumption of computers at the small,
-and data centers at the large scale.
-First, energy, as any other resource, has a price.
-While the energy consumed by a single computer is insignificant for the average household,
-the energy-related costs are a significant fraction to keep the hundreds and thousands of computers operational that make up the internet-scale services we have grown accustomed to these days.
+\newthought{A natural question to ask} is when did energy become a concern?
+This can be answered by looking at the reasons why people worry about the energy consumed by computing devices.
+For mobile computing systems, such as sensors, mobile phones, and laptops,
+the main concern is about \emph{battery lifetime}.
+The utility of mobile computing devices is strongly related to the time they can provide service until their batteries must be recharged.
+Battery lifetime for mobile devices has improved over the last years,
+thanks to batteries with higher power density as well as improvements in low-power electronic circuits.
+Still, some of the improvements, especially with modern smartphones,
+have been offset by integrating high-resolution displays and multi-core processors.
+Mobile phones these days provide as much compute power as desktop machines a couple of years ago;
+in a much smaller form factor.
+High end smarphones under typical usage must be recharged daily,
+while feature phones, basic phones for text and speech, last for a week and more on a single charge.
+Consumers have come to accept this and recharging stations for modern-day gadgets,
+not just smartphones, are ubiquitous nowadays.
+
+Similar trends are observable with laptop computers.
+While laptop batteries barely used to last for 3 to 4 hours a few years ago,
+they now last for an entire business day, 8 hours, and more.
+This is also reflected in research publications:
+while researchers used to worry about rich multi-media applications draining the battery of their laptop~\cite{DBLP:conf/osdi/WeiserWDS94},
+the focus has shifted to offloading computations from resource-constrained smartphones to the cloud~\cite{chun2011clonecloud}.
+
+\newthought{At the other end of the spectrum}, with compute facilities the size of multiple football fields,
+the energy-related \emph{costs} drive innovation to reduce the equipment's energy use.
+While the energy costs of a single computer are insignificant in comparison to the energy consumed by an average household,
+they can reach into the millions of US dollars for the hundreds and thousands of computers that make up internet-scale services.
 Although notoriously hard to calculate,
 because many factors come into play,
 according to an example breakdown by Google,
-the energy-related costs for a data center can make up to 22\% of the TCO~\cite{barroso2009datacenter}.
+the energy-related costs for a data center account for up to 22\% of the total cost of ownership~(TCO)~\cite{barroso2009datacenter} over the course of its lifetime.
 That is, companies operating warehouse-sized compute facilities have a vested financial interest to reduce the energy consumption of their compute operations.
 
 Even if we ignore the financial aspects for a moment,
 energy efficiency is also a concern when planning and designing a data center.
 Because servers, and especially the CPUs within those server, are,
 fundamentally, just converting energy into heat,
-there is a limit at how dense these ``heating elements'' can be packed~\cite{patel2002thermal}.
+there is a limit to how dense these ``heating elements'' can be packed~\cite{patel2002thermal}.
 To stay within suggested operating margins with respect to environmental factors,
-temperature being the most obvious,
-the data center must provide sufficient cooling for the computational equipment.
-
-The guiding metric here is \emph{Watt per unit of area}, for example, Watt per square meter.
+most importantly temperature and humidity,
+the data center must provide sufficient cooling and ventilation for the computational equipment.
+The guiding metric here is \emph{Watt per unit of area}, for example, Watt per square meter,
+to quantify the power density of an installation.
+Aiming for high power densities also requires to size and provision adequate cooling infrastructure.
+Not only do the servers get more expensive, scaling up is typically more expansive than scaling out,
+but also the supporting infrastructure, for example, networking and cooling.
 Sometimes it is necessary to maximize the compute power per square meter,
 because physical space is limited and expensive, for example, in downtown New York.
 On the other hand, if your data center is situated in remote North Carolina, for example,
 maximizing for Watt per square meter is misguided,
-because the required cooling infrastructure is expensive.
+because the required cooling infrastructure is expensive~\cite{hamilton2009cooperative}.
 
-There has been a lot of work in the area of energy efficient data centers~\cite{},
-on how to direct the air flow,
-...,
-and ...
-Google, known for driving innovation in this sector,
-even built a data center that does not require any active cooling elements,
-but instead uses free ``environmental cooling''.
-If this should be insufficient, the data center can be powered down incrementally,
-which, fortunately, is necessary only very infrequently.
+\newthought{Handling the excess heat} is not only a problem at the macro, i.e., data center, level.
+Providing sufficient cooling just for the CPU presents a design limit as well.
+To guide the design process of cooling solutions,
+chip manufacturers specify a metric called \emph{thermal design power}~(TDP) for each processor.
+The TDP describes how much energy the processor may dissipate under maximum load.
+While many factors play determine the TDP,
+the means of cost efficiently removing the heat provides an upper limit on it.
+To provide a reference point:
+%% http://wccftech.com/intel-haswell-ep-xeon-e5-v3-processor-pictured-compatible-lga20113-socket/
+modern server-class processors, for example, Intel's Xeon E5, have a maximal TDP of $160\,\textrm{W}$,
+%% http://en.wikipedia.org/wiki/List_of_Intel_Core_i7_microprocessors#.22Haswell-ULX.22_.28SiP.2C_dual-core.2C_22_nm.29
+while mobile processors, for example, Intel's Haswell Core i7 series have a TDP as low as $11.5\,\textrm{W}$.
 
-%% Mention/explain Koomey's Law
-Koomey's Law: energy efficiency of integrated circuits has doubled roughly every 18 months~\cite{koomey2011implications}
+Improvements in the area of chip-level power consumption are largely driven by reducing the dimensions and operating voltage of the billions of transistors comprising a modern CPU.
+For the purpose of this thesis,
+we acknowledge that there exists a large body of work on the next generation of transistors and their characteristics,
+but this is not the focus of our research.
+Ideally, improvements in energy efficiency comping from the underlying electronics circuits simply contribute to the savings we are able to achieve.
+In analogy to Moore's Law, there also exists \emph{Koomey's Law},
+which states that the energy efficiency of integrated circuits also doubles roughly every 18 months~\cite{koomey2011implications},
+i.e., at the same pace as Moore's Law forecasts the doubling of transistors per unit area.
+In the worst case, changes in the energy efficiency and operating modes of CPUs,
+and electronic circuits in general,
+may force us to re-evaluate our findings.
 
-When was first low power CPU mode introduced?
-
-Power delivering limit for HPC sites? 20~Megawatt?
-
-%% https://gigaom.com/2013/11/18/apple-solar-farm-fuel-cell-farms-exclusive-photos-investigative-report/
-Companies starting to build their own power generating facilities.
-For example, Apple has built two solar farms which provide a maximum of $20\,\textrm{MW}$ each.
-The solar farms are supplemented by a fuel cell farm, also generating $10\,\textrm{MW}$ at full capacity.
-
-\subsection{Energy vs. power}
+\subsection{Energy vs. Power}
 
 When talking about energy efficient computing,
 it is important to understant the fundamental relationship between \emph{energy} and \emph{power}.
@@ -118,6 +155,27 @@ switching off the entire server is only possible once it is ensured that all the
 The same reasoning applies at the rack level:
 equipment shared between servers within a rack, for example, network switches and fans,
 can only be turned off after all servers within the rack have been turned off.
+
+\subsection{Data Center Design}
+
+There has been a lot of work in the area of energy efficient data centers~\cite{},
+on how to direct the air flow,
+...,
+and ...
+Google, known for driving innovation in this sector,
+even built a data center that does not require any active cooling elements,
+but instead uses free ``environmental cooling''.
+If this should be insufficient, the data center can be powered down incrementally,
+which, fortunately, is necessary only very infrequently.
+
+When was first low power CPU mode introduced?
+
+Power delivering limit for HPC sites? 20~Megawatt?
+
+%% https://gigaom.com/2013/11/18/apple-solar-farm-fuel-cell-farms-exclusive-photos-investigative-report/
+Companies starting to build their own power generating facilities.
+For example, Apple has built two solar farms which provide a maximum of $20\,\textrm{MW}$ each.
+The solar farms are supplemented by a fuel cell farm, also generating $10\,\textrm{MW}$ at full capacity.
 
 \section{Cloud Computing}
 
