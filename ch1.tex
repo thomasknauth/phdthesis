@@ -159,76 +159,91 @@ The same reasoning applies at the rack level:
 equipment shared between servers within a rack, for example, network switches and fans,
 can only be turned off after all servers within the rack have been turned off.
 
+\subsection{How to measure energy efficiency?}
+
+Constant baseline consumption and variable offset.
+can optimize operations per Joule
+lower consumption is not necessarily more efficient, cite FAWN, energy efficient key-value store, race to idle paper
+
 \subsection{Data Center Design}
 
-There has been a lot of work in the area of energy efficient data centers~\cite{},
-on how to direct the air flow,
-...,
-and ...
-Google, known for driving innovation in this sector,
-even built a data center that does not require any active cooling elements,
-but instead uses free ``environmental cooling''.
-If this should be insufficient, the data center can be powered down incrementally,
-which, fortunately, is necessary only very infrequently.
+Building a new data center is no sorcery, but designers can instead draw upon years of experience.
+Internet companies, such as Google,
+have gone so far as to publish their designs and the lessons learned.
+For example, \citet[Chapter 4]{barroso2009datacenter}~\cite{barroso2009datacenter} contains a good introduction into the basics of data center design and operation.
+The three main components making up a modern data center are:
+(i)~power conversion and distribution, (ii)~cooling, and (iii)~IT equipment.
 
-When was first low power CPU mode introduced?
+\begin{figure*}
+  \includegraphics{figs/intro/data-center-schematic}
+  \caption{Schematic copied from {\citealt{barroso2009datacenter}}.
+Original image courtesy of DLB Associates.}
+  \label{fig:intro:data-center-schematic}
+\end{figure*}
 
-Power delivering limit for HPC sites? 20~Megawatt?
+The purpose of the power conversion and distribution infrastructure is as follows:
+the data center receives energy over long distance power lines which operate at currents of tens of kilo-volt.
+This is converted, in multiple steps, down to single digit voltages required by the servers.
+Because conversion is not perfect, at each step energy is lost due to \emph{conversion loss}.
+Reducing the conversion loss can contribute significantly to a better overall energy efficiency.
 
-%% https://gigaom.com/2013/11/18/apple-solar-farm-fuel-cell-farms-exclusive-photos-investigative-report/
-Companies starting to build their own power generating facilities.
-For example, Apple has built two solar farms which provide a maximum of $20\,\textrm{MW}$ each.
-The solar farms are supplemented by a fuel cell farm, also generating $10\,\textrm{MW}$ at full capacity.
+The second important building block is the \emph{cooling} infrastructure.
+Within the facility, between individual servers and racks,
+forced air convection is typically used to cool the equipment.
+The cold air is provided by outsized/industrial air conditioners,
+called Computer Air Handling Units~(CRACs).
+Careful handling of the airflow within the facility,
+by creating so called \emph{hot} and \emph{cold isles},
+is important for effective cooling.
+Another approach to reduce the power needed for cooling the facility is to set the cooling equipment's target temperature to a level that the hardware can still tolerate instead of what feels pleasant for humans.
+Because humans will spend little time between the server cabinets,
+increasing the target temperature by a few degrees can make a huge difference.
 
-\section{Cloud Computing}
+Instead of artificially creating cold air,
+data center operators have begun to take advantage of natural ``free'' cooling.
+Choosing a site within a naturally cool climate,
+is yet another way to reduce the cooling costs.
+For example, Google built a data center in Belgium which operates entirely without any refrigerators~\footnote{\url{https://www.google.com/about/datacenters/inside/locations/st-ghislain/}},
+instead using advanced evaporation cooling systems.
 
-Cloud Computing heavily relies on operating system level virtualization.
-It allows to ``chop up'' powerful servers into smaller, more manageable units.
-The smaller units are rented out -- in the form of virtual machines -- to customer's big and small:
-from agile start-ups, such as SnapChat, to mature companies, such as the New York Times.
+%% According to one study,
+%% the energy consumed by each of the three parts is X, Y, and Z.
+\newthought{We leave the IT infrastructure} aside for a moment,
+and briefly mention a few other recent trends in data center design.
+One is the \emph{containerization} of the data center,
+where the goal is to make the smallest unit of maintenance and deployment an entire shipping container fully loaded with servers, networking gear, and cooling infrastructure.
+The containers are assembled off-site and can be moved with trucks to their final destination.
+On arrival, only three cables, power, cold air/water, and network,
+must be attached to container to make it operational.
 
-The degree with which cloud computing has permeated the IT industry becomes especially visible when a large cloud computing provider fails.
-As a result of the outage, many of the relying companies with inadequate backup strategies will not be reachable anymore.
-While outages are less frequent,
-because the cloud providers have a vested business interest in making the infrastructure as reliable as possible,
-they are, at the same time, more visible as outages affect many cloud customers simultaneously.
-Also, the cloud does not relief the system designer from incorporating fault tolerance into the deployed applications.
+Especially for large companies it pays off to invest in custom hardware instead of buying stock, off-the shelf components.
+For example, Google and Facebook,
+are two companies known to share some of their custom designs with a wider audience~\footnote{\url{http://www.opencompute.org/}}.
+The custom designed motherboards,
+leave out unnecessary components, which improves energy efficiency,
+and add new components, also beneficial to energy efficiency.
+For example, Google's servers are known to have an uninterruptible power supply,
+or simply battery, attached to them.
+Besides their main functionality of keeping the servers online in case the main power goes off,
+the per-server batteries have other power management related use cases as well~\cite{kontorinis2012managing}.
 
-To summarize: OS-level virtualization is one of the core building blocks in modern cloud data centers.
-Virtual machines allow secure and easy sharing of monolithic physical resources by multiple parties.
-Cloud customers rent compute resources,
-delivered in the form of virtual machines,
-for indefinite periods of time.
-In Chapter~\ref{chapter:lease-times} of this thesis,
-we investigate how specifying the lease time when acquiring the resource helps to optimize the mapping of virtual to physical resources.
-In order to save energy,
-the ultimate goal is to power off servers frequently and for as long as possible.
-To which degree knowledge of the resource lease time helps with this objective,
-is discussed in Chapter~\ref{chapter:lease-times}.
+\newthought{Other companies, Apple is one example,} have started to build their own power generation facilities next to door to their data centers.
+Although not directly aimed at reducing the overall energy footprint of the data center,
+having the power plant in close proximity reduces the energy loss due to long-distance-related transfers.
+In this particular case~\footnote{https://gigaom.com/2013/11/18/apple-solar-farm-fuel-cell-farms-exclusive-photos-investigative-report/},
+the data center's main energy source is a solar farm with an accompanying fuel cell farm.
+The main challenge with renewable energy sources, such as wind, solar, and hydroelectric power,
+is their intermittency.
+Backup power sources must exist for times when the sun does not shine or the wind does blow.
 
-Among the resources rented out in cloud computing,
-some are easier to share and multiplex between different parties than others.
-For example, the CPU is very amenable to sharing and processor time-sharing has been developed early on in the computing history.
-Other resources, such as main memory, are much harder to share.
-While it is possible to switch the threads executing on a CPU millions of times per second,
-the same is not true when it comes to memory.
-Evacuating gigabtyes of memory by, for example, writing them to stable storage,
-takes on the order of seconds;
-ages in terms of unused CPU cycles.
+\newthought{As a last example} of ways to improve the energy balance of data centers we mention the re-use of waste heat to warm nearby buildings.
+Numerous installations have taken up this idea over the years, for example, IBM's hot-water cooled supercomputer in Zurich~\footnote{\url{https://www-03.ibm.com/press/us/en/pressrelease/38065.wss}}, homes in Helsinki (Finland)~\footnote{\url{http://www.theguardian.com/environment/2010/jul/20/helsinki-data-centre-heat-homes}}, and most recently in Dresden (Germany)~\footnote{\url{http://www.sz-online.de/nachrichten/mit-dem-computer-heizen-2815890.html}}.
+While reusing the heat does not directly improve the efficiency of the data center,
+it improves the ``systemic'' energy efficiency.
+Instead of just venting the excess heat into the environment,
+it serves a useful purpose by proving warm water and air to households. 
 
-Chapter~\ref{chapter:dreamserver} describes a system which alleviates some of the paint points with multiplexing memory between multiple cloud customers.
-When persisting memory to disk to swap out idle tenants, for example,
-it is important to ensure swift reaction times when re-activating the tenant again.
-Chapter~\ref{chapter:dreamserver} presents the design, architecture, and implementation of a set of related technologies to suspend idle virtual machines while ensuring their speedy reactivation on incoming requests.
-The main papers relevant for this part of the thesis are~\cite{knauth2013fast-resume} and \cite{knauth2014dreamserver}.
-
-A related problem with virtual machines and their assignments to physical servers is the local state they leave behind.
-Virtual, just like physical machines, must store their data somewhere.
-If the infrastructure is designed with locally attached storage the state associated with the virtual machine must be moved along with the VM.
-Chapter~\ref{chapter:dsync} presents an extension to the Linux kernel to support the swift and efficient migration of block-oriented storage.
-The relevant publication for Chapter~\ref{chapter:dsync} is~\cite{knauth2013dsync}.
-
-\section{Energy Efficiency and Green Computing}
+\subsection{Energy Efficiency and Green Computing}
 
 %% Introductory paragraph
 
@@ -262,308 +277,6 @@ The reasons for overprovisioning and/or underutilization are manifold.
 \begin{itemize}
 \item cheap clean power renders energy efficiency moot
 \end{itemize}
-
-\subsection{Low Server Utilization}
-
-\subsection{Unequal resource utilization}
-
-Talks about low server utilization usually only refers to a server's central processing unit~(CPU).
-While the CPU may be the most well-known among the resources,
-there are other resources that are also necessary for the machine to perform useful work.
-In a standard commodity server also contains disks, memory, and network interfaces.
-While it is easy and convenient to generalize from low CPU utilization to an underutilized machine,
-but in reality all components must work together to deliver results.
-
-A machine may have a low CPU utilization because it is being used as part of an in-memory caching system.
-Looking at the memory utilization of the very same machine we realize that the memory is in fact 100\% utilized.
-Even though the server puts very little burden on the CPU,
-the machine very much utilizes all its available memory.
-
-In an ideal world, all the resources a server has to offer,
-would be used equally.
-In reality this is rarely the case.
-A recent study by IBM~\cite{birke2012datacenters} confirms the unequal usage of different resources.
-The authors monitored a fleet of several thousand servers across multiple data centers over a two year period.
-Even though the CPUs only show an average utilization of 18\% across all servers during the entire period,
-memory and disk show average utilization values of 78\% and 75\%, respectively.
-Focusing only on CPU utilization it may look like there is a potential to achieve a 5x improvement in utilization, i.e.,
-by consolidating the workloads on 1/5th the physical resources, increasing average utilization to 5*18\% = 90\%.
-But even in this simplistic case, regarding only the CPU, temporal changes in utilization restrict the consolidation factor to below the theoretical limit of 5x.
-The same study reports CPU utilization peaks of 50\% for some servers.
-Considering this, a consolidation factor of 2x seems more realistic:
-capacity planning must leave some headroom for sudden load peaks.
-The question then becomes how much headroom do we need and what kind of insurance does it buy for handling load surges.
-
-% Now take into account the workload mix in a large data center,
-% with multiple tenants/customers executing a multitude of programs,
-% the problem of homogenizing the used resources becomes ever more intractable.
-
-\subsection{Predicting Application Performance}
-
-Another challenging problem complicating the capacity planning and resource provisioning task is predicting the application level performance.
-The IBM study from the previous paragraph duly mentioned the absence of any performance related metrics.
-Without any metrics to determine the performance it is hard to reason about the potential, let alone the effects, of workload consolidation.
-As with the overall server utilization,
-applications have different demands when it comes to individual resources.
-Some applications lends themselves more easily to consolidation than others.
-For example, I/O-heavy applications are well suited to run alongside compute-intensive applications.
-However, co-locating two I/O-intensive applications will likely decrease the performance of both applications due to interference.
-
-Even though interference between applications running on the same CPU core may be minimal,
-when it comes to contention on disk accesses,
-the situation is typically much worse.
-Assuming that two servers with a disk I/O utilization of 50\% can be ``merged'' without any adverse effects on performance is naive.
-Non-linearities in the way workloads interact and interfere with each other,
-paint a much more complex picture than simply adding up utilization percentages.
-Any sensible consolidation system must also monitor and asses application level performance.
-
-Just one more aspect to consider when talking about workload consolidation are long-tailed distributions.
-As with any empirically collected metric the performance related measurements form a distribution.
-One such important metric in distributed systems is latency, i.e.,
-how fast does a response to the client's request arrive.
-Talking about average response latency may be an indicator of the system's performance,
-but typically we are also interested in the 90th, 95th, and 99th percentile latency.
-While consolidation may only marginally change the average latency,
-the tail latencies may be see a much larger change~\cite{dean2013tail}.
-As service level agreements are often specified with respect to latencies for the $n$th percentile,
-a change in the distributions tail is much more significant.
-
-\subsection{Power Saving Techniques}
-
-We will discuss some relevant techniques for saving energy in the following sections.
-
-\subsection{Active versus Idle Low Power Modes}
-
-While unequal resource usage occurs across a large fleet of servers and applications,
-it can also be a characteristic of a single application.
-Google, also working intensely on becoming more energy efficient,
-reported that straightforward low-power idle modes do not work for them~\cite{meisner2011power}.
-
-The two possible modes for saving power on servers are \emph{active} and \emph{idle} low power modes.
-While active low power modes allow the component, whether an entire server or only part of thereof,
-to perform useful work, an idle low power mode means that no useful work can be accomplished.
-Active low power modes offer a middle ground between saving energy and still being able to perform work while in this mode.
-Idle low power modes may reduce the energy consumption even more,
-it is not possible to do any work while in this mode though.
-
-For example, using the suspend-to-memory functionality of modern servers,
-transitions the server from an active full power mode into an idle low power mode.
-While the server is suspended, it cannot perform any useful work, e.g.,
-answer requests coming in over the network.
-At the same time, its power consumption is reduced from more than 100~W, depending on configuration,
-to 10--20~W, a significant reduction.
-Active low power modes include, for example, the possibility to dynamically adapt the processor's frequency.
-In times of low demand, the frequency can be varied in fixed, discrete steps.
-This technique is know as dynamic voltage frequency scaling~(DVFS).
-However, DVFS only reduces the power consumption by tens of Watts.
-Also, the savings are limited to a single server component, the CPU,
-while other components are not designed to operate at different activity levels.
-
-The question of whether active or idle power modes can be applied boils down to how fast the system/component can transition between the full power and low power states.
-Suspending a physical server takes on the order of a few seconds,
-as does resuming the server.
-Because suspending can usually no be interrupted,
-the minimum delay once a suspend was initiated is a few seconds.
-If the services running on that server have to guarantee latencies in the millisecond range,
-resume delays of multiple seconds are unacceptable.
-
-In general, for every device that offers power saving modes there is a trade-off between the \emph{transition time}, \emph{energy savings}, and \emph{reduced performance}.
-As pointed out by \citeauthor{meisner2011power}, the application of certain power saving modes my be prohibited by unacceptably high transition times.
-In the case of Google's web search, the trade-off between energy savings gained by full-system low power modes are ``not enticing'' with respect to the impact they have on the request latency.
-
-\subsection{Saving Energy in Clusters of Desktop Machines}
-
-Although not strictly related to energy savings in and around the data center,
-similar approaches based on consolidation have been pursued for clusters of desktop machines.
-As the PC is now a pervasive tool in offices of enterprises, government agencies, and universities,
-there is a potential to power off machines when they are not used, i.e., over night.
-While leaving the desktop machines powered on over night may, at least partly,
-is an issue of habit and workplace culture,
-having an unobtrusive and automated system that switches idle desktops off is enticing~\cite{agarwal2010sleepserver, bila2010case, bila2012jettison}.
-
-As opposed to the data center, full-system low-power idles modes are very well applicable to reduce the power consumption of a desktop cluster.
-Idle intervals last on the order of minutes, e.g., lunch break, to hours, e.g., over night,
-unlike inside data centers where inactivity intervals are in the sub-second range.
-The general idea is to consolidate virtualize each desktop machine,
-such that the system can be moved from the desktop to a centralized server using standard VM migration functionality~\cite{bila2012jettison, bila2010case}.
-Forgoing virtualization, alternative solutions propose to create a minimal proxy for each desktop~\cite{agarwal2010sleepserver}.
-The proxy consumes up significantly fewer resources than a fully virtualized desktop,
-while its main job is to maintain the network presence of the original desktop.
-The proxy participates in basic network protocols such as ARP,
-extending the periods during which the desktop is turned off.
-Whenever the proxy cannot handle a request,
-it wakes up the desktop and forwards the network packets such that the desktop can process them.
-
-For small to medium sized enterprises with a few hundred desktops,
-the savings due to energy costs can easily reach a few thousand USD/EUR.
-However, the cost/benefit calculation usually never involves additional costs imposed by maintaining the additional hardware, e.g.,
-servers to consolidate the desktops on,
-nor any human related costs, such as paying the developer to implement such a system.
-Those costs may well nullify any energy-related savings.
-
-\subsection{Component-wise Energy Savings}
-
-Besides research into full-system low-power modes the same concept is of course applicable to individual components within the server.
-The most prominent components to consider here are CPU, memory, disks, and network cards.
-
-Processors have long supported multiple power modes. C-states, lowering voltage and frequency, switching of cores/caches, turbo boost
-
-While there has also been innovation for memory, the more energy efficient RAM modules are used primarily in mobile devices.
-Their higher production cost, also due to lower volume, makes them less appealing for use in servers.
-The increase in purchasing cost may not be made up for by the savings accrued due to lower energy consumption.
-On mobile devices, where lower power directly translates into longer lasting battery charges,
-consumers do appreciate their benefit.
-Time will tell whether memory chips including power saving provisions will also make it into the server market.
-
-Recently, also the disk drive industry started to jump on the green computing bandwagon.
-Disk drives used to only support a single speed at which the motor rotates the spindles,
-allowing two operational modes: spinning or stationary.
-While the disk is busy, a typical model,
-for example the WD RE 4 TB SATA Hard Drives (WD4000FYYZ)\footnote{\url{http://www.wdc.com/wdproducts/library/?id=384&type=8}},
-consumes around 10~W.
-Using simulations researchers have, at least theoretically,
-investigated the potential benefit of variable spinning speeds~\cite{zhu2005hibernator}.
-However, there are still very few disk drives that support adjusting the rotational speed.
-As with the other components, transitioning the drive between active and idle mode takes on the order of seconds.
-The motor must first spin up the idle platters to 7200 rounds per minutes before the disk can service any requests again.
-
-Solid state disks~(SSDs) are a less power hungry alternative to spinning hard disks.
-SSDs save power by not having any moving parts, i.e.,
-they do not require a motor to keep the spindles rotating.
-Hence, an SSD uses less than 1~W while being fully operational.
-For example, a recent model from Samsung, the SSD 840 EVO,
-only consumes 0.1~W when busy, and even less when idle
-\footnote{\url{http://www.samsung.com/global/business/semiconductor/minisite/SSD/global/download/Samsung_SSD_840_EVO_Data_Sheet_rev_1_1.pdf}}.
-Probably more realistic are the numbers from a recent Intel data-center grade SSD.
-This consumes around 6~W during typical operation and 0.6~W when idle
-\footnote{\url{http://www.intel.com/content/dam/www/public/us/en/documents/product-specifications/ssd-dc-s3700-spec.pdf}}.
-
-The last component worth mentioning inside the server is the network card.
-For our purposes we only focus on conventional one gigabit networking equipment.
-Although 10 gigabit network cards and switches are available and offer 10x the throughput of 1 gigabit network cards per port,
-the cards themselves are also at least ten times as expensive.
-As far as power goes, a typical one gigabit network card consumes around 2~W.
-While some cards consume less power when idle,
-for other cards there is virtually no difference~\cite{haehnel2013gige-networking}.
-According to the study by \citet{haehnel2013gige-networking} network cards are also not power-proportional.
-One model used in their study had a baseline idle consumption of 1.4~W,
-while consuming 1.75~W under full load.
-That is, the baseline consumption is equivalent to 80\% of the peak,
-clearly far from power-proportional.
-
-%http://www.anandtech.com/show/6326/additional-details-on-microns-ddr3lrs-ddr4rs-and-other-memory
-%http://www.micron.com/products/dram/ddr3-sdram#fullPart&236=3&173=2
-%http://www.samsung.com/global/business/semiconductor/file/product/mobile_tcsr_rev0-2.pdf
-%http://www.anandtech.com/show/6297/iphone-5-memory-size-and-speed-revealed-1gb-lpddr21066
-%http://news.cnet.com/8301-1001_3-57465460-92/micron-to-buy-major-apple-supplier-elpida-takes-on-samsung/
-
-\section{Data Center Trends}
-
-\begin{itemize}
-\item micro-data centers to reuse heat
-\item build DCs in cooler climate
-\item improve cooling infrastructure to use natural cooling as much as possible
-\item shut DCs down if getting too hot
-\end{itemize}
-
-\subsection{How to measure energy efficiency?}
-
-Constant baseline consumption and variable offset.
-can optimize operations per Joule
-lower consumption is not necessarily more efficient, cite FAWN, energy efficient key-value store, race to idle paper
-
-\subsection{Virtual Machine Migration}
-
-Virtual machine technology is a fundamental technology in modern day corporate and data center computing environments.
-In this work, virtualization refers to the ability to create and run operating-system level virtual machines,
-instead of, for example, language level VMs such as the Java Virtual Machine~(JVM).
-A virtual machine allows to run multiple full-fledged operating systems multiplexed on a single physical machine.
-Because the VM provides a layer of indirection between the real and virtualized hardware,
-VMs can be conveniently moved between physical machines, for example, to perform hardware upgrades.
-This, and other use cases of virtualization are succinctly summarized by \citet{vogels2008beyond}.
-
-Solutions for virtualizing the x86 architecture became available and started to gain traction during the early 2000s.
-Since then, researchers have been busy finding new and interesting applications for the technology.
-One of the earliest works in this direction deals with the seamless migration of ``capsules''~\cite{sapuntzakis2002optimizing}.
-Users can switch locations, for example, moving between home and office,
-while their personal capsule moves with them.
-Independent of the users physical location,
-their virtual workspace will follow them to provide a consistent experience.
-To make the migration of capsules practical, \citet{sapuntzakis2002optimizing} utilized many of the ideas used routinely in practice now, i.e.,
-memory ballooning, compressing memory pages for transfer, copy-on-write disks, and demand page fetching.
-
-Soon, other virtualization products became available~\cite{barham2003xen} and showed the viability of migrating a running VM instance~\cite{clark2005livemigration}.
-While the capsules where suspended during migration,
-\emph{live migration} aims to move with minimal service downtime,
-sometimes as low as a few hundred milliseconds for amenable workloads.
-
-Since then, numerous works have taken up the idea and enhanced the basic technique in various ways:
-for example, to reduce the volume of data transferred during migration,
-compression can be used~\cite{jin2009adaptive, svard2011evaluation}.
-Others have proposed to replace the original \emph{pre-copy} live migration strategy by a \emph{post-copy} approach~\cite{hines2009post, hirofuchi2010enabling}.
-During pre-copy migration,
-the virtual machine's state is copied to the destination in rounds.
-This is necessary, because the VM continues to run on the source while the migration is in process.
-In the course of its normal operation,
-the VM will update memory pages that have already been transferred to the destination,
-invalidating the destination's copy of the page.
-To synchronize the source with the destination,
-the migration algorithm must track the page modifications at the source.
-During the next round, all the pages which have been updated during the last round,
-must be copied again.
-To make sure the migration finished eventually,
-the number of possible rounds is bounded.
-During the last round, the VM is paused, the remaining pages transferred,
-and execution resumed at the destination.
-
-\begin{figure}
-  \includegraphics{figs/pre-copy-migration}
-  \caption{Pre-copy migration algorithm}
-  \label{fig:pre-copy-migration}
-\end{figure}
-
-Post-copy migration proposes to switch execution immediately to the destination and transfer data on-demand.
-Whenever the VM accesses not-yet-copied state,
-it is briefly paused while the missing state is fetched from the source.
-The benefit is that each page is copied exactly once,
-reducing the overall data volume to the theoretical minimum.
-However, the frequent short interruptions, due to fetching state from the source,
-reduce the VM's performance on the destination host initially.
-
-A third alternative, besides pre- and post-copy, is replay-based migration~\cite{liu2009trace}.
-The source creates a consistent checkpoint of the VM and traces modification events.
-At the destination, the checkpoint and event trace are combined to re-create the VM's state.
-Multiple rounds of tracing and replay may be necessary before the state on the source and destination converge,
-as is the case with pre-copy migration.
-Trace-based migration reduces the overall transfer volume because traces capture high-level events instead of their low-level manifestation in memory.
-The downside is the overhead imposed by tracing relevant system-level events,
-which for the workloads considered in the study was acceptable according to the authors.
-
-%% textwidth in cm: \printinunitsof{in}\prntlen{\textwidth}
-
-%% although the time depends on the \emph{dirty rate}, i.e.,
-%% the rate at which processes within the VM cause memory writes.
-
-Irrespective of how migration is implemented in a specific hypervisor,
-researchers have used migration as a mechanism for solving various related problems:
-for example, to resolve hot spots that may occur when over-committing resources~\cite{wood2007black}.
-As one use case of virtualization is to consolidate services that previously were running on individual servers,
-it is tempting push this idea further and run more VMs than is strictly allowed by the hardware resources.
-The underlying assumption is that the individual VMs rarely use their resources simultaneously.
-Because the aggregated resource share is larger than what the physical machine can actually provide,
-it becomes a \emph{hot spot}.
-By migrating VMs to less loaded servers, the hot spot is resolved.
-
-\newthought{VM migration between data centers} is even more challenging.
-Because the network topology changes, i.e., the source and target network are separate IP subnets,
-another layer of indirection for referring to the VM is required, e.g., a domain name.
-Further adaptations are necessary because with the source and destination host in different data centers,
-the migration can no longer rely on shared storage.
-Whereas previously only the guest's memory state had to be transferred,
-now the persistent storage must be moved too.
-The migration overhead can be reduced by eliminating redundancy~\cite{wood2011cloudnet},
-exploiting similarity between VMs when migrating entire virtual clusters~\cite{riteau2011shrinker},
-while seamless network connectivity is provided by virtual private networks.
 
 \subsection{Research Cluster Trace Analysis}
 
@@ -781,6 +494,345 @@ still covered in Figure~\ref{fig:intro:inter-reservation-times}, but barely disc
 The $99th$ percentile is a bit more than 12 days.
 We can conclude that there is ample opportunity to exploit the power saving modes available to us,
 as the servers in our cluster are unused for hours, up to days, on end.
+
+\section{Cloud Computing}
+
+Cloud Computing heavily relies on operating system level virtualization.
+It allows to ``chop up'' powerful servers into smaller, more manageable units.
+The smaller units are rented out -- in the form of virtual machines -- to customer's big and small:
+from agile start-ups, such as SnapChat, to mature companies, such as the New York Times.
+
+The degree with which cloud computing has permeated the IT industry becomes especially visible when a large cloud computing provider fails.
+As a result of the outage, many of the relying companies with inadequate backup strategies will not be reachable anymore.
+While outages are less frequent,
+because the cloud providers have a vested business interest in making the infrastructure as reliable as possible,
+they are, at the same time, more visible as outages affect many cloud customers simultaneously.
+Also, the cloud does not relief the system designer from incorporating fault tolerance into the deployed applications.
+
+To summarize: OS-level virtualization is one of the core building blocks in modern cloud data centers.
+Virtual machines allow secure and easy sharing of monolithic physical resources by multiple parties.
+Cloud customers rent compute resources,
+delivered in the form of virtual machines,
+for indefinite periods of time.
+In Chapter~\ref{chapter:lease-times} of this thesis,
+we investigate how specifying the lease time when acquiring the resource helps to optimize the mapping of virtual to physical resources.
+In order to save energy,
+the ultimate goal is to power off servers frequently and for as long as possible.
+To which degree knowledge of the resource lease time helps with this objective,
+is discussed in Chapter~\ref{chapter:lease-times}.
+
+Among the resources rented out in cloud computing,
+some are easier to share and multiplex between different parties than others.
+For example, the CPU is very amenable to sharing and processor time-sharing has been developed early on in the computing history.
+Other resources, such as main memory, are much harder to share.
+While it is possible to switch the threads executing on a CPU millions of times per second,
+the same is not true when it comes to memory.
+Evacuating gigabtyes of memory by, for example, writing them to stable storage,
+takes on the order of seconds;
+ages in terms of unused CPU cycles.
+
+Chapter~\ref{chapter:dreamserver} describes a system which alleviates some of the paint points with multiplexing memory between multiple cloud customers.
+When persisting memory to disk to swap out idle tenants, for example,
+it is important to ensure swift reaction times when re-activating the tenant again.
+Chapter~\ref{chapter:dreamserver} presents the design, architecture, and implementation of a set of related technologies to suspend idle virtual machines while ensuring their speedy reactivation on incoming requests.
+The main papers relevant for this part of the thesis are~\cite{knauth2013fast-resume} and \cite{knauth2014dreamserver}.
+
+A related problem with virtual machines and their assignments to physical servers is the local state they leave behind.
+Virtual, just like physical machines, must store their data somewhere.
+If the infrastructure is designed with locally attached storage the state associated with the virtual machine must be moved along with the VM.
+Chapter~\ref{chapter:dsync} presents an extension to the Linux kernel to support the swift and efficient migration of block-oriented storage.
+The relevant publication for Chapter~\ref{chapter:dsync} is~\cite{knauth2013dsync}.
+
+\subsection{Low Server Utilization}
+
+low server utilization is bad for energy efficiency due to bad power proportionality
+
+\subsection{Unequal resource utilization}
+
+Talks about low server utilization usually only refers to a server's central processing unit~(CPU).
+While the CPU may be the most well-known among the resources,
+there are other resources that are also necessary for the machine to perform useful work.
+In a standard commodity server also contains disks, memory, and network interfaces.
+While it is easy and convenient to generalize from low CPU utilization to an underutilized machine,
+but in reality all components must work together to deliver results.
+
+A machine may have a low CPU utilization because it is being used as part of an in-memory caching system.
+Looking at the memory utilization of the very same machine we realize that the memory is in fact 100\% utilized.
+Even though the server puts very little burden on the CPU,
+the machine very much utilizes all its available memory.
+
+In an ideal world, all the resources a server has to offer,
+would be used equally.
+In reality this is rarely the case.
+A recent study by IBM~\cite{birke2012datacenters} confirms the unequal usage of different resources.
+The authors monitored a fleet of several thousand servers across multiple data centers over a two year period.
+Even though the CPUs only show an average utilization of 18\% across all servers during the entire period,
+memory and disk show average utilization values of 78\% and 75\%, respectively.
+Focusing only on CPU utilization it may look like there is a potential to achieve a 5x improvement in utilization, i.e.,
+by consolidating the workloads on 1/5th the physical resources, increasing average utilization to 5*18\% = 90\%.
+But even in this simplistic case, regarding only the CPU, temporal changes in utilization restrict the consolidation factor to below the theoretical limit of 5x.
+The same study reports CPU utilization peaks of 50\% for some servers.
+Considering this, a consolidation factor of 2x seems more realistic:
+capacity planning must leave some headroom for sudden load peaks.
+The question then becomes how much headroom do we need and what kind of insurance does it buy for handling load surges.
+
+% Now take into account the workload mix in a large data center,
+% with multiple tenants/customers executing a multitude of programs,
+% the problem of homogenizing the used resources becomes ever more intractable.
+
+\subsection{Predicting Application Performance}
+
+Another challenging problem complicating the capacity planning and resource provisioning task is predicting the application level performance.
+The IBM study from the previous paragraph duly mentioned the absence of any performance related metrics.
+Without any metrics to determine the performance it is hard to reason about the potential, let alone the effects, of workload consolidation.
+As with the overall server utilization,
+applications have different demands when it comes to individual resources.
+Some applications lends themselves more easily to consolidation than others.
+For example, I/O-heavy applications are well suited to run alongside compute-intensive applications.
+However, co-locating two I/O-intensive applications will likely decrease the performance of both applications due to interference.
+
+Even though interference between applications running on the same CPU core may be minimal,
+when it comes to contention on disk accesses,
+the situation is typically much worse.
+Assuming that two servers with a disk I/O utilization of 50\% can be ``merged'' without any adverse effects on performance is naive.
+Non-linearities in the way workloads interact and interfere with each other,
+paint a much more complex picture than simply adding up utilization percentages.
+Any sensible consolidation system must also monitor and asses application level performance.
+
+Just one more aspect to consider when talking about workload consolidation are long-tailed distributions.
+As with any empirically collected metric the performance related measurements form a distribution.
+One such important metric in distributed systems is latency, i.e.,
+how fast does a response to the client's request arrive.
+Talking about average response latency may be an indicator of the system's performance,
+but typically we are also interested in the 90th, 95th, and 99th percentile latency.
+While consolidation may only marginally change the average latency,
+the tail latencies may be see a much larger change~\cite{dean2013tail}.
+As service level agreements are often specified with respect to latencies for the $n$th percentile,
+a change in the distributions tail is much more significant.
+
+\subsection{Power Saving Techniques}
+
+We will discuss some relevant techniques for saving energy in the following sections.
+
+\subsection{Active versus Idle Low Power Modes}
+
+While unequal resource usage occurs across a large fleet of servers and applications,
+it can also be a characteristic of a single application.
+Google, also working intensely on becoming more energy efficient,
+reported that straightforward low-power idle modes do not work for them~\cite{meisner2011power}.
+
+The two possible modes for saving power on servers are \emph{active} and \emph{idle} low power modes.
+While active low power modes allow the component, whether an entire server or only part of thereof,
+to perform useful work, an idle low power mode means that no useful work can be accomplished.
+Active low power modes offer a middle ground between saving energy and still being able to perform work while in this mode.
+Idle low power modes may reduce the energy consumption even more,
+it is not possible to do any work while in this mode though.
+
+For example, using the suspend-to-memory functionality of modern servers,
+transitions the server from an active full power mode into an idle low power mode.
+While the server is suspended, it cannot perform any useful work, e.g.,
+answer requests coming in over the network.
+At the same time, its power consumption is reduced from more than 100~W, depending on configuration,
+to 10--20~W, a significant reduction.
+Active low power modes include, for example, the possibility to dynamically adapt the processor's frequency.
+In times of low demand, the frequency can be varied in fixed, discrete steps.
+This technique is know as dynamic voltage frequency scaling~(DVFS).
+However, DVFS only reduces the power consumption by tens of Watts.
+Also, the savings are limited to a single server component, the CPU,
+while other components are not designed to operate at different activity levels.
+
+The question of whether active or idle power modes can be applied boils down to how fast the system/component can transition between the full power and low power states.
+Suspending a physical server takes on the order of a few seconds,
+as does resuming the server.
+Because suspending can usually no be interrupted,
+the minimum delay once a suspend was initiated is a few seconds.
+If the services running on that server have to guarantee latencies in the millisecond range,
+resume delays of multiple seconds are unacceptable.
+
+In general, for every device that offers power saving modes there is a trade-off between the \emph{transition time}, \emph{energy savings}, and \emph{reduced performance}.
+As pointed out by \citeauthor{meisner2011power}, the application of certain power saving modes my be prohibited by unacceptably high transition times.
+In the case of Google's web search, the trade-off between energy savings gained by full-system low power modes are ``not enticing'' with respect to the impact they have on the request latency.
+
+\subsection{Saving Energy in Clusters of Desktop Machines}
+
+Although not strictly related to energy savings in and around the data center,
+similar approaches based on consolidation have been pursued for clusters of desktop machines.
+As the PC is now a pervasive tool in offices of enterprises, government agencies, and universities,
+there is a potential to power off machines when they are not used, i.e., over night.
+While leaving the desktop machines powered on over night may, at least partly,
+is an issue of habit and workplace culture,
+having an unobtrusive and automated system that switches idle desktops off is enticing~\cite{agarwal2010sleepserver, bila2010case, bila2012jettison}.
+
+As opposed to the data center, full-system low-power idles modes are very well applicable to reduce the power consumption of a desktop cluster.
+Idle intervals last on the order of minutes, e.g., lunch break, to hours, e.g., over night,
+unlike inside data centers where inactivity intervals are in the sub-second range.
+The general idea is to consolidate virtualize each desktop machine,
+such that the system can be moved from the desktop to a centralized server using standard VM migration functionality~\cite{bila2012jettison, bila2010case}.
+Forgoing virtualization, alternative solutions propose to create a minimal proxy for each desktop~\cite{agarwal2010sleepserver}.
+The proxy consumes up significantly fewer resources than a fully virtualized desktop,
+while its main job is to maintain the network presence of the original desktop.
+The proxy participates in basic network protocols such as ARP,
+extending the periods during which the desktop is turned off.
+Whenever the proxy cannot handle a request,
+it wakes up the desktop and forwards the network packets such that the desktop can process them.
+
+For small to medium sized enterprises with a few hundred desktops,
+the savings due to energy costs can easily reach a few thousand USD/EUR.
+However, the cost/benefit calculation usually never involves additional costs imposed by maintaining the additional hardware, e.g.,
+servers to consolidate the desktops on,
+nor any human related costs, such as paying the developer to implement such a system.
+Those costs may well nullify any energy-related savings.
+
+\subsection{Component-wise Energy Savings}
+
+Besides research into full-system low-power modes the same concept is of course applicable to individual components within the server.
+The most prominent components to consider here are CPU, memory, disks, and network cards.
+
+Processors have long supported multiple power modes. C-states, lowering voltage and frequency, switching of cores/caches, turbo boost
+
+While there has also been innovation for memory, the more energy efficient RAM modules are used primarily in mobile devices.
+Their higher production cost, also due to lower volume, makes them less appealing for use in servers.
+The increase in purchasing cost may not be made up for by the savings accrued due to lower energy consumption.
+On mobile devices, where lower power directly translates into longer lasting battery charges,
+consumers do appreciate their benefit.
+Time will tell whether memory chips including power saving provisions will also make it into the server market.
+
+Recently, also the disk drive industry started to jump on the green computing bandwagon.
+Disk drives used to only support a single speed at which the motor rotates the spindles,
+allowing two operational modes: spinning or stationary.
+While the disk is busy, a typical model,
+for example the WD RE 4 TB SATA Hard Drives (WD4000FYYZ)\footnote{\url{http://www.wdc.com/wdproducts/library/?id=384&type=8}},
+consumes around 10~W.
+Using simulations researchers have, at least theoretically,
+investigated the potential benefit of variable spinning speeds~\cite{zhu2005hibernator}.
+However, there are still very few disk drives that support adjusting the rotational speed.
+As with the other components, transitioning the drive between active and idle mode takes on the order of seconds.
+The motor must first spin up the idle platters to 7200 rounds per minutes before the disk can service any requests again.
+
+Solid state disks~(SSDs) are a less power hungry alternative to spinning hard disks.
+SSDs save power by not having any moving parts, i.e.,
+they do not require a motor to keep the spindles rotating.
+Hence, an SSD uses less than 1~W while being fully operational.
+For example, a recent model from Samsung, the SSD 840 EVO,
+only consumes 0.1~W when busy, and even less when idle
+\footnote{\url{http://www.samsung.com/global/business/semiconductor/minisite/SSD/global/download/Samsung_SSD_840_EVO_Data_Sheet_rev_1_1.pdf}}.
+Probably more realistic are the numbers from a recent Intel data-center grade SSD.
+This consumes around 6~W during typical operation and 0.6~W when idle
+\footnote{\url{http://www.intel.com/content/dam/www/public/us/en/documents/product-specifications/ssd-dc-s3700-spec.pdf}}.
+
+The last component worth mentioning inside the server is the network card.
+For our purposes we only focus on conventional one gigabit networking equipment.
+Although 10 gigabit network cards and switches are available and offer 10x the throughput of 1 gigabit network cards per port,
+the cards themselves are also at least ten times as expensive.
+As far as power goes, a typical one gigabit network card consumes around 2~W.
+While some cards consume less power when idle,
+for other cards there is virtually no difference~\cite{haehnel2013gige-networking}.
+According to the study by \citet{haehnel2013gige-networking} network cards are also not power-proportional.
+One model used in their study had a baseline idle consumption of 1.4~W,
+while consuming 1.75~W under full load.
+That is, the baseline consumption is equivalent to 80\% of the peak,
+clearly far from power-proportional.
+
+%http://www.anandtech.com/show/6326/additional-details-on-microns-ddr3lrs-ddr4rs-and-other-memory
+%http://www.micron.com/products/dram/ddr3-sdram#fullPart&236=3&173=2
+%http://www.samsung.com/global/business/semiconductor/file/product/mobile_tcsr_rev0-2.pdf
+%http://www.anandtech.com/show/6297/iphone-5-memory-size-and-speed-revealed-1gb-lpddr21066
+%http://news.cnet.com/8301-1001_3-57465460-92/micron-to-buy-major-apple-supplier-elpida-takes-on-samsung/
+
+\section{Virtualization}
+
+\subsection{Virtual Machine Migration}
+
+Virtual machine technology is a fundamental technology in modern day corporate and data center computing environments.
+In this work, virtualization refers to the ability to create and run operating-system level virtual machines,
+instead of, for example, language level VMs such as the Java Virtual Machine~(JVM).
+A virtual machine allows to run multiple full-fledged operating systems multiplexed on a single physical machine.
+Because the VM provides a layer of indirection between the real and virtualized hardware,
+VMs can be conveniently moved between physical machines, for example, to perform hardware upgrades.
+This, and other use cases of virtualization are succinctly summarized by \citet{vogels2008beyond}.
+
+Solutions for virtualizing the x86 architecture became available and started to gain traction during the early 2000s.
+Since then, researchers have been busy finding new and interesting applications for the technology.
+One of the earliest works in this direction deals with the seamless migration of ``capsules''~\cite{sapuntzakis2002optimizing}.
+Users can switch locations, for example, moving between home and office,
+while their personal capsule moves with them.
+Independent of the users physical location,
+their virtual workspace will follow them to provide a consistent experience.
+To make the migration of capsules practical, \citet{sapuntzakis2002optimizing} utilized many of the ideas used routinely in practice now, i.e.,
+memory ballooning, compressing memory pages for transfer, copy-on-write disks, and demand page fetching.
+
+Soon, other virtualization products became available~\cite{barham2003xen} and showed the viability of migrating a running VM instance~\cite{clark2005livemigration}.
+While the capsules where suspended during migration,
+\emph{live migration} aims to move with minimal service downtime,
+sometimes as low as a few hundred milliseconds for amenable workloads.
+
+Since then, numerous works have taken up the idea and enhanced the basic technique in various ways:
+for example, to reduce the volume of data transferred during migration,
+compression can be used~\cite{jin2009adaptive, svard2011evaluation}.
+Others have proposed to replace the original \emph{pre-copy} live migration strategy by a \emph{post-copy} approach~\cite{hines2009post, hirofuchi2010enabling}.
+During pre-copy migration,
+the virtual machine's state is copied to the destination in rounds.
+This is necessary, because the VM continues to run on the source while the migration is in process.
+In the course of its normal operation,
+the VM will update memory pages that have already been transferred to the destination,
+invalidating the destination's copy of the page.
+To synchronize the source with the destination,
+the migration algorithm must track the page modifications at the source.
+During the next round, all the pages which have been updated during the last round,
+must be copied again.
+To make sure the migration finished eventually,
+the number of possible rounds is bounded.
+During the last round, the VM is paused, the remaining pages transferred,
+and execution resumed at the destination.
+
+\begin{figure}
+  \includegraphics{figs/pre-copy-migration}
+  \caption{Pre-copy migration algorithm}
+  \label{fig:pre-copy-migration}
+\end{figure}
+
+Post-copy migration proposes to switch execution immediately to the destination and transfer data on-demand.
+Whenever the VM accesses not-yet-copied state,
+it is briefly paused while the missing state is fetched from the source.
+The benefit is that each page is copied exactly once,
+reducing the overall data volume to the theoretical minimum.
+However, the frequent short interruptions, due to fetching state from the source,
+reduce the VM's performance on the destination host initially.
+
+A third alternative, besides pre- and post-copy, is replay-based migration~\cite{liu2009trace}.
+The source creates a consistent checkpoint of the VM and traces modification events.
+At the destination, the checkpoint and event trace are combined to re-create the VM's state.
+Multiple rounds of tracing and replay may be necessary before the state on the source and destination converge,
+as is the case with pre-copy migration.
+Trace-based migration reduces the overall transfer volume because traces capture high-level events instead of their low-level manifestation in memory.
+The downside is the overhead imposed by tracing relevant system-level events,
+which for the workloads considered in the study was acceptable according to the authors.
+
+%% textwidth in cm: \printinunitsof{in}\prntlen{\textwidth}
+
+%% although the time depends on the \emph{dirty rate}, i.e.,
+%% the rate at which processes within the VM cause memory writes.
+
+Irrespective of how migration is implemented in a specific hypervisor,
+researchers have used migration as a mechanism for solving various related problems:
+for example, to resolve hot spots that may occur when over-committing resources~\cite{wood2007black}.
+As one use case of virtualization is to consolidate services that previously were running on individual servers,
+it is tempting push this idea further and run more VMs than is strictly allowed by the hardware resources.
+The underlying assumption is that the individual VMs rarely use their resources simultaneously.
+Because the aggregated resource share is larger than what the physical machine can actually provide,
+it becomes a \emph{hot spot}.
+By migrating VMs to less loaded servers, the hot spot is resolved.
+
+\newthought{VM migration between data centers} is even more challenging.
+Because the network topology changes, i.e., the source and target network are separate IP subnets,
+another layer of indirection for referring to the VM is required, e.g., a domain name.
+Further adaptations are necessary because with the source and destination host in different data centers,
+the migration can no longer rely on shared storage.
+Whereas previously only the guest's memory state had to be transferred,
+now the persistent storage must be moved too.
+The migration overhead can be reduced by eliminating redundancy~\cite{wood2011cloudnet},
+exploiting similarity between VMs when migrating entire virtual clusters~\cite{riteau2011shrinker},
+while seamless network connectivity is provided by virtual private networks.
 
 %% how many reservations back to back? r1.end == r2.begin?
 %% r1.begin - r2.end < 1 hour? <= 24 hours? > 24 hours (long tail)?
