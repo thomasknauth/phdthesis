@@ -1,0 +1,144 @@
+\section{Cloud Computing and Virtualization}
+
+Cloud Computing heavily relies on operating system level virtualization.
+It allows to ``chop up'' powerful servers into smaller, more manageable units.
+The smaller units are rented out -- in the form of virtual machines -- to customer's big and small:
+from agile start-ups, such as SnapChat, to mature companies, such as the New York Times.
+
+The degree with which cloud computing has permeated the IT industry becomes especially visible when a large cloud computing provider fails.
+As a result of the outage, many of the relying companies with inadequate backup strategies will not be reachable anymore.
+While outages are less frequent,
+because the cloud providers have a vested business interest in making the infrastructure as reliable as possible,
+they are, at the same time, more visible as outages affect many cloud customers simultaneously.
+Also, the cloud does not relief the system designer from incorporating fault tolerance into the deployed applications.
+
+
+\subsection{Virtual Machine Migration}
+
+Virtual machine technology is a fundamental technology in modern day corporate and data center computing environments.
+In this work, virtualization refers to the ability to create and run operating-system level virtual machines,
+instead of, for example, language level VMs such as the Java Virtual Machine~(JVM).
+A virtual machine allows to run multiple full-fledged operating systems multiplexed on a single physical machine.
+Because the VM provides a layer of indirection between the real and virtualized hardware,
+VMs can be conveniently moved between physical machines, for example, to perform hardware upgrades.
+This, and other use cases of virtualization are succinctly summarized by \citet{vogels2008beyond}.
+
+Solutions for virtualizing the x86 architecture became available and started to gain traction during the early 2000s.
+Since then, researchers have been busy finding new and interesting applications for the technology.
+One of the earliest works in this direction deals with the seamless migration of ``capsules''~\cite{sapuntzakis2002optimizing}.
+Users can switch locations, for example, moving between home and office,
+while their personal capsule moves with them.
+Independent of the users physical location,
+their virtual workspace will follow them to provide a consistent experience.
+To make the migration of capsules practical, \citet{sapuntzakis2002optimizing} utilized many of the ideas used routinely in practice now, i.e.,
+memory ballooning, compressing memory pages for transfer, copy-on-write disks, and demand page fetching.
+
+Soon, other virtualization products became available~\cite{barham2003xen} and showed the viability of migrating a running VM instance~\cite{clark2005livemigration}.
+While the capsules where suspended during migration,
+\emph{live migration} aims to move with minimal service downtime,
+sometimes as low as a few hundred milliseconds for amenable workloads.
+
+Since then, numerous works have taken up the idea and enhanced the basic technique in various ways:
+for example, to reduce the volume of data transferred during migration,
+compression can be used~\cite{jin2009adaptive, svard2011evaluation}.
+Others have proposed to replace the original \emph{pre-copy} live migration strategy by a \emph{post-copy} approach~\cite{hines2009post, hirofuchi2010enabling}.
+During pre-copy migration,
+the virtual machine's state is copied to the destination in rounds.
+This is necessary, because the VM continues to run on the source while the migration is in process.
+In the course of its normal operation,
+the VM will update memory pages that have already been transferred to the destination,
+invalidating the destination's copy of the page.
+To synchronize the source with the destination,
+the migration algorithm must track the page modifications at the source.
+During the next round, all the pages which have been updated during the last round,
+must be copied again.
+To make sure the migration finished eventually,
+the number of possible rounds is bounded.
+During the last round, the VM is paused, the remaining pages transferred,
+and execution resumed at the destination.
+
+\begin{figure}
+  \includegraphics{figs/pre-copy-migration}
+  \caption{Pre-copy migration algorithm}
+  \label{fig:pre-copy-migration}
+\end{figure}
+
+Post-copy migration proposes to switch execution immediately to the destination and transfer data on-demand.
+Whenever the VM accesses not-yet-copied state,
+it is briefly paused while the missing state is fetched from the source.
+The benefit is that each page is copied exactly once,
+reducing the overall data volume to the theoretical minimum.
+However, the frequent short interruptions, due to fetching state from the source,
+reduce the VM's performance on the destination host initially.
+
+A third alternative, besides pre- and post-copy, is replay-based migration~\cite{liu2009trace}.
+The source creates a consistent checkpoint of the VM and traces modification events.
+At the destination, the checkpoint and event trace are combined to re-create the VM's state.
+Multiple rounds of tracing and replay may be necessary before the state on the source and destination converge,
+as is the case with pre-copy migration.
+Trace-based migration reduces the overall transfer volume because traces capture high-level events instead of their low-level manifestation in memory.
+The downside is the overhead imposed by tracing relevant system-level events,
+which for the workloads considered in the study was acceptable according to the authors.
+
+%% textwidth in cm: \printinunitsof{in}\prntlen{\textwidth}
+
+%% although the time depends on the \emph{dirty rate}, i.e.,
+%% the rate at which processes within the VM cause memory writes.
+
+Irrespective of how migration is implemented in a specific hypervisor,
+researchers have used migration as a mechanism for solving various related problems:
+for example, to resolve hot spots that may occur when over-committing resources~\cite{wood2007black}.
+As one use case of virtualization is to consolidate services that previously were running on individual servers,
+it is tempting push this idea further and run more VMs than is strictly allowed by the hardware resources.
+The underlying assumption is that the individual VMs rarely use their resources simultaneously.
+Because the aggregated resource share is larger than what the physical machine can actually provide,
+it becomes a \emph{hot spot}.
+By migrating VMs to less loaded servers, the hot spot is resolved.
+
+\newthought{VM migration between data centers} is even more challenging.
+Because the network topology changes, i.e., the source and target network are separate IP subnets,
+another layer of indirection for referring to the VM is required, e.g., a domain name.
+Further adaptations are necessary because with the source and destination host in different data centers,
+the migration can no longer rely on shared storage.
+Whereas previously only the guest's memory state had to be transferred,
+now the persistent storage must be moved too.
+The migration overhead can be reduced by eliminating redundancy~\cite{wood2011cloudnet},
+exploiting similarity between VMs when migrating entire virtual clusters~\cite{riteau2011shrinker},
+while seamless network connectivity is provided by virtual private networks.
+
+%% how many reservations back to back? r1.end == r2.begin?
+%% r1.begin - r2.end < 1 hour? <= 24 hours? > 24 hours (long tail)?
+
+%% \cite{wood2011cloudnet} migrating virtual machines between data centers connected via wide area networks.
+%% Besides dealing with the ``state problem'' also proposes a solution regarding a seamless network connectivity.
+
+%% \cite{haselhorst2011efficient} migrating storage and memory state.
+
+%% \cite{riteau2011shrinker} optimizes the migration of a virtual machine cluster over wide area networks.
+
+%% \cite{jin2009adaptive} use adaptive, varying with similarity, memory
+%% compression to reduce the migration data volume.
+
+%% \cite{svard2011evaluation} use delta compression, only transmit
+%% differences between consecutive transfer rounds instead of whole pages.
+
+%% \cite{voorsluys2009cost} reporting experimental results for live migration of three-tiered web service.
+%% Observed multi-second unavailability of the service.
+
+%% \cite{hines2009post} replaced pre-copy live migration with post-copy live migration.
+%% Post-copy transfers execution to the destination very early in the migration process.
+%% Missing pages are copied from source on-demand and in the background terminate migration eventually.
+
+%% \cite{hirofuchi2010enabling} describes a post-copy live migration implementation on qemu/kvm.
+
+%% \cite{checconi2010real} investigating live migration in the context of soft real time environments.
+%% Migration must finish until a certain point in time.
+%% Resources must be reserved prior to the migration to meet the deadline.
+
+%% \cite{akoush2010predicting} modeling of live migration performance.
+%% Link rate and page dirty rate are the two major factor impacting migration behavior.
+
+%% \cite{breitgand10cost} metrics other than the total migration duration are important too, i.e.,
+%% want to minimize SLA violations for the applications running inside the VM.
+%% Proposes cost model and algorithms to ensure SLA during migration.
+

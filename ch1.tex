@@ -227,7 +227,7 @@ or simply battery, attached to them.
 Besides their main functionality of keeping the servers online in case the main power goes off,
 the per-server batteries have other power management related use cases as well~\cite{kontorinis2012managing}.
 
-\newthought{Other companies, Apple is one example,} have started to build their own power generation facilities next to door to their data centers.
+\newthought{Other companies, Apple is one example,} have started to build their own power generation facilities next door to their data centers.
 Although not directly aimed at reducing the overall energy footprint of the data center,
 having the power plant in close proximity reduces the energy loss due to long-distance-related transfers.
 In this particular case~\footnote{https://gigaom.com/2013/11/18/apple-solar-farm-fuel-cell-farms-exclusive-photos-investigative-report/},
@@ -243,16 +243,21 @@ it improves the ``systemic'' energy efficiency.
 Instead of just venting the excess heat into the environment,
 it serves a useful purpose by proving warm water and air to households. 
 
-\subsection{Energy Efficiency and Green Computing}
+\subsection{Power Usage Effectiveness}
 
 %% Introductory paragraph
+The previous section presented basic design decisions and best practices when it comes to building an modern data center.
+However, while all the approaches aim to reduce the overall power consumption of a facility,
+it is still difficult to compare the efficiency of different facilities just by looking at the raw energy consumption statistics.
+One such metric, used to quantify the energy efficiency of a single facility is called power usage effectiveness~(PUE).
+The PUE is calculated according to the following formula:
 
-%% PUE
-One way to specify the energy efficiency of an entire data center is a metric called power usage effectiveness~(PUE).
-Dividing a data centers total power consumption by the power consumption of the computing equipment,
-the PUE gives an indication of the data centers ``power overhead''.
-For example, in a data center with a PUE of 2 for each Watt consumed by the IT equipment and additional Watt is consumed by all the other infrastructure pieces required to keep the data center operational.
-Supporting equipment includes, but is not limited to, chillers, power distribution, ventilation, and transformers.
+$$\textrm{PUE} = \frac{\textrm{DC's total power consumption}}{\textrm{Power consumed by computing equipment}}$$
+
+Hence, the PUE gives an indication of the data centers ``power overhead''.
+For example, in a data center with a PUE of 2 for each Watt consumed by the IT equipment an additional Watt is consumed by all the supporting infrastructure.
+As mentioned in the previous section,
+such additional equipment includes, chillers, power distribution lines, ventilation, and transformers.
 
 Modern data centers, applying and combining best practices to reduce the extraneous consumption,
 boast PUEs of 1.05, i.e., very close to the optimal value~\cite{cloud-factories, economist2011social-desert}.
@@ -268,298 +273,75 @@ it only tells a part of the entire story.
 While the PUE tells how much power is consumed by non-IT equipment within the data center,
 it tells nothing about the operating efficiency of the essential IT equipment, i.e.,
 the networking switches, servers, and disks.
-That is, a data center with a close to ideal PUE of 1.05 can still be wholly inefficient because most of its computational resources are powered on but are performing very little useful work.
+That is, a data center with an almost ideal PUE of 1.05 can still be wholly inefficient because most of its computational resources are powered on without performing any useful work.
 
-The problem is variously know as overprovisioning or under-utilization and is pervasive in the industry.
-Studies show that servers sometimes have a utilization as low as 10\%~\cite{barroso2007case, barroso2009datacenter, cloud-factories}.
-The reasons for overprovisioning and/or underutilization are manifold.
+\subsection{Low Overall Utilization}
 
-\begin{itemize}
-\item cheap clean power renders energy efficiency moot
-\end{itemize}
+The PUE is a convenient metric to quickly asses the energy efficiency of data centers.
+However, as we already mentioned towards the end of the last section,
+even a data center with a perfect PUE of 1.0 can still waste a lot of energy.
+Not so much in the auxilliary infrastructure, but in the actual IT resources themselves.
 
-\subsection{Research Cluster Trace Analysis}
-
-Our research groups owns, operates, and uses a small cluster of 50 blade servers~\todo{Find out exact server model}.
-Each machine has two 4-core Intel Xeon E5405 CPUs, 8~GiB of memory, two network interfaces, and a single HDD.
-The idle power consumption for a single server,
-as reported by the power distribution unit~(PDU),
-is approximately 120-130~Watt.
-
-For a single day, the cluster's baseline power consumption is \(150\,\textrm{kWh}\);
-50 servers consuming \(125\,\textrm{Watt}\) for 24 hours.
-The power consumed during an whole year, roughly \(55\,\textrm{MWh}\),
-is equivalent to the consumption of about 16 average German households during the same period~\footnote{http://shrinkthatfootprint.com/average-household-electricity-consumption}.
-The German Federal Statistical Office reported the average energy price for industrial consumers in the second half of 2013~\footnote{\url{https://www.destatis.de/DE/Publikationen/Thematisch/Preise/Energiepreise/EnergyPriceTrendsPDF_5619002.pdf?__blob=publicationFile}} with \(12.73\,\textrm{Cents/kWh}\).
-Using this energy price as our basis,
-it costs \(19.10\,\textrm{EUR}\) per day to keep the servers always-on.
-%% (125*24*50)/1000.*0.1273
-Over its entire life span of 4.5 years the total server energy cost was at least \(30,000\,\textrm{EUR}\),
-%% 6*30.5*24*125*50/1000.*(9.93+10.58+11.21+11.39+11.45+11.69+12.78+12.73+12.73)/100.+4*30.5*24*125*50/1000.*10.07/100.
-based on the historic prices as reported by the German Federal Statistical Office.
-The total energy to operate the cluster is of course higher,
-as focusing only on the servers ignores auxiliary power consumers,
-such as, for example, the network switches and the cooling infrastructure.
-
-\begin{marginfigure}
-\begin{tabular}{ll}
-Period & Cents/kWh\\
-\hline
-2nd half 2009 & 10.07\\
-1st half 2010 & 9.93\\
-2nd half 2010 & 10.58\\
-1st half 2011 & 11.21\\
-2nd half 2011 & 11.39\\
-1st half 2012 & 11.45\\
-2nd half 2012 & 11.69\\
-1st half 2013 & 12.78\\
-2nd half 2013 & 12.73\\
-\end{tabular}
-\caption{Average industrial energy prices (including excise duties, excluding VAT).}
-\end{marginfigure}
-
-%% Energy price
-%% https://www.destatis.de/DE/Publikationen/Thematisch/Preise/Energiepreise/EnergyPriceTrendsPDF_5619002.pdf?__blob=publicationFile
-%% http://www.spiegel.de/international/germany/high-costs-and-errors-of-german-transition-to-renewable-energy-a-920288-2.html
-%%  http://epp.eurostat.ec.europa.eu/portal/page/portal/energy/data/main_tables
-
-% Calculating the overall energy price paid by consumers,
-% be they private or industrial,
-% is complicated by the various fees, levies, and taxes imposed on the market price.
-% The European Commission maintains and publishes energy prices for the various member states,
-% but the quoted prices are net prices, i.e.,
-% excluding fees, levies, and taxes~\footnote{\url{http://epp.eurostat.ec.europa.eu/portal/page/portal/energy/data/main_tables}}.
-
-According to an analysis by \citealp[pg. 72]{barroso2009datacenter}~\cite{barroso2009datacenter},
-the server power only accounts for 3--11\% of the total data center operating cost.
-From a budgetary standpoint, the server energy costs may not worry the individual data center operator.
-However, from the EPA report on Server and Data Center Energy Efficiency~\cite{epa-datacenter-report} we also know that the total energy consumption for this kind of ``server room''-sized cluster was on the order of 10 billion ($10^{12}$) kWh for the US alone in 2006.
-That overall consumption of small scale clusters will only have grown since then,
-making their aggregate consumption an even more worthwhile target for optimization.
-At the scale of billions of kilowatt hours, reducing the consumption only by a few percent,
-let alone 85\% as in the case of our small research cluster,
-will save millions of dollars in electricity cost and reduce CO2 emissions at the same time.
-
-\newthought{To determine the cluster usage statistics} we analyzed machine reservation information maintained as entries in a shared Google Calendar.
-Our research group coordinates access to the cluster machines using \emph{advisory locks}.
-Even though the locks are advisory, i.e., a user can still log in and start processes without creating a calendar entry first,
-users have an incentive to be honest about their intended machine usage.
-If user A accesses a machine without making a calendar entry,
-he/she runs the risk of disturbing user B's measurements.
-User B properly made a reservation for exclusive access,
-after user A started using the machine.
-Hence, even if user A does not require exclusive access to the machines,
-it is still common practice to make reservations to prevent interference. 
-An alternative might be two kinds of locks: exclusive and shared usage locks,
-reminiscent of reader and writer locks in shared memory systems.
-
-\begin{marginfigure}
-  \includegraphics[width=1.2in]{figs/google-calendar}
-  \caption{Screenshot showing machine reservations as entries in a shared Google Calendar.}
-  \label{fig:intro:reservation-calendar}
-\end{marginfigure}
-
-The shared calendar approach has some key benefits:
-it is easy to create new and view existing reservations.
-The user only needs a web browser, which means it is cross-platform and no tools must be installed on a user's machine.
-Once a reservation is made, the user has guaranteed access to the resources.
-One common complain about batch queuing systems is the lack of control over when exactly jobs are run and results can be expected.
-With explicit reservations, it is the user's responsibility to reserve resources long enough such that he can finish his tasks within the allocated time.
-
-If the number of users grows further, and contention issues arise,
-we might eventually switch to a proper cluster manager and/or batch queuing system, for example, LSF.
-So far, the group felt this was unnecessary.
-
-When talking about usage and utilization we must be aware that the data actually only represents \emph{resource reservations}.
-We do not have any information about the actual CPU, memory, network, or disk utilization for the reserved time periods.
-It is still instructive to analyze the reservation data,
-as it yields information on the time periods the servers were not used at all.
-While we do not have any information concerning actual usage during for the reserved time periods,
-there is no doubt that for time periods without any reservation,
-the corresponding server was unused.
-Hence, utilization or usage in the context of our analysis refers to the time frames for which machine reservations exist.
-
-The data set consists of about 4100 reservations, starting from late 2009 up to the present day,
-representing about 4.5 years of data.
-Figure~\ref{fig:intro:reservation-calendar} shows a screenshot clip from the Google Calendar to coordinate access.
-Each reservation contains four basic pieces of information:
-(a)~the start time, (b)~end time, (c)~user, and (d)~the machines.
-In Figure~\ref{fig:intro:reservation-calendar}, for example,
-user ``lenar'' reserves machines ``stream26--28'' from 09:30 to 13:30.
-Based on those four items, we can perform a number of interesting analyses.
-
-First we determine the overall \emph{cluster usage}.
-As discussed earlier, we refrain from calling it cluster utilization because we only have access to the reservation data.
-The actual utilization of individual resources such as disk, network, and CPU, is unknown to us.
-We calculate the cluster usage as the fraction of reserved machine time and available machine time.
-
-$$\textrm{cluster usage} = \frac{\textrm{reserved machine time}}{\textrm{available machine time}}$$
-
-We decided to plot the cluster usage on a weekly basis for the entire trace period.
-A week-by-week breakdown gives us good compromise between granularity and the resulting number of data points.
-Figure~\ref{fig:intro:usage-per-week} shows the usage over time for the 228 week-long observation period.
-While the overall usage is low with 15.09\%,
-this falls squarely into the range of published utilization statistics from other sources, for example,
-\citeauthor{barroso2009datacenter}~\cite{barroso2009datacenter},
-\citeauthor{cloud-factories}~\cite{cloud-factories}, and \citeauthor{birke2012data}~\cite{birke2012data}.
-Considering that the usage statistic is an upper bound on the utilization, i.e.,
-actual utilization is most likely well below 15\%,
-our cluster's utilization is at the lower end of the IT industry's average.
-
-%% Peaks correspond to project/paper deadlines.
-The brief periods, sometimes only a single week,
-where usage peaks at 40\% or more,
-coincide with EU project or paper deadlines,
-when people have to run lots of last minute experiments or prepare project demonstrators.
-We confirmed this by talking to the persons responsible for the majority of the reservations during those periods and cross-referencing with our group's internal ``deadline calendar''.
-For example, in early 2010, when usage peaked at close to 100\%,
-a fellow PhD student used the cluster to participate in the yearly TeraSort competition~\footnote{\url{http://sortbenchmark.org/}}.
-
-\begin{figure}
-  \includegraphics{figs/intro/usage-per-week}
-  \caption{Weekly utilization for the entire trace period.
-  Long stretches of low utilization are interspersed with brief periods of heightened utilization.
-  The overall utilization is at 15.09\%.}
-  \label{fig:intro:usage-per-week}
-\end{figure}
-
-We also looked at number of servers and the time periods that people reserve machines for.
-Figure~\ref{fig:intro:reservation-size-and-length} plots the result as two bar graphs.
-For typical reservation sizes there is a cluster from a single machine up to 11 machines,
-with further peaks at 21, 31, 41, and 50 servers.
-The popularity of single machines can be explained by people debugging code or doing interactive development within the environment their code will eventually run in.
-Reserving smaller numbers of machines is also easier than booking the entire cluster,
-which explains the popularity of reservation sizes of up to and including 11 machines.
-In fact, 53.6\% of the reservations are for 11 or fewer servers.
- 
-The peaks at 21, 31, and 41 server are best explained by people's laziness:
-typing ``10--20'' requires fewer mental cycles than ``10--19'',
-the probably intended alternative for reserving exactly ten machines.
-The human bias to favor exact multiples and ``round numbers'' was previously speculated on by \citealp[p. 10, sec. 3.2.3]{reiss2012trace}~\cite{reiss2012trace} in the context of task sizes for map-reduce computations.
+According to \citeauthor{hamilton2009cooperative} the single biggest energy consumer,
+among the IT resources within a data center,
+is the server with about 60\%~\cite{hamilton2009cooperative}.
+This means that improving the energy efficiency of the server is key to an overall energy efficient data center.
+Unfortunately, servers have traditionally had a bad energy efficiency especially at low utilization levels.
+Figure~\ref{fig:intro:load-vs-efficiency} plots the energy consumed by three different servers against their load level.
+At 0\% load, the server is completely idle, whereas at 100\% load it is completly utilized.
+The solid lines indicate how the servers' energy consumption changes as their load increases.
+The relationship between load and energy is typically linear,
+although the graphs also shows a hypothetical blue curve with a sub-linear relationship.
+In principle, a linear increase in energy consumption with the load is expected and acceptable.
 
 \begin{figure*}
-  \includegraphics{figs/intro/reservation-size}
-  \includegraphics{figs/intro/reservation-length}
+  \includegraphics{figs/intro/load-vs-efficiency}
   \caption{.}
-  \label{fig:intro:reservation-size-and-length}
+  \label{fig:intro:load-vs-efficiency}
 \end{figure*}
 
-Turning to the time periods shows that 22\% of reservations are for periods of one hour.
-The most likely explanation is that one hour is the default length when creating a new calendar entry within Google Calendar.
-Even if users only require access to the machines for a shorted time frame,
-they probably are too lazy to decrease the reservation length,
-especially if resource contention is low.
-Noteworthy are the 5\% reservation for time periods of up to 15 minutes (leftmost bar):
-recently, people have started to automatically reserve resources to run continuous integration tests.
-As these reservations are scripted,
-it is easier to specify intervals that are not multiples of one hour.
-Another effect of the Google Calendar interface is the lack of reservations between 1--15 and 31--44 minutes,
-including hourly offsets, e.g., 1:15, 2:15, 1:45, 2:45, and so on.
-Changing the duration of a Google Calendar entry via the browser interface happens in 30 minute steps.
-That is, adjusting the reservation to last for 1.5 hours instead of 1 hour is easily done by pointing, clicking, and dragging.
-But setting an entry to 1 hour and 15 minutes would require more steps,
-possibly involving the keyboard,
-which is just too much inconvenience.
+The drawback of current servers is their high basline power draw at very low utilization levels.
+In 2007, when Google published this data,
+a typical server consumed 50\% of peak power at 0\% utilization.
+For example, a standard server might consume $300\,\textrm{W}$ at 100\% utilization and half of that,
+$150\,\textrm{W}$, at 0\% load.
+The high baseline consumption is compounded by the fact that the typical operation region of a server within Google's data centers is between 10-40\%.
+Figure~\ref{fig:intro:google-server-utilization} shows the distribution of load levels among 5000 servers at Google.
+This underutilization is not just a phenomenon at Google but a systemic problem withtin the entire IT industry~\cite{cloud-factories}.
 
-%% Why is it interesting so see how long machines are typically idle for?
 \begin{figure}
-  \includegraphics{figs/intro/inter-reservation-times}
-  \caption{Distribution of gap times between successive reservations.}
-  \label{fig:intro:inter-reservation-times}
+  \includegraphics[width=\columnwidth]{figs/intro/google-server-utilization}
+  \caption{Average CPU utilization for 5000 Google servers as originally reported in \citealt{barroso2009datacenter}.}
+  \label{fig:intro:google-server-utilization}
 \end{figure}
 
-Another metric one might be interested in is how much time typically passes between two successive uses of a single machine.
-Put differently, this is the expected time for which servers could be transitioned into low power sleep states.
-Figure~\ref{fig:intro:inter-reservation-times} shows a histogram of the data with hour-long intervals, i.e.,
-the first bar includes reservations with a gap of 0 up to 59 minutes,
-the second bar of 60--119 minutes, and so on.
-We make a number of interesting observations:
-first, most reservations, about 20 percent,
-happen within less than one hour of each other, i.e.,
-servers are unused for less than one hour between two successive reservations.
-In fact, 12.3 percent of the reservations are back-to-back without any spare time in between.
-We also find, that servers are idle for up to 24 hours in 85.3 percent of the cases,
-with a marked peak for the 23 hours up to 23 hours, 59 minutes range.
+The observation of chronic underutilization and low efficiency at typical operating regions has resulted in the call for \emph{power proportional computing}~\cite{barroso2007case}.
+Google is also a pioneer in this area,
+but we have not found publicly available numbers on the power proportionality of their current servers.
+%% the 30\% is from the reviews of one of our papers ...
+It was hinted to us, in private communcation,
+that a peak power draw of around 30\% at 0\% load is reasonable.
 
-It turns out that a single user is responsible for most of the reservations in this particular bin.
-As mentioned earlier, people have started using the cluster to run daily automated integration tests.
-Those tests last less than an hour and are executed daily.
-Hence the peak for inter-reservation times falling into the \([23,24)\) hours interval.
+%% \subsection{Unequal resource utilization}
 
-We also note that the distribution of inter-reservation times has a long tail.
-While the time between server reservations is less than 24 hours for 85.3 percent of reservations,
-in 14.7 percent of the cases a machine is unused for 24 hours and longer.
-Particularly, the $95th$ percentile is $88.5\,\textrm{hours}$,
-still covered in Figure~\ref{fig:intro:inter-reservation-times}, but barely discernible.
-The $99th$ percentile is a bit more than 12 days.
-We can conclude that there is ample opportunity to exploit the power saving modes available to us,
-as the servers in our cluster are unused for hours, up to days, on end.
-
-\section{Cloud Computing}
-
-Cloud Computing heavily relies on operating system level virtualization.
-It allows to ``chop up'' powerful servers into smaller, more manageable units.
-The smaller units are rented out -- in the form of virtual machines -- to customer's big and small:
-from agile start-ups, such as SnapChat, to mature companies, such as the New York Times.
-
-The degree with which cloud computing has permeated the IT industry becomes especially visible when a large cloud computing provider fails.
-As a result of the outage, many of the relying companies with inadequate backup strategies will not be reachable anymore.
-While outages are less frequent,
-because the cloud providers have a vested business interest in making the infrastructure as reliable as possible,
-they are, at the same time, more visible as outages affect many cloud customers simultaneously.
-Also, the cloud does not relief the system designer from incorporating fault tolerance into the deployed applications.
-
-To summarize: OS-level virtualization is one of the core building blocks in modern cloud data centers.
-Virtual machines allow secure and easy sharing of monolithic physical resources by multiple parties.
-Cloud customers rent compute resources,
-delivered in the form of virtual machines,
-for indefinite periods of time.
-In Chapter~\ref{chapter:lease-times} of this thesis,
-we investigate how specifying the lease time when acquiring the resource helps to optimize the mapping of virtual to physical resources.
-In order to save energy,
-the ultimate goal is to power off servers frequently and for as long as possible.
-To which degree knowledge of the resource lease time helps with this objective,
-is discussed in Chapter~\ref{chapter:lease-times}.
-
-Among the resources rented out in cloud computing,
-some are easier to share and multiplex between different parties than others.
-For example, the CPU is very amenable to sharing and processor time-sharing has been developed early on in the computing history.
-Other resources, such as main memory, are much harder to share.
-While it is possible to switch the threads executing on a CPU millions of times per second,
-the same is not true when it comes to memory.
-Evacuating gigabtyes of memory by, for example, writing them to stable storage,
-takes on the order of seconds;
-ages in terms of unused CPU cycles.
-
-Chapter~\ref{chapter:dreamserver} describes a system which alleviates some of the paint points with multiplexing memory between multiple cloud customers.
-When persisting memory to disk to swap out idle tenants, for example,
-it is important to ensure swift reaction times when re-activating the tenant again.
-Chapter~\ref{chapter:dreamserver} presents the design, architecture, and implementation of a set of related technologies to suspend idle virtual machines while ensuring their speedy reactivation on incoming requests.
-The main papers relevant for this part of the thesis are~\cite{knauth2013fast-resume} and \cite{knauth2014dreamserver}.
-
-A related problem with virtual machines and their assignments to physical servers is the local state they leave behind.
-Virtual, just like physical machines, must store their data somewhere.
-If the infrastructure is designed with locally attached storage the state associated with the virtual machine must be moved along with the VM.
-Chapter~\ref{chapter:dsync} presents an extension to the Linux kernel to support the swift and efficient migration of block-oriented storage.
-The relevant publication for Chapter~\ref{chapter:dsync} is~\cite{knauth2013dsync}.
-
-\subsection{Low Server Utilization}
-
-low server utilization is bad for energy efficiency due to bad power proportionality
-
-\subsection{Unequal resource utilization}
-
-Talks about low server utilization usually only refers to a server's central processing unit~(CPU).
-While the CPU may be the most well-known among the resources,
-there are other resources that are also necessary for the machine to perform useful work.
-In a standard commodity server also contains disks, memory, and network interfaces.
-While it is easy and convenient to generalize from low CPU utilization to an underutilized machine,
-but in reality all components must work together to deliver results.
+\newthought{Talks about low server utilization} usually only refer to a server's central processing unit~(CPU).
+While the CPU may be the most well-known resources and, depending on the server's configuration,
+the single largest consumer of energy,
+there are others also necessary to perform useful work.
+A standard server also contains hard disks, memory, and peripheral interfaces, such as network cards.
+It is easy and convenient to generalize from low CPU utilization to an underutilized machine,
+in reality all components must work together to deliver results.
+And while the CPU may be underutilized,
+another resource may already present a serious bottleneck.
 
 A machine may have a low CPU utilization because it is being used as part of an in-memory caching system.
 Looking at the memory utilization of the very same machine we realize that the memory is in fact 100\% utilized.
-Even though the server puts very little burden on the CPU,
-the machine very much utilizes all its available memory.
+In general, it is a hard problem to achieve balanced resource utilization,
+especially in the face of changing workloads and a versatile hardware platform.
+While special-purpose systems achieve spectacular energy efficiency scores,
+see, for example, the FAWN key-value~\cite{andersen2009fawn},
+in their respective domain,
+this is hard to achieve with a generic server base.
 
 In an ideal world, all the resources a server has to offer,
 would be used equally.
@@ -568,49 +350,39 @@ A recent study by IBM~\cite{birke2012datacenters} confirms the unequal usage of 
 The authors monitored a fleet of several thousand servers across multiple data centers over a two year period.
 Even though the CPUs only show an average utilization of 18\% across all servers during the entire period,
 memory and disk show average utilization values of 78\% and 75\%, respectively.
-Focusing only on CPU utilization it may look like there is a potential to achieve a 5x improvement in utilization, i.e.,
-by consolidating the workloads on 1/5th the physical resources, increasing average utilization to 5*18\% = 90\%.
-But even in this simplistic case, regarding only the CPU, temporal changes in utilization restrict the consolidation factor to below the theoretical limit of 5x.
+Focusing only on CPU utilization it may look like there is a potential to improve the utilization by a factor of 5, i.e.,
+by consolidating the workloads on 1/5th the physical resources,
+increasing average utilization to 5*18\% = 90\%.
+But even in this simplistic case, regarding only the CPU,
+temporal changes in utilization restrict the consolidation factor to below the theoretical limit of 5x.
 The same study reports CPU utilization peaks of 50\% for some servers.
 Considering this, a consolidation factor of 2x seems more realistic:
-capacity planning must leave some headroom for sudden load peaks.
+capacity planning must leave headroom for sudden load peaks.
 The question then becomes how much headroom do we need and what kind of insurance does it buy for handling load surges.
+In some scenarios, even a single server on standby can be enough~\cite{eyal2013thinner}.
 
 % Now take into account the workload mix in a large data center,
 % with multiple tenants/customers executing a multitude of programs,
 % the problem of homogenizing the used resources becomes ever more intractable.
 
-\subsection{Predicting Application Performance}
+%% The problem is variously know as overprovisioning or under-utilization and is pervasive in the industry.
+%% Studies show that servers sometimes have a utilization as low as 10\%~\cite{barroso2007case, barroso2009datacenter, cloud-factories}.
+%% The reasons for overprovisioning and/or underutilization are manifold.
 
-Another challenging problem complicating the capacity planning and resource provisioning task is predicting the application level performance.
-The IBM study from the previous paragraph duly mentioned the absence of any performance related metrics.
-Without any metrics to determine the performance it is hard to reason about the potential, let alone the effects, of workload consolidation.
-As with the overall server utilization,
-applications have different demands when it comes to individual resources.
-Some applications lends themselves more easily to consolidation than others.
-For example, I/O-heavy applications are well suited to run alongside compute-intensive applications.
-However, co-locating two I/O-intensive applications will likely decrease the performance of both applications due to interference.
+%% \begin{itemize}
+%% \item cheap clean power renders energy efficiency moot
+%% \end{itemize}
 
-Even though interference between applications running on the same CPU core may be minimal,
-when it comes to contention on disk accesses,
-the situation is typically much worse.
-Assuming that two servers with a disk I/O utilization of 50\% can be ``merged'' without any adverse effects on performance is naive.
-Non-linearities in the way workloads interact and interfere with each other,
-paint a much more complex picture than simply adding up utilization percentages.
-Any sensible consolidation system must also monitor and asses application level performance.
+\newthought{An interesting theoretical question} to ask is whether energy efficiency in the IT industry would still be a concern if a cheap and clean power source existed.
+With the direct economic incentive gone to use minimize electricity use,
+the only remaining issue is the infrastructure cost to provide sufficient cooling.
+While we cannot give a definitive answer to this what-if question,
+the availability of cheap and clean energy would likely shift the focus from energy efficiency to more pressing issues.
 
-Just one more aspect to consider when talking about workload consolidation are long-tailed distributions.
-As with any empirically collected metric the performance related measurements form a distribution.
-One such important metric in distributed systems is latency, i.e.,
-how fast does a response to the client's request arrive.
-Talking about average response latency may be an indicator of the system's performance,
-but typically we are also interested in the 90th, 95th, and 99th percentile latency.
-While consolidation may only marginally change the average latency,
-the tail latencies may be see a much larger change~\cite{dean2013tail}.
-As service level agreements are often specified with respect to latencies for the $n$th percentile,
-a change in the distributions tail is much more significant.
+\input{ch1_trace.tex}
+\input{ch1_virtualization.tex}
 
-\subsection{Power Saving Techniques}
+\section{Power Saving Techniques}
 
 We will discuss some relevant techniques for saving energy in the following sections.
 
@@ -733,144 +505,79 @@ while consuming 1.75~W under full load.
 That is, the baseline consumption is equivalent to 80\% of the peak,
 clearly far from power-proportional.
 
+\subsection{Predicting Application Performance}
+
+Another challenging problem complicating the capacity planning and resource provisioning task is predicting the application level performance.
+The IBM study from the previous paragraph duly mentioned the absence of any performance related metrics.
+Without any metrics to determine the performance it is hard to reason about the potential, let alone the effects, of workload consolidation.
+As with the overall server utilization,
+applications have different demands when it comes to individual resources.
+Some applications lends themselves more easily to consolidation than others.
+For example, I/O-heavy applications are well suited to run alongside compute-intensive applications.
+However, co-locating two I/O-intensive applications will likely decrease the performance of both applications due to interference.
+
+Even though interference between applications running on the same CPU core may be minimal,
+when it comes to contention on disk accesses,
+the situation is typically much worse.
+Assuming that two servers with a disk I/O utilization of 50\% can be ``merged'' without any adverse effects on performance is naive.
+Non-linearities in the way workloads interact and interfere with each other,
+paint a much more complex picture than simply adding up utilization percentages.
+Any sensible consolidation system must also monitor and asses application level performance.
+
+Just one more aspect to consider when talking about workload consolidation are long-tailed distributions.
+As with any empirically collected metric the performance related measurements form a distribution.
+One such important metric in distributed systems is latency, i.e.,
+how fast does a response to the client's request arrive.
+Talking about average response latency may be an indicator of the system's performance,
+but typically we are also interested in the 90th, 95th, and 99th percentile latency.
+While consolidation may only marginally change the average latency,
+the tail latencies may be see a much larger change~\cite{dean2013tail}.
+As service level agreements are often specified with respect to latencies for the $n$th percentile,
+a change in the distributions tail is much more significant.
+
 %http://www.anandtech.com/show/6326/additional-details-on-microns-ddr3lrs-ddr4rs-and-other-memory
 %http://www.micron.com/products/dram/ddr3-sdram#fullPart&236=3&173=2
 %http://www.samsung.com/global/business/semiconductor/file/product/mobile_tcsr_rev0-2.pdf
 %http://www.anandtech.com/show/6297/iphone-5-memory-size-and-speed-revealed-1gb-lpddr21066
 %http://news.cnet.com/8301-1001_3-57465460-92/micron-to-buy-major-apple-supplier-elpida-takes-on-samsung/
 
-\section{Virtualization}
+\section{Contributions}
 
-\subsection{Virtual Machine Migration}
+To summarize: OS-level virtualization is one of the core building blocks in modern cloud data centers.
+Virtual machines allow secure and easy sharing of monolithic physical resources by multiple parties.
+Cloud customers rent compute resources,
+delivered in the form of virtual machines,
+for indefinite periods of time.
+In Chapter~\ref{chapter:lease-times} of this thesis,
+we investigate how specifying the lease time when acquiring the resource helps to optimize the mapping of virtual to physical resources.
+In order to save energy,
+the ultimate goal is to power off servers frequently and for as long as possible.
+To which degree knowledge of the resource lease time helps with this objective,
+is discussed in Chapter~\ref{chapter:lease-times}.
 
-Virtual machine technology is a fundamental technology in modern day corporate and data center computing environments.
-In this work, virtualization refers to the ability to create and run operating-system level virtual machines,
-instead of, for example, language level VMs such as the Java Virtual Machine~(JVM).
-A virtual machine allows to run multiple full-fledged operating systems multiplexed on a single physical machine.
-Because the VM provides a layer of indirection between the real and virtualized hardware,
-VMs can be conveniently moved between physical machines, for example, to perform hardware upgrades.
-This, and other use cases of virtualization are succinctly summarized by \citet{vogels2008beyond}.
+Among the resources rented out in cloud computing,
+some are easier to share and multiplex between different parties than others.
+For example, the CPU is very amenable to sharing and processor time-sharing has been developed early on in the computing history.
+Other resources, such as main memory, are much harder to share.
+While it is possible to switch the threads executing on a CPU millions of times per second,
+the same is not true when it comes to memory.
+Evacuating gigabtyes of memory by, for example, writing them to stable storage,
+takes on the order of seconds;
+ages in terms of unused CPU cycles.
 
-Solutions for virtualizing the x86 architecture became available and started to gain traction during the early 2000s.
-Since then, researchers have been busy finding new and interesting applications for the technology.
-One of the earliest works in this direction deals with the seamless migration of ``capsules''~\cite{sapuntzakis2002optimizing}.
-Users can switch locations, for example, moving between home and office,
-while their personal capsule moves with them.
-Independent of the users physical location,
-their virtual workspace will follow them to provide a consistent experience.
-To make the migration of capsules practical, \citet{sapuntzakis2002optimizing} utilized many of the ideas used routinely in practice now, i.e.,
-memory ballooning, compressing memory pages for transfer, copy-on-write disks, and demand page fetching.
+Chapter~\ref{chapter:dreamserver} describes a system which alleviates some of the paint points with multiplexing memory between multiple cloud customers.
+When persisting memory to disk to swap out idle tenants, for example,
+it is important to ensure swift reaction times when re-activating the tenant again.
+Chapter~\ref{chapter:dreamserver} presents the design, architecture, and implementation of a set of related technologies to suspend idle virtual machines while ensuring their speedy reactivation on incoming requests.
+The main papers relevant for this part of the thesis are~\cite{knauth2013fast-resume} and \cite{knauth2014dreamserver}.
 
-Soon, other virtualization products became available~\cite{barham2003xen} and showed the viability of migrating a running VM instance~\cite{clark2005livemigration}.
-While the capsules where suspended during migration,
-\emph{live migration} aims to move with minimal service downtime,
-sometimes as low as a few hundred milliseconds for amenable workloads.
+A related problem with virtual machines and their assignments to physical servers is the local state they leave behind.
+Virtual, just like physical machines, must store their data somewhere.
+If the infrastructure is designed with locally attached storage the state associated with the virtual machine must be moved along with the VM.
+Chapter~\ref{chapter:dsync} presents an extension to the Linux kernel to support the swift and efficient migration of block-oriented storage.
+The relevant publication for Chapter~\ref{chapter:dsync} is~\cite{knauth2013dsync}.
 
-Since then, numerous works have taken up the idea and enhanced the basic technique in various ways:
-for example, to reduce the volume of data transferred during migration,
-compression can be used~\cite{jin2009adaptive, svard2011evaluation}.
-Others have proposed to replace the original \emph{pre-copy} live migration strategy by a \emph{post-copy} approach~\cite{hines2009post, hirofuchi2010enabling}.
-During pre-copy migration,
-the virtual machine's state is copied to the destination in rounds.
-This is necessary, because the VM continues to run on the source while the migration is in process.
-In the course of its normal operation,
-the VM will update memory pages that have already been transferred to the destination,
-invalidating the destination's copy of the page.
-To synchronize the source with the destination,
-the migration algorithm must track the page modifications at the source.
-During the next round, all the pages which have been updated during the last round,
-must be copied again.
-To make sure the migration finished eventually,
-the number of possible rounds is bounded.
-During the last round, the VM is paused, the remaining pages transferred,
-and execution resumed at the destination.
-
-\begin{figure}
-  \includegraphics{figs/pre-copy-migration}
-  \caption{Pre-copy migration algorithm}
-  \label{fig:pre-copy-migration}
-\end{figure}
-
-Post-copy migration proposes to switch execution immediately to the destination and transfer data on-demand.
-Whenever the VM accesses not-yet-copied state,
-it is briefly paused while the missing state is fetched from the source.
-The benefit is that each page is copied exactly once,
-reducing the overall data volume to the theoretical minimum.
-However, the frequent short interruptions, due to fetching state from the source,
-reduce the VM's performance on the destination host initially.
-
-A third alternative, besides pre- and post-copy, is replay-based migration~\cite{liu2009trace}.
-The source creates a consistent checkpoint of the VM and traces modification events.
-At the destination, the checkpoint and event trace are combined to re-create the VM's state.
-Multiple rounds of tracing and replay may be necessary before the state on the source and destination converge,
-as is the case with pre-copy migration.
-Trace-based migration reduces the overall transfer volume because traces capture high-level events instead of their low-level manifestation in memory.
-The downside is the overhead imposed by tracing relevant system-level events,
-which for the workloads considered in the study was acceptable according to the authors.
-
-%% textwidth in cm: \printinunitsof{in}\prntlen{\textwidth}
-
-%% although the time depends on the \emph{dirty rate}, i.e.,
-%% the rate at which processes within the VM cause memory writes.
-
-Irrespective of how migration is implemented in a specific hypervisor,
-researchers have used migration as a mechanism for solving various related problems:
-for example, to resolve hot spots that may occur when over-committing resources~\cite{wood2007black}.
-As one use case of virtualization is to consolidate services that previously were running on individual servers,
-it is tempting push this idea further and run more VMs than is strictly allowed by the hardware resources.
-The underlying assumption is that the individual VMs rarely use their resources simultaneously.
-Because the aggregated resource share is larger than what the physical machine can actually provide,
-it becomes a \emph{hot spot}.
-By migrating VMs to less loaded servers, the hot spot is resolved.
-
-\newthought{VM migration between data centers} is even more challenging.
-Because the network topology changes, i.e., the source and target network are separate IP subnets,
-another layer of indirection for referring to the VM is required, e.g., a domain name.
-Further adaptations are necessary because with the source and destination host in different data centers,
-the migration can no longer rely on shared storage.
-Whereas previously only the guest's memory state had to be transferred,
-now the persistent storage must be moved too.
-The migration overhead can be reduced by eliminating redundancy~\cite{wood2011cloudnet},
-exploiting similarity between VMs when migrating entire virtual clusters~\cite{riteau2011shrinker},
-while seamless network connectivity is provided by virtual private networks.
-
-%% how many reservations back to back? r1.end == r2.begin?
-%% r1.begin - r2.end < 1 hour? <= 24 hours? > 24 hours (long tail)?
-
-%% \cite{wood2011cloudnet} migrating virtual machines between data centers connected via wide area networks.
-%% Besides dealing with the ``state problem'' also proposes a solution regarding a seamless network connectivity.
-
-%% \cite{haselhorst2011efficient} migrating storage and memory state.
-
-%% \cite{riteau2011shrinker} optimizes the migration of a virtual machine cluster over wide area networks.
-
-%% \cite{jin2009adaptive} use adaptive, varying with similarity, memory
-%% compression to reduce the migration data volume.
-
-%% \cite{svard2011evaluation} use delta compression, only transmit
-%% differences between consecutive transfer rounds instead of whole pages.
-
-%% \cite{voorsluys2009cost} reporting experimental results for live migration of three-tiered web service.
-%% Observed multi-second unavailability of the service.
-
-%% \cite{hines2009post} replaced pre-copy live migration with post-copy live migration.
-%% Post-copy transfers execution to the destination very early in the migration process.
-%% Missing pages are copied from source on-demand and in the background terminate migration eventually.
-
-%% \cite{hirofuchi2010enabling} describes a post-copy live migration implementation on qemu/kvm.
-
-%% \cite{checconi2010real} investigating live migration in the context of soft real time environments.
-%% Migration must finish until a certain point in time.
-%% Resources must be reserved prior to the migration to meet the deadline.
-
-%% \cite{akoush2010predicting} modeling of live migration performance.
-%% Link rate and page dirty rate are the two major factor impacting migration behavior.
-
-%% \cite{breitgand10cost} metrics other than the total migration duration are important too, i.e.,
-%% want to minimize SLA violations for the applications running inside the VM.
-%% Proposes cost model and algorithms to ensure SLA during migration.
-
-\section{Clarification of Contributions}
+\subsection{Clarification of Contributions}
 
 The remainder of the thesis often uses the plural personal pronoun ``we'' when describing certain actions and observations.
 To avoid confusion about the exact nature of my contributions,
