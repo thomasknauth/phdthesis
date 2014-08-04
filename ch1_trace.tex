@@ -1,10 +1,12 @@
 \section{Research Cluster Trace Analysis}
 
-Our research groups owns, operates, and uses a small cluster of 50 blade servers~\todo{Find out exact server model}.
-Each machine has two 4-core Intel Xeon E5405 CPUs, 8~GiB of memory, two network interfaces, and a single HDD.
+During the course of our work,
+we naturally asked ourselves how well we ourselves were doing in terms of energy efficiency.
+Our research group owns, operates, and uses a small cluster of 50 blade servers.
+Each machine has two 4-core Intel Xeon E5405 CPUs, $8\,\textrm{GiB}$ of memory, two network interfaces, and a single HDD.
 The idle power consumption for a single server,
 as reported by the power distribution unit~(PDU),
-is approximately 120-130~Watt.
+is approximately $120-130\,\textrm{Watt}$.
 
 For a single day, the cluster's baseline power consumption is \(150\,\textrm{kWh}\);
 50 servers consuming \(125\,\textrm{Watt}\) for 24 hours.
@@ -212,5 +214,10 @@ in 14.7 percent of the cases a machine is unused for 24 hours and longer.
 Particularly, the $95th$ percentile is $88.5\,\textrm{hours}$,
 still covered in Figure~\ref{fig:intro:inter-reservation-times}, but barely discernible.
 The $99th$ percentile is a bit more than 12 days.
-We can conclude that there is ample opportunity to exploit the power saving modes available to us,
-as the servers in our cluster are unused for hours, up to days, on end.
+
+\newthought{Based on the analysis} we conclude that there is ample opportunity to exploit existing coarse grain power saving modes,
+for example, suspend-to-disk or suspend-to-memory, available to us.
+As the servers in our cluster are unused for hours, up to days, on end,
+it is acceptable to have delays on the order of a few seconds to transition into or out of an energy saving mode.
+One solution to transparently activate the servers when accessed over the network was developed as part of this thesis and will be presented later on.
+
