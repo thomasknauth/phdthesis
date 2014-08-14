@@ -22,15 +22,28 @@ people started to worry about all the megawatts consumed by these outsized IT fa
 or at least pave the way towards greater energy efficiency in the future.
 In particular, we make the following contributions:
 
-\section{Contributions}
+\section{Overview}
 
-\begin{enumerate}
-\item In the Chapter on ``\nameref{chapter:lease-times}''
-we investigate how specifying the lease time when acquiring the resource helps to optimize the mapping of virtual to physical resources.
-In order to save energy,
+\newthought{The second Chapter} presents a brief history of energy efficiency and virtualization within the context of modern day computing.
+Energy efficiency has received a lot of interest in the research community and the wider public in the last couple of years.
+While energy efficiency has been a concern for embedded and portable computing devices for some time,
+the focus on energy efficiency within the IT industry as a whole is more recent.
+With more and more facets of our daily lives depending on and utilizing interconnected devices,
+warehouse-sized facilities are required to store and process all this digital data.
+Chapter 2 introduces the factors governing energy efficiency of modern day data centers,
+as well as highlighting the role that virtualization plays in this.
+
+\newthought{The third Chapter} on ``\nameref{chapter:lease-times}''
+looks at the benefits of specifying the lease time upfront when requesting virtual machines in a cloud environment.
+Typically, the cloud customer requests computing resources from the cloud provider in the form of readily sized CPU, memory, and disk configurations.
+What the cloud provider does not know, however,
+is the time frame for during which the customer intends to use the resources.
+In this work, we investigate if and how much specifying the lease time helps the cloud provider to optimize the mapping of virtual to physical resources.
+We are particularly interested in the effect of how co-locating VMs with similar remaining lease times reduces the number of powered up physical machines.
+The conserve energy,
 the ultimate goal is to power off servers frequently and for as long as possible.
-To which degree knowledge of the resource lease time helps with this objective,
-is the discussed in this chapter.
+To which degree prior knowledge of VM lease times helps with this,
+is the focus of this chapter.
 
 %% Among the resources rented out in cloud computing,
 %% some are easier to share and multiplex between different parties than others.
@@ -42,19 +55,46 @@ is the discussed in this chapter.
 %% takes on the order of seconds;
 %% ages in terms of unused CPU cycles.
 
-\item In the Chapter ``\nameref{chapter:dsync}'',
-a related problem with virtual machines and their assignments to physical servers is the local state they leave behind.
-Virtual, just like physical machines, must store their data somewhere.
-If the infrastructure is designed with locally attached storage the state associated with the virtual machine must be moved along with the VM.
-We present an extension to the Linux kernel to support the swift and efficient migration of block-oriented storage.
+\newthought{The fourth Chapter} on ``\nameref{chapter:dsync}'' presents a solution to periodically synchronizing block-level data.
+Asynchronous updating of large block-wise data occurs, for example,
+in virtualized environments without shared storage.
+Migrating a VM between servers must not only copy the VM's in-memory state,
+but also the persistently stored on-disk data.
+If an old version of the VM's disk exists at the migration destination,
+the data transfer volume can be reduced by only copying updates from the source to the destination.
+Schemes to identify the differences on-demand incur a high overhead and require reading the entire input.
+An alternative is to actively track the changes,
+and record which data blocks have been updated since the last synchronization.
+We present an extension to the Linux kernel to do this tracking generically at the block device layer.
+This chapter presents the design of our kernel extension,
+as well as an extensive evaluation with alternatives to asynchronously update block-oriented storage devices.
 
-\item In the Chapter ``\nameref{chapter:dreamserver}'',
-we describe a system which alleviates some of the paint points with multiplexing memory between multiple cloud customers.
-When persisting memory to disk to swap out idle tenants, for example,
-it is important to ensure swift reaction times when re-activating the tenant again.
-We present the design, architecture, and implementation of a set of related technologies to suspend idle virtual machines while ensuring their speedy reactivation on incoming requests.
-%% The main papers relevant for this part of the thesis are~\cite{knauth2013fast-resume} and \cite{knauth2014dreamserver}.
-\end{enumerate}
+\newthought{The fifth Chapter} on ``\nameref{chapter:dreamserver}''
+describes a system to automatically suspend and resume virtual machines based on their communication pattern.
+Idle virtual machines, those not having received or sent any data over the network,
+are suspended to make room for other, active VMs.
+For many workloads, memory is the first resource to become a bottleneck,
+illustrated by the low average CPU utilization in cloud environments.
+The automatic swapping out of VMs is combined with a fast restore mechanism:
+when an incoming request is destined for a suspended VM,
+we must ensure that the VM is swiftly re-instantiated.
+This is done by optimizing the VM resume process in several ways.
+
+In addition to the swift re-activation of VMs,
+we also present a novel way to detect idleness and activity at the network layer.
+Our first, and traditional solution,
+to detect incoming traffic was an application layer proxy.
+By interposing between the client and the backend server,
+every request between client and server passes through the proxy.
+Our alternative solution utilizes Software Defined Networking.
+Chapter 5 gives a detailed description of the architecture, the optimizations, and an evaluation.
+
+Our conjecture is, that explicitly suspending unused VM instances,
+allows to better reuse memory and multiplex a larger number of VM instances on a given set of servers.
+This, in turn, reduces the overall number of required servers,
+reducing the overall energy consumption and related costs.
+
+\newthought{The sixth Chapter} summarizes the topics discussed in the previous chapters and gives a short outlook on future developments and possible extensions.
 
 \subsection{Clarification of Contributions}
 
