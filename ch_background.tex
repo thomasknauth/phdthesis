@@ -1,16 +1,5 @@
 \chapter{Background and State of the Art}
 
-This thesis presents work done at the confluence of two established topics in the area of systems engineering,
-a sub-field within the more practical realms of computer science.
-\emph{Hardware virtualization}, the first of the two topics,
-became mainstream in the early 2000s when solutions to virtualize the ubiquitous x86 instruction set started to be widely available.
-It has since moved on to become an established functionality being routinely used by small businesses and warehouse-sized computing installations alike.
-The second topic, \emph{energy}, started to receive attention in the first half of the 2000s,
-but really took off in the second half.
-As the demand for compute and storage capacity continued to grow,
-so did the size and dimensions of data centers being built;
-to the effect that people started to worry about all the megawatts consumed by these warehouse-sized facilities.
-
 \newthought{A natural question to ask} is when did energy become a concern?
 This can be answered by looking at the reasons why people worry about the energy consumed by computing devices.
 For mobile computing systems, such as sensors, mobile phones, and laptops,
@@ -387,17 +376,18 @@ We will discuss some relevant techniques for saving energy in the following sect
 
 \subsection{Active versus Idle Low Power Modes}
 
-While unequal resource usage occurs across a large fleet of servers and applications,
-it can also be a characteristic of a single application.
-Google, also working intensely on becoming more energy efficient,
-reported that straightforward low-power idle modes do not work for them~\cite{meisner2011power}.
-
-The two possible modes for saving power on servers are \emph{active} and \emph{idle} low power modes.
-While active low power modes allow the component, whether an entire server or only part of thereof,
-to perform useful work, an idle low power mode means that no useful work can be accomplished.
-Active low power modes offer a middle ground between saving energy and still being able to perform work while in this mode.
-Idle low power modes may reduce the energy consumption even more,
-it is not possible to do any work while in this mode though.
+In terms of energy efficiency, we can distinguish between two fundamental device operating modes:
+\emph{active} and \emph{idle}.
+An active state allows the device to perform useful work,
+although possibly at a reduced rate,
+if it is a low power active state.
+An idle state, on the other hand,
+characterizes a state in which the device cannot perform any useful work.
+Hence, it only makes sense to have low-power idle states,
+because nobody is interested in a fully powered device which cannot perform any useful work.
+Low-power idle modes typically save more energy than active low-power states,
+due to the complete seizure of work.
+This comes at the expense of longer transition times until actual work can resume again.
 
 For example, using the suspend-to-memory functionality of modern servers,
 transitions the server from an active full power mode into an idle low power mode.
@@ -415,22 +405,34 @@ while other components are not designed to operate at different activity levels.
 The question of whether active or idle power modes can be applied boils down to how fast the system/component can transition between the full power and low power states.
 Suspending a physical server takes on the order of a few seconds,
 as does resuming the server.
-Because suspending can usually no be interrupted,
+Because suspending cannot usually be interrupted,
 the minimum delay once a suspend was initiated is a few seconds.
 If the services running on that server have to guarantee latencies in the millisecond range,
-resume delays of multiple seconds are unacceptable.
+transitions on the order of multiple seconds preclude the use of these full-system idle states.
 
-In general, for every device that offers power saving modes there is a trade-off between the \emph{transition time}, \emph{energy savings}, and \emph{reduced performance}.
-As pointed out by \citeauthor{meisner2011power}, the application of certain power saving modes my be prohibited by unacceptably high transition times.
-In the case of Google's web search, the trade-off between energy savings gained by full-system idle power modes are ``not enticing'' with respect to the impact they have on the request latency.
+\citeauthor{meisner2009powernap}~\cite{meisner2009powernap} investigated what characteristics full-system active and idle states should have as well as their transition times.
+They argue for a simplified solution space when it comes to energy saving modes.
+Instead of having multiple active and idle low-power modes with different performance, energy consumption, and transitioning time tradeoffs,
+one full-system idle and one full-system active state are sufficient.
+The only remaining challenge is to engineer the system in such a way that it allows to transition between the two modes fast enough to be useful.
 
-\newthought{This study based on Google's workloads} is in direct contrast to earlier work by the same authors,
-where they proposed to focus on fast transitions between full-system idle and active full power modes~\cite{meisner2009powernap}.
-Argueably, the earlier study used different workloads,
-but the overall message was to ease power management by only having two modes and a quick transition between them:
-one full-power active mode and a low power idle modes which consumes as little power as possible.
-The authors show, using theoretical analysis and simulations,
-that quickly transitioning between the two modes is sufficient to achieve significant energy savings.
+% While unequal resource usage occurs across a large fleet of servers and applications,
+% it can also be a characteristic of a single application.
+% Google, also working intensely on becoming more energy efficient,
+% reported that straightforward low-power idle modes do not work for them~\cite{meisner2011power}.
+% In general, for every device that offers power saving modes there is a trade-off between the \emph{transition time}, \emph{energy savings}, and \emph{reduced performance}.
+
+In later work, trying to apply the same principles to request-parallel workloads within Google,
+the authors concluded that the application of existing full-system idle power modes is ``not enticing'' with respect to the impact they have on the request latency.
+The transition times between existing power saving modes,
+in contrast to the theoretical results from their earlier work,
+have unacceptably high transition times~\cite{meisner2011power}.
+Full-system low-power modes are especially challenging for multi-core systems where, for example,
+all cores must be unused before the entire CPU can be turned off.
+In their third and last work, \citeauthor{meisner2012dreamweaver} proposed a system design and scheduling algorithm to better align the idle periods of each core while bounding the maximum request delay at the same time~\cite{meisner2012dreamweaver}.
+The underlying principle is well known:
+request batching to artifically create periods of high activity,
+interspersed with periods of zero activity.
 
 \subsection{Component-wise Energy Savings}
 

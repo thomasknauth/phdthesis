@@ -196,14 +196,14 @@ similar approaches based on consolidation have been pursued for clusters of desk
 As the PC is now a pervasive tool in offices of enterprises, government agencies, and universities,
 there is a potential to power off machines when they are not used, i.e., over night.
 While leaving the desktop machines powered on over night may, at least partly,
-is an issue of habit and workplace culture,
-having an unobtrusive and automated system that switches idle desktops off is enticing~\cite{agarwal2010sleepserver, bila2010case, bila2012jettison}.
+be an issue of habit and workplace culture,
+having an unobtrusive and automated power management is preferable.
 
-As opposed to the data center, full-system low-power idles modes are very well applicable to reduce the power consumption of a desktop cluster.
-Idle intervals last on the order of minutes, e.g., lunch break, to hours, e.g., over night,
-unlike inside data centers where inactivity intervals are in the sub-second range.
-The general idea is to consolidate virtualize each desktop machine,
-such that the system can be moved from the desktop to a centralized server using standard VM migration functionality~\cite{bila2012jettison, bila2010case}.
+As opposed to the data center, where stringent request latency requirements prevent the use of coarse grained full-system low-power idles modes,
+they are very well applicable within a cluster of desktop machines.
+Idle intervals last on the order of minutes, e.g., lunch break, to hours, e.g., over night.
+One typical approach is to virtualize the desktop and use existing VM migration to consolidate idle desktop VMs~\cite{bila2012jettison}.
+
 Forgoing virtualization, alternative solutions propose to create a minimal proxy for each desktop~\cite{agarwal2010sleepserver}.
 The proxy consumes up significantly fewer resources than a fully virtualized desktop,
 while its main job is to maintain the network presence of the original desktop.
@@ -211,6 +211,11 @@ The proxy participates in basic network protocols such as ARP,
 extending the periods during which the desktop is turned off.
 Whenever the proxy cannot handle a request,
 it wakes up the desktop and forwards the network packets such that the desktop can process them.
+Previous proposals included making network card more intelligent such that they can handle packets without waking up the host~\cite{agarwal2009somniloquy}.
+The drawback of this approach is it reliance on custom hardware,
+which does not yet exist.
+Moving state and computation onto the network card also does not solve the problem of reintegrating the state,
+when the host is finally woken up again.
 
 For small to medium sized enterprises with a few hundred desktops,
 the savings due to energy costs can easily reach a few thousand USD/EUR.
