@@ -57,25 +57,44 @@ Providing sufficient cooling just for the CPU presents a design limit as well.
 To guide the design process of cooling solutions,
 chip manufacturers specify a metric called \emph{thermal design power}~(TDP) for each processor.
 The TDP describes how much energy the processor may dissipate under maximum load.
-While many factors play determine the TDP,
-the means of cost efficiently removing the heat provides an upper limit on it.
+While many factors determine a processor's TDP,
+the requirement to cost efficiently remove the excess heat bounds the it.
 To provide a reference point:
 %% http://wccftech.com/intel-haswell-ep-xeon-e5-v3-processor-pictured-compatible-lga20113-socket/
-modern server-class processors, for example, Intel's Xeon E5, have a maximal TDP of $160\,\textrm{W}$,
+a modern server-class processor, for example, Intel's Xeon E5, has a maximal TDP of $160\,\textrm{W}$,
 %% http://en.wikipedia.org/wiki/List_of_Intel_Core_i7_microprocessors#.22Haswell-ULX.22_.28SiP.2C_dual-core.2C_22_nm.29
-while mobile processors, for example, Intel's Haswell Core i7 series have a TDP as low as $11.5\,\textrm{W}$.
+while mobile processors, for example, Intel's Haswell Core i7 series, have a TDP as low as $11.5\,\textrm{W}$.
 
 Improvements in the area of chip-level power consumption are largely driven by reducing the dimensions and operating voltage of the billions of transistors comprising a modern CPU.
 For the purpose of this thesis,
 we acknowledge that there exists a large body of work on the next generation of transistors and their characteristics,
 but this is not the focus of our research.
-Ideally, improvements in energy efficiency comping from the underlying electronics circuits simply contribute to the savings we are able to achieve.
-In analogy to Moore's Law, there also exists \emph{Koomey's Law},
-which states that the energy efficiency of integrated circuits also doubles roughly every 18 months~\cite{koomey2011implications},
-i.e., at the same pace as Moore's Law forecasts the doubling of transistors per unit area.
-In the worst case, changes in the energy efficiency and operating modes of CPUs,
-and electronic circuits in general,
-may force us to re-evaluate our findings.
+Ideally, improvements in energy efficiency coming from the underlying electronics contribute to the savings we are able to achieve by other means,
+for example, better virtual machine scheduling.
+
+\newthought{As a last aside} on electronic circuitry and energy we want to mention \emph{Koomey's Law}.
+In analogy to Moore's Law,
+which forecasts a doubling transistor count per unit area every 18 months,
+Koomey's Law can be seen as the energy equivalent to it.
+Koomey's Law states that the energy efficiency of integrated circuits doubles roughly every 18 months~\cite{koomey2011implications}, i.e.,
+almost at the same pace as Moore's Law.
+As with any such ``law'' describing the evolution of man-made artifacts,
+it remains to be seen how long they remain valid.
+Moore's Law has been holding up for the last 40 years,
+but the real laws of physics will eventually put an end to it.
+Similarly, there have also been consideration about the hard physical limits with respect to the minimum amount of energy required for a computation.
+We shall not digress further here,
+but the interested reader may want to read up on \emph{Landauer's principle}~\cite{landauer1961irreversibility}.
+
+\newthought{To summarize the first brief} look at topic of energy consumption:
+energy has always been a concern for mobile computing devices due to their limited battery capacity.
+But energy consumption has also been a factor when designing CPUs for stationary desktop and server machines.
+The excess heat, due to the operation of millions of transistors,
+must be transferred away from the CPU and dissipated to the environment.
+What is comparatively easy to do for a single CPU,
+becomes more involved at the scale of thousands of CPUs and servers within an entire data center.
+Before we turn to the topic of energy efficiency within data centers,
+we will look at the more general relationship between energy and power.
 
 \subsection{Energy vs. Power}
 
