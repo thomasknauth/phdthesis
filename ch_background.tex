@@ -79,14 +79,14 @@ Koomey's Law can be seen as the energy equivalent to it.
 Koomey's Law states that the energy efficiency of integrated circuits doubles roughly every 18 months~\cite{koomey2011implications}, i.e.,
 almost at the same pace as Moore's Law.
 As with any such ``law'' describing the evolution of man-made artifacts,
+especially an exponential growth curve,
 it remains to be seen how long they remain valid.
-Moore's Law has been holding up for the last 40 years,
-but the real laws of physics will eventually put an end to it.
-Similarly, there have also been consideration about the hard physical limits with respect to the minimum amount of energy required for a computation.
-We shall not digress further here,
-but the interested reader may want to read up on \emph{Landauer's principle}~\cite{landauer1961irreversibility}.
+Moore's prediction proved valid for the past 40 years,
+but the actual laws of physics will eventually provide a hard limit.
+Similarly, there have also been considerations about the hard physical limits with respect to the minimum amount of energy required for a computation.
+We shall not digress further here and instead refer the interested reader to the literature on \emph{Landauer's principle}~\cite{landauer1961irreversibility}.
 
-\newthought{To summarize the first brief} look at topic of energy consumption:
+\newthought{To summarize} the first brief look at the topic of energy consumption:
 energy has always been a concern for mobile computing devices due to their limited battery capacity.
 But energy consumption has also been a factor when designing CPUs for stationary desktop and server machines.
 The excess heat, due to the operation of millions of transistors,
@@ -100,16 +100,23 @@ we will look at the more general relationship between energy and power.
 
 When talking about energy efficient computing,
 it is important to understand the fundamental relationship between \emph{energy} and \emph{power}.
-Temporarily reducing the energy consumption of a computing system,
+Reducing the energy consumption of a (computing) system,
+even temporarily,
 may or may not reduce the overall power consumption.
 The relationship between energy and power is as follows:
 In physics, power refers to the rate of doing work, i.e.,
 it measures the energy consumed per unit of time.
-Thus, the notion of reducing the power consumption by reducing the energy consumption only holds
-if the duration for which energy is consumed is not prolonged disproportionally at the same time.
+In mathematical terms, if we have a function $e(t)$ that describes the amount of energy expended at every point in time,
+than power is the integral of this function.
+Thus, while reducing the power consumption requires to reduce the energy consumption,
+not every energy reduction translates into power savings.
+After all, we do not simply operate the (computing) machinery without a purpose,
+but aim to achieve something, like completing a complex computational task.
+Spending less energy, may prolong the task's completion disproportionally,
+effectively leading to an overall increased power consumption.
 
 This is easily demonstrated by an example.
-Assume that our imaginary machine consumes $100\,\textrm{Watt}$ while performing a complex computing task.
+Assume that an imaginary computing device consumes $100\,\textrm{Watt}$ while performing some computing task.
 It takes the machine 1 hour to finish the task,
 after which it will have consumed $100\,\textrm{Watt} * 1\,\textrm{hour} = 100\,\textrm{Watt hours}$ of power.
 Now assume further that the machine offers two computing modes:
@@ -121,19 +128,19 @@ Cutting the energy consumption by 50\%, from $100\,\textrm{Watt}$ to $50\,\textr
 we might assume that the performance is also reduced to 50\%.
 In this scenario, the energy efficiency has not changed at all,
 because the same computing task now takes \emph{longer}, 2 hours in total.
-Overall, the compute task still consumes $50\,\textrm{Watt} * 2\,\textrm{hours} = 100\,\textrm{Watt hours}$, i.e.,
-although we reduced the machine's consumed energy,
-the overall power consumed to complete the task remained constant.
+Overall, the compute task still consumes $50\,\textrm{Watt} * 2\,\textrm{hours} = 100\,\textrm{Watt hours}$.
+Although this reduces the machine's energy consumption,
+the overall power consumption to complete the task remains constant.
 
 \newthought{In general, coming up with} accurate power/performance models is complicated,
 see, for example, \citeauthor{mesa-martinez2007power}~\cite{mesa-martinez2007power},
-and the models typically do not have a reveal a simple linear relationship between power and performance as we assumed in our example.
+and the models typically do not have a simple linear relationship between power and performance as we assumed in our example.
 Especially, the models do not reveal what is called \emph{power proportionality}.
 With perfect power proportionality,
-a CPU would consume $0\,\textrm{Watt}$ at 0\% utilization and maximum TDP at 100\% utilization,
-with linearly interpolated values in between.
+a device consumes $0\,\textrm{Watt}$ at 0\% utilization and maximum power at 100\% utilization,
+with linearly increasing values in between.
 One reason, why real-world circuits are not perfectly power proportional is that their energy consumption typically consists of a \emph{static} and \emph{dynamic} component.
-As the terms static and dynamic already suggest,
+As the terms imply,
 the static energy consumption is constant over time, and, in particular,
 independent of any energy saving modes.
 The dynamic part, varies over time and is influenced, among other things,
@@ -144,12 +151,12 @@ by available energy saving modes and the device's actual utilization.
 
 Let us revise the previous example in the light of static and dynamic energy components.
 Assume that $20\,\textrm{Watt}$ out of the total $100\,\textrm{Watt}$ are attributable to the machine's static energy.
-Further assume that the machine's performance changes linearly with the machine's dynamic energy.
+Further assume that the machine's performance changes linearly with its dynamic energy.
 That is, in its high performance mode the dynamic energy is $80\,\textrm{Watt}$,
-while only in its energy saving mode only $30\,\textrm{Watt}$ are due to the dynamic energy.
+while in its energy saving mode only $30\,\textrm{Watt}$ are due to the dynamic energy.
 The energy saving mode thus only has 3/8ths the performance of the high performance mode.
 Calculating the total power to compute our imaginary task,
-$50\,\textrm{W} * 2\,\textrm{hours} * 8/3 = XX\,\textrm{Watt hours}$,
+$50\,\textrm{W} * 2\,\textrm{hours} * 8/3 = 267\,\textrm{Watt hours}$,
 we see that blindly enabling our machine's energy saving mode actually \emph{increases} the overall power consumption.
 
 %% self similarity at different levels
@@ -158,6 +165,9 @@ Modern CPUs, for example, have multiple energy and performance modes.
 Typical measures to reduce the CPU's energy consumption is deactivating clock signals, reducing supply voltage and/or frequency, and deactivating caches.
 There is also a dependency between when certain measures are applicable.
 For example, deactivating the CPU caches is only possible once all cores sharing those caches have been switched into a low energy mode.
+In contrast to the idealized linear power-performance function used as an example at the beginning,
+practical energy-performance functions are more likely step-wise,
+contributing to the non-power-proportionality of computing devices.
 
 This hierarchical dependency of components is also present at the server and rack level.
 While it is possible to power down individual components inside a server, for example,
@@ -167,12 +177,27 @@ The same reasoning applies at the rack level:
 equipment shared between servers within a rack, for example, network switches and fans,
 can only be turned off after all servers within the rack have been turned off.
 
-\subsection{How to measure energy efficiency?}
+\newthought{In summary} when thinking about energy efficiency it is insufficient to consider energy in isolation.
+Blindly reducing the consumed energy may actually lead to an overall \emph{increased} power consumption,
+as the decrease in energy typically entails a decrease in performance.
+One idea that often pops up in this space is to employ low-power \emph{wimpy machines} instead of full-power \emph{brawny machines}~\cite{holzle2010brawny}.
+While it is true that wimpy machines consume less energy,
+especially at low utilization levels,
+than brawny servers, the question is whether the wimpy server provide sufficient performance when needed.
+For tasks requiring primarily sequential processing power,
+wimpy machines will have a \emph{higher} overall power consumption,
+because they achieve lower energy consumption by sacrificing sequential processing speed.
+A compute intensive task takes longer to complete on a wimpy server,
+analogous to the example brought forward earlier.
+This bring us directly to the related problem of pervasively low average utilization within data centers.
 
-Constant baseline consumption and variable offset.
-can optimize operations per Joule
-lower consumption is not necessarily more efficient, cite FAWN, energy efficient key-value store, race to idle paper
+%% \subsection{How to measure energy efficiency?}
 
+%% Constant baseline consumption and variable offset.
+%% can optimize operations per Joule
+%% lower consumption is not necessarily more efficient, cite FAWN, energy efficient key-value store, race to idle paper
+
+\begin{comment}
 \subsection{Data Center Design}
 
 Building a new data center is no sorcery, but designers can instead draw upon years of experience.
@@ -282,24 +307,27 @@ While the PUE tells how much power is consumed by non-IT equipment within the da
 it tells nothing about the operating efficiency of the essential IT equipment, i.e.,
 the networking switches, servers, and disks.
 That is, a data center with an almost ideal PUE of 1.05 can still be wholly inefficient because most of its computational resources are powered on without performing any useful work.
+\end{comment}
 
 \subsection{Low Overall Utilization}
 
-The PUE is a convenient metric to quickly asses the energy efficiency of data centers.
-However, as we already mentioned towards the end of the last section,
-even a data center with a perfect PUE of 1.0 can still waste a lot of energy.
-Not so much in the auxilliary infrastructure, but in the actual IT resources themselves.
+%% The PUE is a convenient metric to quickly asses the energy efficiency of data centers.
+%% However, as we already mentioned towards the end of the last section,
+%% even a data center with a perfect PUE of 1.0 can still waste a lot of energy.
+%% Not so much in the auxilliary infrastructure, but in the actual IT resources themselves.
 
 According to \citeauthor{hamilton2009cooperative} the single biggest energy consumer,
 among the IT resources within a data center,
-is the server with about 60\%~\cite{hamilton2009cooperative}.
-This means that improving the energy efficiency of the server is key to an overall energy efficient data center.
-Unfortunately, servers have traditionally had a bad energy efficiency especially at low utilization levels.
+are the servers which account for about 60\% of the overall consumption~\cite{hamilton2009cooperative}.
+This means that the energy efficiency of the servers is key to an overall energy efficient data center.
+Unfortunately, servers traditionally exhibit low energy efficiency at low utilization levels typically seen in data center.
 Figure~\ref{fig:intro:load-vs-efficiency} plots the energy consumed by three different servers against their load level.
-At 0\% load, the server is completely idle, whereas at 100\% load it is completly utilized.
+A load of 0\% means the server is completely idle,
+whereas at 100\% load it is fully utilized.
 The solid lines indicate how the servers' energy consumption changes as their load increases.
 The relationship between load and energy is typically linear,
-although the graphs also shows a hypothetical blue curve with a sub-linear relationship.
+as illustrated by the solid red and green lines,
+although the figure also shows a hypothetical blue curve with a convex profile.
 In principle, a linear increase in energy consumption with the load is expected and acceptable.
 
 \begin{figure*}
@@ -310,7 +338,7 @@ In principle, a linear increase in energy consumption with the load is expected 
 
 The drawback of current servers is their high basline power draw at very low utilization levels.
 In 2007, when Google published this data,
-a typical server consumed 50\% of peak power at 0\% utilization.
+a typical server consumed 50\% of peak power at 0\% utilization (cf. red line in Figure~\ref{fig:intro:load-vs-efficiency}).
 For example, a standard server might consume $300\,\textrm{W}$ at 100\% utilization and half of that,
 $150\,\textrm{W}$, at 0\% load.
 The high baseline consumption is compounded by the fact that the typical operation region of a server within Google's data centers is between 10-40\%.
@@ -382,46 +410,60 @@ In some scenarios, even a single server on standby can be enough~\cite{eyal2013t
 %% \end{itemize}
 
 \newthought{An interesting theoretical question} to ask is whether energy efficiency in the IT industry would still be a concern if a cheap and clean power source existed.
-With the direct economic incentive gone to use minimize electricity use,
+With the direct economic incentive gone to minimize electricity use,
 the only remaining issue is the infrastructure cost to provide sufficient cooling.
 While we cannot give a definitive answer to this what-if question,
-the availability of cheap and clean energy would likely shift the focus from energy efficiency to more pressing issues.
+the availability of cheap and clean energy would likely make energy efficiency a non-issue for data center operators.
 
-\input{ch_background_trace.tex}
+\newthought{In the course of our work} we were also curious how our research group was doing in terms of energy efficiency and server utilization.
+To this end, we analyzed four years data regarding the usage of our 50 server cluster.
+Although we are not a operating an internet-scale data center or cloud,
+the analysis still shows that even in this arguably much more forgiving and constrained environment,
+energy efficiency is something that is often overlooked.
+Before presenting the energy efficiency analysis for our cluster in the next chapter,
+we present a number of previously published techniques and approaches to increase the energy efficiency of computing systems.
 
 \section{Power Saving Techniques}
 
-We will discuss some relevant techniques for saving energy in the following sections.
+Now that we have identified the server as a worthwhile optimization target to increase the energy efficiency,
+we continue by presenting previous work in the area of energy efficient computing.
 
 \subsection{Active versus Idle Low Power Modes}
 
-In terms of energy efficiency, we can distinguish between two fundamental device operating modes:
-\emph{active} and \emph{idle}.
+In terms of energy efficiency,
+two fundamental device operating modes exist:
+an \emph{active} and \emph{idle} operating mode.
 An active state allows the device to perform useful work,
 although possibly at a reduced rate,
 if it is a low power active state.
 An idle state, on the other hand,
-characterizes a state in which the device cannot perform any useful work.
-Hence, it only makes sense to have low-power idle states,
-because nobody is interested in a fully powered device which cannot perform any useful work.
-Low-power idle modes typically save more energy than active low-power states,
-due to the complete seizure of work.
-This comes at the expense of longer transition times until actual work can resume again.
+characterizes a state in which the device cannot perform any work.
+Hence, three sensible states exist: full-power active, low-power active, and low-power idle.
+This is also the order from highest consuming state to lowest.
+Low-power idle states achieve higher energy savings compared to low-power active states due to the complete seizure of work.
+However, this comes at the expense of longer transition times until work can be resumed again.
+While the low-power active mode continues to get work done,
+although at a lower rate,
+an idle device must first be reactivated,
+incurring a delay.
 
-For example, using the suspend-to-memory functionality of modern servers,
-transitions the server from an active full power mode into an idle low power mode.
-While the server is suspended, it cannot perform any useful work, e.g.,
+\newthought{To give an example}, consider the suspend-to-memory functionality of modern servers.
+A suspend-to-memory transitions the server from an active full-power mode into an idle low-power mode.
+Only the network card and main memory continue to be supplied with power,
+while all other components are off.
+Because the CPU is off, the server cannot perform any work, e.g.,
 answer requests coming in over the network.
-At the same time, its power consumption is reduced from more than 100~W, depending on configuration,
-to 10--20~W, a significant reduction.
-Active low power modes include, for example, the possibility to dynamically adapt the processor's frequency.
+At the same time, the server's power consumption is reduced from more than $100\,\textrm{Watt}$, depending on configuration,
+to $10-20\,\textrm{Watt}$, a significant reduction.
+
+An active low-power mode example is the ability to dynamically adapt the processor's frequency.
 In times of low demand, the frequency can be varied in fixed, discrete steps.
 This technique is know as dynamic voltage frequency scaling~(DVFS).
 However, DVFS only reduces the power consumption by tens of Watts.
 Also, the savings are limited to a single server component, the CPU,
 while other components are not designed to operate at different activity levels.
 
-The question of whether active or idle power modes can be applied boils down to how fast the system/component can transition between the full power and low power states.
+The question of whether active or idle power modes can be applied boils down to how fast the system/component can transition between the full-power and low-power states.
 Suspending a physical server takes on the order of a few seconds,
 as does resuming the server.
 Because suspending cannot usually be interrupted,
@@ -453,10 +495,17 @@ The underlying principle is well known:
 request batching to artifically create periods of high activity,
 interspersed with periods of zero activity.
 
+\newthought{While full system idle modes} may be unattractive for request-parallel workloads as encountered by Google,
+they may still be applicable in different circumstances.
+In the Chapter ``\nameref{chapter:lease-times}'' we will investigate how to exploit full system idle modes for cloud workloads.
+Instead of a large collection of computers serving concurrent requests,
+cloud workloads consist of scheduling requests for relatively long-lived virtual machine instances.
+Optimizing the assignment of virtual to physical machines can have a profound impact on the number of required active physical servers.
+
 \subsection{Component-wise Energy Savings}
 
 Besides research into full-system low-power modes the same concept is of course applicable to individual components within the server.
-The most prominent components to consider here are CPU, memory, disks, and network cards.
+The most prominent server components to consider here are CPU, memory, disks, and network cards.
 
 Processors, for example, have supported multiple power modes starting from as early as 486 Intel models~\footnote{\url{http://www.hardwaresecrets.com/article/Everything-You-Need-to-Know-About-the-CPU-C-States-Power-Saving-Modes/611}}.
 By progressively lowering the frequency, reducing the supply voltage,
@@ -542,6 +591,7 @@ while consuming 1.75~W under full load.
 That is, the baseline consumption is equivalent to 80\% of the peak,
 clearly far from power-proportional.
 
+\begin{comment}
 \subsection{Predicting Application Performance}
 
 Another challenging problem complicating the capacity planning and resource provisioning task is predicting the application level performance.
@@ -570,12 +620,13 @@ but typically we are also interested in the 90th, 95th, and 99th percentile late
 While consolidation may only marginally change the average latency,
 the tail latencies may be see a much larger change~\cite{dean2013tail}.
 As service level agreements are often specified with respect to latencies for the $n$th percentile,
-a change in the distributions tail is much more significant.
+a change in the distribution's tail must be checked to not lead to spurious SLA violations.
 
 %http://www.anandtech.com/show/6326/additional-details-on-microns-ddr3lrs-ddr4rs-and-other-memory
 %http://www.micron.com/products/dram/ddr3-sdram#fullPart&236=3&173=2
 %http://www.samsung.com/global/business/semiconductor/file/product/mobile_tcsr_rev0-2.pdf
 %http://www.anandtech.com/show/6297/iphone-5-memory-size-and-speed-revealed-1gb-lpddr21066
 %http://news.cnet.com/8301-1001_3-57465460-92/micron-to-buy-major-apple-supplier-elpida-takes-on-samsung/
+\end{comment}
 
 \input{ch_background_virtualization.tex}

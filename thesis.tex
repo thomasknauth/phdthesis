@@ -51,8 +51,7 @@
 
 %%\title{Energy-Conscious Scheduling within Virtualized Data Centers}
 %%\title{Techniques for Improving the Energy Efficiency in Virtualized Data Centers}
-\title{VMs, Storage, and Energy:
-In Search of a Convincing Unifying Topic.}
+\title{In Search of a Grand Unifying Topic}
 \date{July 2013}
 \author{Thomas Knauth}
 
@@ -67,9 +66,15 @@ In Search of a Convincing Unifying Topic.}
 %% \newenvironment{marginfigure}[0]{\begin{figure}}{\end{figure}}
 
 \maketitle
+
+\chapter*{Acknowledgements}
+
+I thank \ldots
+
 \tableofcontents
 
-\input{ch1.tex}
+\input{ch_intro.tex}
+\input{ch_background.tex}
 
 %% \chapter{VM-enabled Elasticity}
 
@@ -78,6 +83,8 @@ In Search of a Convincing Unifying Topic.}
 %% \input{../cloud2011/eval.tex}
 %% \input{../cloud2011/relwork.tex}
 %% \input{../cloud2011/conclusion.tex}
+
+\input{ch_clustertrace.tex}
 
 \chapter{Online Scheduling with Known Resource Lease Times}
 \label{chapter:lease-times}
@@ -103,32 +110,10 @@ New related work:
 \input{ch_lease_rwork.tex}
 \input{ch_lease_conclusion.tex}
 
-% \input{../ieee-cloud2012/relwork.tex}
-% \input{../ieee-cloud2012/conclusion.tex}
-
-% \input{../cloudcom2012/intro.tex}
-% \input{../cloudcom2012/problem.tex}
-% \input{../cloudcom2012/scheduler.tex}
-% \input{../cloudcom2012/eval.tex}
-% \input{../cloudcom2012/relwork.tex}
-% \input{../cloudcom2012/conclusion.tex}
-
 \input{ch_dsync.tex}
-
-% \input{../devicemapper/tex/lisa2013/intro.tex}
-% \input{../devicemapper/tex/lisa2013/problem.tex}
-% \input{../devicemapper/tex/lisa2013/implementation.tex}
-% \input{../devicemapper/tex/lisa2013/eval.tex}
-% \input{../devicemapper/tex/lisa2013/relwork.tex}
-% \input{../devicemapper/tex/lisa2013/conclusion.tex}
 
 \chapter{On-Demand Resource Provisioning}
 \label{chapter:dreamserver}
-
-% \input{../cgc2013/main.tex}
-% \input{../cgc2013/eval.tex}
-% \input{../cgc2013/rwork.tex}
-% \input{../cgc2013/conclusion.tex}
 
 \newcommand{\sn}{DreamServer}
 \input{ch_dream_intro.tex}
@@ -137,27 +122,21 @@ New related work:
 \input{ch_dream_eval.tex}
 \input{ch_dream_rwork.tex}
 
-% \input{../dreamserver/tex/vee2014/intro.tex}
-% \input{../dreamserver/tex/vee2014/problem.tex}
-% \input{../dreamserver/tex/vee2014/arch.tex}
-% \input{../dreamserver/tex/vee2014/eval.tex}
-% \input{../dreamserver/tex/vee2014/rwork.tex}
+%% \chapter{Vee-Cycle: Recycling Old Checkpoints For Faster Migration}
 
-\chapter{Vee-Cycle: Recycling Old Checkpoints For Faster Migration}
-
-This may or may not be included in the thesis ...
+%% This may or may not be included in the thesis ...
 
 \chapter{Conclusion}
 \label{chapter:conclusion}
 
 \lipsum
 
-\appendix
-\section{Appendix Title}
+%% \appendix
+%% \section{Appendix Title}
 
-This is the text of the appendix, if you need one.
+%% This is the text of the appendix, if you need one.
 
 \bibliographystyle{plainnat}
-\bibliography{refs}    
+\bibliography{refs}
 
 \end{document}
