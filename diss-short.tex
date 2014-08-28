@@ -1,0 +1,49 @@
+\documentclass[a4paper]{article}
+
+%% \bibpunct{[}{]}{,}{a}{}{;}
+
+% force pdflatex to use A4 paper
+\setlength{\pdfpagewidth}{210mm}
+\setlength{\pdfpageheight}{297mm}
+
+%\usepackage[pdftex]{graphicx}
+%\usepackage{amsmath}
+%\usepackage{color}
+\usepackage{enumerate}
+\usepackage{listings}
+\usepackage{longtable}
+\usepackage{multicol}
+\usepackage{pgf}
+\usepackage{tikz}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{layouts}
+\usepackage{lipsum}
+\usepackage{comment}
+
+\usetikzlibrary{calc}
+\usetikzlibrary{positioning}
+\usetikzlibrary{decorations.pathreplacing,%
+  decorations.pathmorphing}
+\usetikzlibrary{shadows,backgrounds}
+\usetikzlibrary{shapes.callouts}
+\usetikzlibrary{shapes.geometric}
+\usetikzlibrary{patterns}
+
+\title{On Virtualization and Energy Efficiency in Data Centers}
+\date{July 2013}
+\author{Thomas Knauth}
+
+\begin{document}
+
+\newcommand{\high}[1]{{\color{red}#1}}
+\newcommand{\todo}[1]{\footnote{\color{red}TODO: #1}}
+
+\maketitle
+
+\tableofcontents
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}
