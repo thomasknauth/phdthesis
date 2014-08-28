@@ -1,0 +1,82 @@
+\chapter{Conclusion}
+\label{chapter:conclusion}
+
+If you have come this far, you must have either been really, really interested in the material or,
+a more likely alternative,
+you've just browsed the main content and skipped over the gory details.
+Possible avenues for future work and extensions to the existing prototypes have been discussed at the end of each chapter.
+Hence, to conclude we will only summarize the main contributions of this work again,
+but this time in the past tense.
+
+\section{Online Scheduling with Known Runtimes}
+
+Cloud computing allows those in need of IT resources to acquire and release them swiftly.
+The resources are typically delivered in the form of pre-packaged virtual machines, accessed over the internet.
+This flexibility is good for the cloud user,
+but creates tension at the provider side.
+It is unknown to the provider, for how long each resource is acquired for.
+We were curious to see if and how a priori knowledge of the resource lease time helps the cloud provider to optimize the scheduling of resources.
+
+The goal was to reduce the number of required physical machines to service a given workload.
+Knowing the lease time at the time of making the scheduling decision,
+allows the scheduler to incorporate it into its decision making process.
+The general idea is to co-locate virtual machines with coinciding termination times.
+A physical server can only be turned off once all virtual machines have expired.
+Hence, aligning the VM's termination times potentially increases the time physical servers are eligible for shutdown.
+
+Through simulations across a diverse parameter space we established that reductions in physical machine uptime of up to XX\% are possible.
+The savings depend on a wide array of parameter, such as runtime distribution, VM sizes, data center sizes, server capacity, VM purchase types, and batch requests.
+If the savings observed in our simulations would actually materialize in practice strongly depends on how close our input parameters match those of real deployments.
+As no such data is publicly available,
+we cannot make any informed statement on this topic.
+
+\section{Efficient, Periodic Block-level Synchronization}
+
+When turning off physical servers, for example, to save energy,
+one naturally loses access to the locally stored on-disk data.
+If that data is important and not accessible elsewhere, for example,
+non-replicated local state of a virtual machine,
+the data must be copied to keep it accessible while the server is off.
+
+If the transfer happens periodically,
+an old version of the data will already exist at the destination.
+The question then becomes how to identify the differences to minimize the overall volume of data to transfer.
+Schemes that rely on checksum computations to identify matching blocks at the source and destination impose an overhead that is equal to the total data size.
+If possible, we would like to avoid computing checksums by tracking modifications as they happen.
+When it is time to synchronize,
+the synchronization process is guided by the recorded modifications.
+
+With our ``dsync'' system we implemented this tracking functionality at the block-device layer.
+While some recent file systems posses similar functionality by means of differential snapshots,
+implementing it at the block device layer makes this technique independent of the file system.
+Regardless of whether a particular file system supports it out-of-the box,
+dsync brings delta snapshots to a wider audience.
+
+We implemented the modification tracking functionality as a Linux kernel module.
+The additional code is small, few hundred lines of code,
+and localized.
+Our empirical measurement with different hardware setups showed that dsync performs at least as good as its competitors.
+
+\section{On-Demand Resource Provisioning in Cloud Environments}
+
+Virtualization in cloud data centers is used to isolate customers from each other and to provide a self-contained execution environment.
+These virtual machines can be suspended,
+halting their execution and storing all their associated state on persistent storage.
+Suspending an idle VM frees up resources to be used by other, active instances.
+It can also be seen as a precursor to powering off the physical server,
+once all VMs have been either migrated away or have been suspended.
+
+Irrespective of the reason to suspend the VM,
+the goal is to maintain its network presence and have it ready for processing when needed.
+To this end, we proposed an overall architecture to monitor incoming requests,
+as well as, technology to speed up resuming the virtual machine.
+We presented two alternative architectures to detect idleness and activity at the network layer:
+our first solution is based on an application-layer HTTP proxy,
+while the second, more generic solution uses Software Defined Networking to monitor network traffic.
+
+Based on the presumed (absence of) activity, a centralized component manages the virtual machine's life cycle;
+suspending them when idle, and resuming them on renewed activity.
+To minimize the resume latency,
+we have optimized the resume implementation of the open-source machine emulator QEMU.
+Our benchmarks revealed end-to-end resume latencies for the initial request as low as 0.8 seconds in the best case.
+Depending on the application, we also observed worst case resume latencies of more than 2 seconds.
