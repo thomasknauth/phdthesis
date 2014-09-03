@@ -1,4 +1,4 @@
-\documentclass[a4paper]{article}
+\documentclass[a4paper]{scrartcl}
 
 %% \bibpunct{[}{]}{,}{a}{}{;}
 
@@ -20,6 +20,7 @@
 \usepackage{layouts}
 \usepackage{lipsum}
 \usepackage{comment}
+\usepackage[numbers]{natbib}
 
 \usetikzlibrary{calc}
 \usetikzlibrary{positioning}
@@ -31,7 +32,7 @@
 \usetikzlibrary{patterns}
 
 \title{On Virtualization and Energy Efficiency in Data Centers}
-\date{July 2013}
+\date{September 2014}
 \author{Thomas Knauth}
 
 \begin{document}
@@ -41,7 +42,332 @@
 
 \maketitle
 
-\tableofcontents
+%% \tableofcontents
+
+\section{Introduction}
+
+In times of worldwide declining energy resources and growing concerns about the environment,
+the seemingly sleek and efficient IT industry has come under intensified scrutiny.
+Modern day data centers routinely consume as much energy as a small town.
+Combined with growing energy prices it makes economic sense for the data center operator to investigate potential energy saving options.
+According to some analyses~\cite{barroso2009datacenter},
+energy accounts for up to 22\% of the total cost of ownership.
+
+One technology that has transformed the IT industry significantly in the past decade was hardware virtualization,
+especially hardware virtualization for the ubiquitous x86 instruction set architecture.
+The ability to create multiple, independent \emph{virtual machines} on a single physical machine,
+enabled many novel avenues for research and business to employ this technology~\cite{vogels2008beyond}.
+Among them, and most relevant in terms of energy efficiency,
+is the possibility to co-locate services and systems which have previously been running on distinct physical machines.
+Co-location reduces the so called \emph{server sprawl} where,
+for reasons of isolation and fear of unintented interaction,
+each service was provisioned on a separate server.
+
+This thesis presents novel techniques and approaches to improve the (energy) efficiency of computing systems enabled by hardware virtualization.
+In particular, the three main contributions are:
+
+\begin{enumerate}
+\item We investigated if and how knowledge of the resource lease time in infrastructure clouds decreases the overall number of required physical servers for a given workload.
+Optimizing the scheduling, by co-locating virtual machine instances with coinciding termination times,
+directly reduces the energy consumption because fewer physical servers are powered on.
+
+\item Our second contribution is in the area of periodic data synchronization at the block-device layer.
+When powering off servers, for example, to save energy,
+data stored on those servers becomes inaccessible.
+To keep data accessible, and for other purposes, such as periodic backups,
+copies of the data must be refreshed at certain intervals.
+Our ``dsync'' system enables an efficient synchronization by recording which blocks have been modified since the last synchronization.
+This enables efficient delta synchronization of block devices and virtual disks,
+which was previously impossible.
+
+\item DreamServer combines activity-based VM life-cycle management with optimizations to speed up virtual machine resume~\cite{knauth2013fast-resume}.
+In this sense, DreamServer realizes a truly on-demand VM provisioning system.
+Idle VM instances are suspended to free resources for other tasks and as a first step to power down the physical server.
+On renewed activity, VMs are automatically and transparently resumed.
+Clients only notice a slight increase in latency,
+when a suspended VM must be resumed on an incoming request.
+
+\end{enumerate}
+
+\noindent
+A summary of the main concepts and ideas concerning each contribution is given in the remainder of this short version of the dissertation.
+
+\pagebreak
+
+\section{Online Scheduling with Known Resource Lease Times}
+
+Cloud computing allows those in need of IT resources to acquire and release them swiftly.
+The resources are typically delivered in the form of pre-packaged virtual machines, accessed over the internet.
+This flexibility is good for the cloud user,
+but creates tension at the provider side.
+It is unknown to the provider, for how long each resource is acquired for.
+However, this knowledge is actually helpful when deciding which physical server to allocate the VM on.
+Mixing VMs running for days with VMs only running for a couple of hours,
+prevents shutting off the physical server,
+because it is never completely unused.
+The research question is if and how a priori knowledge of the resource lease time helps the cloud provider to optimize the scheduling of resources.
+
+Mixing long running and short lived virtual machines can be resolved by virtual machine migration.
+If a single VM remains and prevents the physical server from being shut down,
+the VM can be migrated to another physical server.
+While VM migration allows for a lot of flexibility,
+it also incurs costs.
+The state associated with a single VM instance is measured in multiple gigabytes for the in-memory state,
+along with potentially tens to hundreds of gigabytes for the on-disk state.
+Ideally, migrations should happen rarely or not at all.
+After all, a good initial placement decision reduces the frequency of necessary migrations.
+
+Our goal is to reduce the number of required physical machines to service a given workload.
+Knowing the lease time when making the scheduling decision,
+allows the scheduler to incorporate it into its decision making process.
+The general idea is to co-locate virtual machines with coinciding termination times.
+A physical server can only be turned off once all virtual machines have expired.
+Hence, aligning the VM's termination times potentially increases the time physical servers are eligible for shutdown.
+
+Our initial work~\cite{knauth2012timed} used a simple model capturing data center size, server capacity, lease time distribution, and the distribution's parameters.
+In our follow up work~\cite{knauth2012scheduling},
+we extended the model to make it more realistic.
+The extended model also captures requesting multiple VM instances at once (batch requests),
+different purchase types, as well as heterogeneous host and VM sizes.
+To evaluate our ideas, we built a discrete event simulator to compare different virtual machine scheduling algorithms.
+Besides our own algorithms, which use the lease time to optimize their assignment,
+we compare against established algorithms, such as, first fit and round robin.
+
+\pagebreak
+
+\subsection{Results}
+
+\begin{figure*}[t]
+  \includegraphics[width=\textwidth]{figs/lease/cgc2012_savings}
+  \caption{Average savings of S2 scheduler compared with first fit scheduler. VM/PM ratio differs between sub-plots. Results for log-normal runtime distribution are similar and omitted for brevity.}
+  \label{fig:lease:savings}
+\end{figure*}
+
+Through simulations across a diverse parameter space we established that reductions in physical machine uptime of up to XX\% are possible.
+For some parameter variation,
+Figure~\ref{fig:lease:savings} shows the average savings.
+Each bar represents the average savings over 1000 simulation runs.
+The figure varies three different parameters in total:
+(1)~mean reservation time, represented by three different colors,
+(2)~server capacity increases from left to right between the sub-plots as stated in each sub-plot's title,
+(3)~data center size, as indicated by the x-axis labels.
+The y-axis shows the savings achieved by our reservation length aware scheduler over the baseline first fit scheduler.
+
+Savings here indicate the reduction in \emph{cumulative machine uptime}~(CMU) which represent the total machine uptime for a set of servers.
+If one server is powered on for 24 hours,
+the CMU is 24; if two servers are active for 24 hours the CMU is 48.
+Further, if our custom scheduler achieves savings of 10\% compared to first fit,
+it means the CMU was reduced by 10\%.
+
+As Figure~\ref{fig:lease:savings} shows,
+the savings depend vary with the simulation parameters.
+At the lower end, savings barely accumulate 5\%,
+while in the best case scenarios, savings double to slightly more than 10\%.
+A general trend exists with savings growing as server capacity grows, i.e.,
+savings increase across the board moving from left to right between sub-plots.
+The data center size affects the savings differently depending on the average reservation length.
+For average reservation lengths of 120 minutes,
+savings increase with data center size;
+for average reservation lengths of 240 minutes the data center size seems to have little effect.
+For reservation lengths of 480 minutes,
+the savings actually decrease with increasing data center size.
+We conclude that whatever the distribution of reservation lengths turns out to be in real infrastructure clouds,
+it will significantly impact the achievable savings.
+
+As no data on the parameters used in our simulations is publicly available,
+we can only speculate.
+When such data does become accessible in the future,
+it would be interesting to re-run the simulations.
+
+
+\section{Efficient Block-Level Synchronization of Binary Data}
+
+When turning off physical servers, for example, to save energy,
+access to the locally stored on-disk data is no longer possible.
+For reasons of fault tolerance, important data is likely backed up periodically,
+hence, an older version of the same data may already exist at another location.
+To synchronize the two copies efficiently,
+the question arises how to identify the differences to minimize the overall volume of data to transfer.
+Schemes that rely on checksum computations to identify matching blocks at the source and destination impose an overhead that is equal to the total data size.
+If possible, we would like to avoid computing checksums by tracking modifications as they happen.
+When it is time to synchronize,
+the synchronization process is guided by the recorded modifications.
+
+With our ``dsync'' system we implemented this tracking functionality at the block-device layer~\cite{knauth2013dsync}.
+While some recent file systems posses similar functionality by means of differential snapshots,
+implementing it at the block device layer makes this technique independent of the file system.
+Regardless of whether a particular file system supports it out-of-the box,
+dsync enables delta snapshots for a larger number of users.
+
+\begin{figure}
+  \centering
+  \includegraphics{figs/dsync/arch}
+  \caption{Two configurations where the tracked block device is used by a virtual machine (VM). If the VM used a file of the host system as its backing store, the loopback device turns this file into a block device (right).}
+  \label{fig:dsync:arch}
+\end{figure}
+
+We implemented the modification tracking functionality as a Linux kernel module.
+The additional code is small, a few hundred lines of code,
+and localized.
+For comparison, we looked at four alternative methods to synchronize block-level data:
+(1)~\texttt{rsync}, (2)~\texttt{zfs}, (3)~\texttt{copy}, and (4)~\texttt{blockmd5sync}.
+The tools and methods present a mix of standard and widely available tools, e.g.,
+\texttt{rsync} and \texttt{copy},
+as well as more advanced technologies, e.g., \texttt{zfs},
+which are not uniformly available, but offer much of the same functionality at a different layer of abstraction.
+\texttt{blockmd5sync} is a less compute-intensive alternative to \texttt{rsync}.
+It computes block-wise checksums, hence, must read the entire input once,
+but does not try to identify shifted content.
+\texttt{rsync} is computationally complex because it computes and compares block-wise checksums for every single byte offset.
+\texttt{blockmd5sync} simply calculates checksums for non-overlapping, adjacent blocks.
+This may miss some opportunities to reduce the data volume,
+but significantly reduces the CPU overhead and overall completion time.
+
+\subsection{Results}
+
+Our empirical measurement with different hardware setups showed that dsync performs at least as good as its competitors in terms of wall-clock completion time.
+We discuss the total synchronization time for different data sizes (x-axis) and different storage media here:
+traditional spinning hard disks (Figure~\ref{fig:dsync:synctime-vs-size} left) and solid state disks (Figure~\ref{fig:dsync:synctime-vs-size} right).
+We did not plot the values for \texttt{rsync},
+because the measured synchronization times are several times higher than for the shown methods,
+which would make the graph less readable.
+The measurements are included in the thesis' full version though.
+
+For data stored on HDD, \texttt{dsync} has a similar runtime compared to \texttt{copy} and \texttt{zfs}.
+The third method, \texttt{blockmd5sync}, takes longer to complete and, at the same time,
+must read through the entire data set to compute block-wise checksums.
+Recall, that \texttt{dsync} tracks modifications and does \emph{not} require to read the entire input;
+\texttt{dsync} already knows the differences.
+While \texttt{copy} has completion times comparable with \texttt{dsync},
+it must also read and transmit the entire data set,
+which wastes local disk and network I/O resources.
+
+With data stored on SSD, the difference in completion times between the methods is more pronounced.
+\texttt{copy}, which undiscerningly reads and transmits all the data,
+takes longest to complete.
+Next is \texttt{zfs} with its built-in delta snapshot functionality.
+Last but not least, \texttt{blockmd5sync} is slightly faster than \texttt{dsync},
+but has a higher disk I/O overhead, which is not visible in this graph.
+
+In summary, \texttt{dsync} enables efficient delta synchronization at the block-device layer by tracking modified blocks.
+Compared to its alternatives, \texttt{dsync} is at least as fast,
+in terms of raw synchronization time,
+while using less disk and network I/O then the other methods except for \texttt{zfs}.
+\texttt{dsync}'s advantage over \texttt{zfs} is its wider availability,
+as \texttt{dsync} operates at the block device layer.
+
+\begin{figure*}[t]
+  \includegraphics[width=0.5\textwidth]{figs/dsync/rsync-1373558022-1375372816-synctime-vs-size-hdd-without-rsync}
+  \includegraphics[width=0.5\textwidth]{figs/dsync/rsync-1373558022-1375372816-synctime-vs-size-ssd-without-rsync}
+  \caption{Synchronization time for four different synchronization techniques.
+    Lower is better. Data on the source and target was stored on HDD (left) and SSD (right).}
+  \label{fig:dsync:synctime-vs-size}
+\end{figure*}
+
+\pagebreak
+
+\section{On-Demand Resource Provisioning}
+
+\begin{figure}
+\begin{center}
+  \includegraphics{figs/dream/arch-single-column}
+  \caption{DreamServer architecture.
+Requests pass through a proxy (1) which is aware of the on/off state of backend servers.
+If the backend server is up, the proxy forwards the request immediately (2).
+Otherwise, the proxy resumes the backend (3) and waits until the server is up again before forwarding the request (2).
+The entire process is transparent to the client.}
+  \label{fig:dream:arch}
+\end{center}
+\end{figure}
+
+Virtualization in cloud data centers is used to isolate customers from each other and to provide a self-contained execution environment.
+These virtual machines can be suspended,
+halting their execution and storing all their associated state on persistent storage.
+Suspending an idle VM frees up resources to be used by other, active instances.
+It can also be seen as a precursor to powering off the physical server,
+once all VMs have been either migrated away or have been suspended.
+
+Irrespective of the reason to suspend the VM,
+the goal is to maintain its network presence and have it ready for processing when needed.
+To this end, we proposed an overall architecture to monitor incoming requests,
+as well as, technology to speed up resuming the virtual machine.
+We presented two alternative architectures to detect idleness and activity at the network layer:
+our first solution is based on an application-layer HTTP proxy~\cite{knauth2014dreamserver},
+while the second, more generic solution uses Software Defined Networking to monitor network traffic~\cite{knauth2014sloth}.
+
+Figure~\ref{fig:dream:arch} shows a schematic of the proposed architecture.
+In this case, a reverse proxy is used to gather information about the activity of backend VMs.
+In a typical data center, multiple proxies can be used for scalability.
+Each proxy is responsible for a fixed number of backend services.
+The VMs run web services, i.e., communicate over HTTP with their clients.
+Every interaction between clients and the backend VMs passes through the proxy.
+We hook into the reverse proxy's functionality to forward requests based on the information contained within the HTTP request.
+This allows the proxy to track for each VM when it has last seen a request.
+The proxy periodically checks if the time since the last request is larger than some threshold and suspends idle VMs.
+
+Conversely, if the proxy sees a request for a currently suspended VM,
+it resumes the VM first, before forwarding the request.
+To resume a VM, its associated state must be read from disk into memory.
+Depending on the state size, it can take several seconds before the VM is ready to server requests again.
+
+\subsection{Results}
+
+\begin{figure*}
+  \includegraphics[width=0.5\textwidth]{figs/dream/20140404T103906-resumetime-bar-ssd-direct}
+  \includegraphics[width=0.5\textwidth]{figs/dream/20140404T103906-resumetime-bar-ssd-nbd}
+  \caption{Resume times for seven applications from local and remote SSD.
+Lower is better. Error bars show one standard deviation.}
+  \label{fig:dream:resumetime-bar-ssd}
+\end{figure*}
+
+Besides verifying the basic functionality,
+an important metric is the overall time it takes to answer the initial request.
+We performed measurements with different hardware setups and various server applications.
+For the hardware setups, we varied the storage medium to compare resume times from HDD and SSD.
+Further, we also experimented with local and network storage solutions.
+
+The numbers for a few of those experiments are plotted in Figure~\ref{fig:dream:resumetime-bar-ssd}.
+While the left graph shows resume times from local SSD,
+the right graph used SSDs in network storage configuration accessed over gigabit Ethernet.
+While the figure shows a comparison of three different resume implementation,
+\emph{eager}, \emph{lazy}, and \emph{hybrid}.
+
+The hybrid resume implementation is, as the name suggests, a combination of eager and lazy resume.
+During an eager resume, the VM continuous execution only after \emph{all} of its state has been read from disk back into memory.
+The resume time for an eager resume, hence, depends on the VM's state size.
+On the other hand, a lazy resume execution continuous immediately.
+If the VM accesses state not yet read from disk,
+it is done so on-demand, potentially incurring many small interruptions, akin to page faults,
+until a sufficient amount of state is present in memory again.
+Hybrid resume combines both ideas: reading a small portion of the overall state before resuming execution of the VM again,
+to minimize the number of interruptions.
+The remainder of the state is read lazily and/or in the background,
+while the VM is already executing again.
+
+To keep the discussion short,
+we only discuss the results of the best performing implementation, namely \emph{hybrid}, here.
+For a full discussion, consult the thesis' full version.
+From local SSD, it is possible to answer the initial HTTP request with a delay of less than one second for some of the applications,
+e.g., Django, Jenkins, and Rubis.
+More complex applications, most notably the Mediawiki application,
+require more than 2 seconds.
+Resuming over the network, increases the response time.
+Best case response latencies are around the one second mark (Django),
+with worst case values of slightly below 3 seconds (Mediawiki).
+
+\section{Conclusion}
+
+This thesis encompasses three main topics:
+First, we present theoretical considerations backed up by simulations regarding the utility of known reservation times in infrastructure clouds.
+We evaluated the potential to reduce the number of powered up servers,
+by exploiting a priori known reservation times.
+Second, we designed, implemented, and evaluated a tool to periodically synchronize data at the block device layer.
+The tool enables efficient synchronization of large binary data sets,
+as may occur when servers are to be powered off,
+but their local state is first to be synchronized with a remote target.
+Third, the design, architecture, implementation, and evaluation of an on-demand resource provisioning system is presented.
+This enables new operating models within cloud environments,
+where idle virtual machines are suspended and transparently reactivated on incoming requests.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
