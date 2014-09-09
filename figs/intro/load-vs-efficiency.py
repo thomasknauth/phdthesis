@@ -18,8 +18,8 @@ matplotlib.rcParams['ps.useafm'] = True
 matplotlib.rcParams['pdf.use14corefonts'] = True
 matplotlib.rcParams['text.usetex'] = True
 
-width = 3.2
-height = width/1.3
+width = 5.0
+height = 0.5*width
 
 pylab.rc("figure.subplot", left=(30/72.27)/width)
 pylab.rc("figure.subplot", right=(width-10/72.27)/width)
