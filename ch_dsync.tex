@@ -1,6 +1,10 @@
 \chapter{Efficient Block-Level Synchronization of Binary Data}
 \label{chapter:dsync}
 
+\section{Introduction}
+
+The material in this chapter originally appeared at LISA'13~\cite{knauth2013dsync}.
+
 \newcommand{\dsync}{dsync}
 
 \newthought{The efficient periodic transfer} of large binary data sets is the topic of this chapter.
@@ -362,3 +366,13 @@ and merges the information on the remote host into an identically named device.
 
 \input{ch_dsync_eval.tex}
 \input{ch_dsync_rwork.tex}
+
+\section{Summary}
+
+Recall that the overall goal is to power off unused servers to conserve energy.
+The previous chapter dealt with the ``state problem'', i.e.,
+data residing on locally attached storage becomes inaccessible when the server goes offline.
+One solution is to create copies of the data,
+but the copies have to be synchronized from time to time.
+With {\dsync} we developed a mechanism to efficiently synchronize two block devices,
+reducing the overall synchronization time, in turn enabling more frequent synchronizations.

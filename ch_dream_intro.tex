@@ -10,12 +10,14 @@ This chapter deals with the challenges of how to re-activate a dormant virtual m
 We start by introducing the need for a fast virtual machine resume mechanism and describe the challenges involved in quickly resuming VMs.
 The remaining sections present the design considerations and architecture,
 followed by empirical measurements, for example, the wall-clock time to resume a VM instance.
-We finish with related work and a clonclusion.
+We finish with related work and a conclusion.
+
+The material in this chapter originally appeared at CGC'13~\cite{knauth2013fast-resume}, SYSTOR'14~\cite{knauth2014dreamserver}, and HotSDN'14~\cite{knauth2014sloth}.
 
 \section{Introduction}
 
 \begin{marginfigure}
-  \includegraphics{figs/dream/vm-startup-latency-mock}
+  \includegraphics{figs/dream/vm-startup-latency}
   \caption{Comparison of startup latency for two popular cloud/infrastructure providers.
     The delay between requesting a virtual machine instance and being able to log in to that instance is tens of seconds up to minutes.}
   \label{fig:dream:vm-startup-latency}

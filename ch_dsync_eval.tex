@@ -89,15 +89,24 @@ While \texttt{rsync} does an excellent job at minimizing the amount of data tran
 we posit that an increase in transferred data is acceptable if it reduces the synchronization time.
 rsync was initially developed with high latency and low bandwidth links in mind.
 At least within a single data center links are low latency and high bandwidth,
-such that it is affordable to trade a slight increase in data volume for faster synchronization.
+such that it is reasonable to trade a slight increase in data volume for faster synchronization.
 Also note that the checksum computation consumes I/O and CPU resources at the source \emph{and} destination, i.e.,
 any scheme that avoids checksums will save resources twice.
 
 \begin{marginfigure}
 \includegraphics{figs/dsync/rsync-vs-blockmd5-bytes-transferred}
-\caption{message: rsync sends less data, but also requires more CPU.}
+\caption{CPU time and network traffic expended to synchronize a single $32\,\textrm{GiB}$ file with 10\% updates.
+Network measurements include TCP protocol overhead, i.e.,
+represent values reported by the \texttt{ifconfig} Linux tool.}
 \label{fig:dsync:rsync-vs-blockmd5-bytes-transferred}
 \end{marginfigure}
+
+Figure~\ref{fig:dsync:rsync-vs-blockmd5-bytes-transferred} illustrates the differences between \texttt{rsync} and \texttt{blockmd5sync} by directly comparing the CPU time and source-side transmit traffic.
+\texttt{rsync} spends more than 30 minutes of CPU time at the source to compute and match checksums,
+compared with only 6 minutes for \texttt{blockmd5sync}.
+The total amount of data transmitted from the source to the destination is $3509\,\textrm{MB}$ for \texttt{rsync} and $3469\,\textrm{MB}$ for \texttt{blockmd5sync}.
+Because the outgoing traffic is dominated by the modified blocks,
+it is almost identically for both tools -- save for slight differences in the synchronization protocol.
 
 \newthought{rsync's performance is limited} by its effort to detect shifted contents.
 If we discard this requirement,
@@ -108,7 +117,7 @@ Only for blocks with mismatching checksums does the source send the block to the
 An input of $N$ bytes, requires $\lceil{N/B}\rceil$ checksums to be computed at the source and target.
 For example, if the block size $B$ is 4~KiB, our algorithm splits a 32~GiB input into  $(32*2^{30}/4*2^{10})=8*2^{20}$ blocks and computes as many checksums.
 
-We implemented this lightweight rsync alternative as a mix of Python and bash scripts.
+We implemented this lightweight \texttt{rsync} alternative as a mix of Python and bash scripts.
 Checksum computation is interleaved with the transmission of modified blocks to speed up the whole process.
 We do not claim our implementation is the most efficient,
 but the performance advantages over \texttt{rsync} will become apparent in the evaluation section.
@@ -753,7 +762,7 @@ The speed at which {\dsync} synchronizes depends to a large degree on the spatia
 This is most visible in Figure~\ref{fig:dsync:synctime-vs-randomupdates} (left).
 Even though the data volume increases by 5x, going from 10\% randomly modified blocks to 50\%,
 the synchronization takes \emph{less} time.
-For the scenarios evaluated in this paper,
+For the scenarios evaluated here,
 a simple copy typically (cf. Figure~\ref{fig:dsync:synctime-vs-size-hdd}) took at least as long as {\dsync}.
 While {\dsync} may not be faster than a plain copy in all scenarios,
 it definitely reduces the volume of transmitted data.

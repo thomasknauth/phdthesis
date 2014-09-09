@@ -33,14 +33,21 @@ warehouse-sized facilities are required to store and process all this digital da
 Chapter 2 introduces the factors governing energy efficiency of modern day data centers,
 as well as highlighting the role that virtualization plays in this.
 
-\newthought{The third Chapter} on ``\nameref{chapter:lease-times}''
+\newthought{The third Chapter} on ``\nameref{chapter:cluster-trace}'' presents a usage analysis statistic of a 50 server cluster.
+We analyzed four and a half years of usage data to determine the cluster's overall usage and energy saving potential.
+While a research cluster is different from a general purpose internet-scale data center,
+in terms of usage patterns and software running on it,
+our findings are still insightful.
+The results regarding energy efficiency and overall utilization agree with previously published reports on the huge potential to better utilize the servers and save significant amounts of energy by powering off unused servers.
+
+\newthought{The fourth Chapter} on ``\nameref{chapter:lease-times}''
 looks at the benefits of specifying the lease time upfront when requesting virtual machines in a cloud environment.
 Typically, the cloud customer requests computing resources from the cloud provider in the form of readily sized CPU, memory, and disk configurations.
 What the cloud provider does not know, however,
 is the time frame for during which the customer intends to use the resources.
 In this work, we investigate if and how much specifying the lease time helps the cloud provider to optimize the mapping of virtual to physical resources.
 We are particularly interested in the effect of how co-locating VMs with similar remaining lease times reduces the number of powered up physical machines.
-The conserve energy,
+To conserve energy,
 the ultimate goal is to power off servers frequently and for as long as possible.
 To which degree prior knowledge of VM lease times helps with this,
 is the focus of this chapter.
@@ -54,20 +61,6 @@ is the focus of this chapter.
 %% Evacuating gigabtyes of memory by, for example, writing them to stable storage,
 %% takes on the order of seconds;
 %% ages in terms of unused CPU cycles.
-
-\newthought{The fourth Chapter} on ``\nameref{chapter:dsync}'' presents a solution to periodically synchronizing block-level data.
-Asynchronous updating of large block-wise data occurs, for example,
-in virtualized environments without shared storage.
-Migrating a VM between servers must not only copy the VM's in-memory state,
-but also the persistently stored on-disk data.
-If an old version of the VM's disk exists at the migration destination,
-the data transfer volume can be reduced by only copying updates from the source to the destination.
-Schemes to identify the differences on-demand incur a high overhead and require reading the entire input.
-An alternative is to actively track the changes,
-and record which data blocks have been updated since the last synchronization.
-We present an extension to the Linux kernel to do this tracking generically at the block device layer.
-This chapter presents the design of our kernel extension,
-as well as an extensive evaluation with alternatives to asynchronously update block-oriented storage devices.
 
 \newthought{The fifth Chapter} on ``\nameref{chapter:dreamserver}''
 describes a system to automatically suspend and resume virtual machines based on their communication pattern.
@@ -93,6 +86,24 @@ Our conjecture is, that explicitly suspending unused VM instances,
 allows to better reuse memory and multiplex a larger number of VM instances on a given set of servers.
 This, in turn, reduces the overall number of required servers,
 reducing the overall energy consumption and related costs.
+
+\newthought{The sixth Chapter} on ``\nameref{chapter:dsync}'' presents a system-level mechanism to efficiently re-synchronizing block-level data.
+The need to periodically synchronize large amounts of data at the block device level occurs, for example,
+when migrating virtual machines or backing up their on-disk state.
+Migrating a VM between servers must not only copy the VM's in-memory state,
+but also the persistently stored on-disk data.
+If an old version of the VM's disk exists at the migration destination,
+the data transfer volume can be significantly reduced by only transferring updates from the source to the destination.
+Established schemes to identify the differences on the spot incur a high overhead and require reading the entire input.
+An alternative is to actively track the changes,
+and record which data blocks have been updated since the last synchronization.
+We present an extension to the Linux kernel to do this tracking at the block device layer.
+This chapter presents the design of our kernel extension,
+as well as an extensive evaluation with alternatives to asynchronously update block-oriented storage devices.
+
+By having a low-overhead mechanism to synchronize block-level data,
+it becomes easier to transfer data from a soon-to-be suspended server.
+For example, data from virtual machines which have been suspended due to inactivity by a system like DreamServer (Chapter 5).
 
 \newthought{The sixth Chapter} summarizes the topics discussed in the previous chapters and gives a short outlook on future developments and possible extensions.
 

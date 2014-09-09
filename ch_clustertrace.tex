@@ -1,4 +1,7 @@
 \chapter{Research Cluster Trace Analysis}
+\label{chapter:cluster-trace}
+
+\section{Introduction}
 
 During the course of our work,
 we naturally asked ourselves how well we are doing in terms of energy efficiency.
@@ -62,7 +65,10 @@ At the scale of billions of kilowatt hours, reducing the consumption only by a f
 let alone 85\% as in the case of our small research cluster,
 will save millions of dollars in electricity cost and reduce CO2 emissions at the same time.
 
-\newthought{To determine the cluster usage statistics} we analyzed machine reservation information maintained as entries in a shared Google Calendar.
+\section{Analysis} 
+
+To determine the cluster usage statistics,
+we analyzed machine reservation information maintained as entries in a shared Google Calendar.
 Our research group coordinates access to the cluster machines using \emph{advisory locks}.
 Even though the locks are advisory, i.e., a user can still log in and start processes without creating a calendar entry first,
 users have an incentive to be honest about their intended machine usage.
@@ -215,9 +221,19 @@ Particularly, the $95th$ percentile is $88.5\,\textrm{hours}$,
 still covered in Figure~\ref{fig:intro:inter-reservation-times}, but barely discernible.
 The $99th$ percentile is a bit more than 12 days.
 
-\newthought{Based on the analysis} we conclude that there is ample opportunity to exploit existing coarse grain power saving modes,
+\section{Conclusion}
+
+Based on the analysis we conclude that there is ample opportunity to exploit existing coarse grain power saving modes,
 for example, suspend-to-disk or suspend-to-memory, available to us.
 As the servers in our cluster are unused for hours, up to days, on end,
 it is acceptable to have delays on the order of a few seconds to transition into or out of an energy saving mode.
 One solution to transparently activate the servers when accessed over the network was developed as part of this thesis and will be presented later on.
 
+On the implementation side, a mechanism to transparently activate the servers based on network traffic,
+is one possibility.
+Chapter 5 will present a system to activate and deactivate virtual machines based on their (in)activity.
+This system can be extended to work with physical machines too.
+On the theory side a deeper analysis of the network traffic is needed to understand which protocols might interrupt sleep periods frequently.
+Low level network protocols, for example, group membership protocols, and periodic application-level ``pings'',
+for example, by infrastructure monitoring tools,
+may prevent an otherwise idle system to enter a low-power state.

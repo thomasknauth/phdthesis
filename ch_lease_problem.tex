@@ -1,5 +1,4 @@
-
-\section{Problem -- CGC'12}
+\section{Problem}
 \label{sec:problem}
 
 %% Cloud computing and the related movement to outsource IT infrastructure is enjoying a huge success.
@@ -167,14 +166,32 @@ is to reduce the number of occupied machines and minimize the cumulative machine
 We make the simplifying assumption of ignoring fractional energy costs for servers running at less than 100\% utilization.
 We focus on the machine uptime instead, because energy consumption between 1\% and 100\% utilization increases linearly,
 and we only want to eliminate the excessive energy wastage at 0\% utilization.
-Further, even if a server is populated with the maximum number of VMs, the server's actual utilization may still be close to zero.
-In this context, we define \emph{load} as the total number of virtual machines in the system.
+Further, even if a server is populated with a large number of VMs,
+the server's actual utilization may still be close to zero.
+Figure~\ref{fig:lease:nr-vms-vs-cpu-utilization} illustrates this:
+we first measured the server's idle CPU utilization which was, unsurprisingly, zero.
+Then we started 24 virtual machines, each with one virtual CPU and $512\,\textrm{MiB}$ RAM.
+Once all the VMs had booted, the server's overall CPU utilization was still zero.
+Hence, a system's CPU utilization cannot be inferred only based on the VM count.
 
 \begin{marginfigure}
-  \includegraphics{figs/lease/nr-vms-vs-cpu-utilization-mock}
+  \includegraphics{figs/lease/nr-vms-vs-cpu-utilization}
   \caption{The actual physical CPU utilization shows no apparent correlation to the number of virtual machines running on the host.}
-  \label{fig:lease:nr--vms-vs-cpu-utilization}
+  \label{fig:lease:nr-vms-vs-cpu-utilization}
 \end{marginfigure}
+
+As we already mentioned in the thesis's background chapter,
+the CPU is only one among a set of essential compute resources.
+While the CPU may be idle, other resources, for example,
+memory, can have a totally different utilization statistic:
+24 idle VM instances still occupy $12\,\textrm{GiB}$ of main memory.
+
+In the context of our simulation-based study,
+we define \emph{load} as the total number of virtual machines running across all servers.
+This is in line with our observation that while some resource are virtually unused,
+the VM instances still utilize memory.
+If resources are guaranteed, i.e., they are not overcommitted,
+then memory typically tightly constraints the number of virtual machines on a server and the total cluster.
 
 %% In Section~\ref{sec:schedulers} we present \nAlg algorithms that minimize the objective function.
 
