@@ -18,22 +18,23 @@ requiring careful planning and management of their energy supply.
 Probably also spurred by the general worries about climate change,
 people started to worry about all the megawatts consumed by these outsized IT factories.
 
-\newthought{The research question} overarching all our work is how and if we can employ virtualization and related technologies to directly improve the energy efficiency within today's IT landscape,
+\newthought{The research question} overarching all our work is how and if we can employ virtualization and related technologies to directly or indirectly improve the energy efficiency within today's IT landscape,
 or at least pave the way towards greater energy efficiency in the future.
-In particular, we make the following contributions:
+The thesis is structured into 7 chapters, including this introductory chapter.
+We give a brief overview of each chapter's content in the following paragraphs.
 
 \section{Overview}
 
 \newthought{The second Chapter} presents a brief history of energy efficiency and virtualization within the context of modern day computing.
 Energy efficiency has received a lot of interest in the research community and the wider public in the last couple of years.
-While energy efficiency has been a concern for embedded and portable computing devices for some time,
-the focus on energy efficiency within the IT industry as a whole is more recent.
+While energy efficiency has been a concern for embedded and portable computing devices for much longer,
+the focus on energy efficiency of the IT industry as a whole is more recent.
 With more and more facets of our daily lives depending on and utilizing interconnected devices,
-warehouse-sized facilities are required to store and process all this digital data.
+warehouse-sized facilities are required to store and process all our digital assets.
 Chapter 2 introduces the factors governing energy efficiency of modern day data centers,
-as well as highlighting the role that virtualization plays in this.
+as well as highlighting the role that virtualization and cloud computing plays in this.
 
-\newthought{The third Chapter} on ``\nameref{chapter:cluster-trace}'' presents a usage analysis statistic of a 50 server cluster.
+\newthought{The third Chapter} on ``\nameref{chapter:cluster-trace}'' analyzes a 50 server cluster owned and operated by our research group.
 We analyzed four and a half years of usage data to determine the cluster's overall usage and energy saving potential.
 While a research cluster is different from a general purpose internet-scale data center,
 in terms of usage patterns and software running on it,
@@ -44,7 +45,7 @@ The results regarding energy efficiency and overall utilization agree with previ
 looks at the benefits of specifying the lease time upfront when requesting virtual machines in a cloud environment.
 Typically, the cloud customer requests computing resources from the cloud provider in the form of readily sized CPU, memory, and disk configurations.
 What the cloud provider does not know, however,
-is the time frame for during which the customer intends to use the resources.
+is the time frame for which the customer intends to use the resources.
 In this work, we investigate if and how much specifying the lease time helps the cloud provider to optimize the mapping of virtual to physical resources.
 We are particularly interested in the effect of how co-locating VMs with similar remaining lease times reduces the number of powered up physical machines.
 To conserve energy,
@@ -63,15 +64,16 @@ is the focus of this chapter.
 %% ages in terms of unused CPU cycles.
 
 \newthought{The fifth Chapter} on ``\nameref{chapter:dreamserver}''
-describes a system to automatically suspend and resume virtual machines based on their communication pattern.
-Idle virtual machines, those not having received or sent any data over the network,
+describes a system to automatically suspend and resume virtual machines based on their network activity.
+Idle virtual machines, those not having received or sent any data over the network for some time,
 are suspended to make room for other, active VMs.
 For many workloads, memory is the first resource to become a bottleneck,
-illustrated by the low average CPU utilization in cloud environments.
-The automatic swapping out of VMs is combined with a fast restore mechanism:
-when an incoming request is destined for a suspended VM,
-we must ensure that the VM is swiftly re-instantiated.
-This is done by optimizing the VM resume process in several ways.
+exemplified by the low average CPU utilization in cloud environments.
+The automatic and explicit swapping out of VMs is combined with a fast restore mechanism:
+when incoming network traffic is destined for a suspended VM,
+the fast VM resume mechanism ensures a swift re-instantiation.
+This is done by reading the important parts of the VM's state first,
+before reading the remaining state while the VM is already executing again.
 
 In addition to the swift re-activation of VMs,
 we also present a novel way to detect idleness and activity at the network layer.
@@ -87,11 +89,11 @@ allows to better reuse memory and multiplex a larger number of VM instances on a
 This, in turn, reduces the overall number of required servers,
 reducing the overall energy consumption and related costs.
 
-\newthought{The sixth Chapter} on ``\nameref{chapter:dsync}'' presents a system-level mechanism to efficiently re-synchronizing block-level data.
+\newthought{The sixth Chapter} on ``\nameref{chapter:dsync}'' presents a system-level mechanism to efficiently synchronize block-level data.
 The need to periodically synchronize large amounts of data at the block device level occurs, for example,
 when migrating virtual machines or backing up their on-disk state.
 Migrating a VM between servers must not only copy the VM's in-memory state,
-but also the persistently stored on-disk data.
+but also the persistently stored on-disk information.
 If an old version of the VM's disk exists at the migration destination,
 the data transfer volume can be significantly reduced by only transferring updates from the source to the destination.
 Established schemes to identify the differences on the spot incur a high overhead and require reading the entire input.
@@ -116,13 +118,13 @@ First, I am the lead author on all 6 papers.
 In 5 out of 6 papers the only co-author is my supervising professor.
 We discussed and shared ideas, as is typical in this form of supervisor/``apprentice'' kind-of relationship.
 The ultimate responsibility of designing, building,
-and measuring the systems described in those papers, as well preparing the final write-up, was solely with me.
+and evaluating the systems described in those papers, as well preparing the final write-up, was solely with me.
 
 Only the paper titled ``Sloth: Using SDN for Traffic-driven Virtual Machine Activation''~\cite{knauth2014sloth} has co-authors other than my supervising professor.
 Here, Matti Hiltunen, the third co-author,
 sparked the initial idea of extending the DreamServer~\cite{knauth2014dreamserver} system by combining it with Software Defined Networking and participated in discussions as the project evolved.
 Pradeep Kiruvale, the paper's second co-author, contributed the implementation.
-I was coordinating our efforts, provided the existing DreamServer infrastructure and implementation, and wrote the paper.
+I was coordinating our efforts, provided the existing DreamServer infrastructure and implementation, helped with the evaluation, and wrote the paper.
 
 \subsection{List of Relevant Publications}
 

@@ -6,7 +6,7 @@ When Amazon, until then primarily known as an online book shop,
 started selling its excess compute capacity over the internet in 2006,
 it started a new trend that has shaped the industry since then and is now a billion dollar business~\footnote{\url{http://bits.blogs.nytimes.com/2014/08/03/cloud-revenue-jumps-led-by-microsoft-and-ibm/}}.
 
-Cloud computing, essentially, is the delivery of IT resources over the internet in exchange for money.
+Cloud computing, essentially, is the delivery of IT resources over the internet with a pay-per use accounting model.
 While Amazon originally may have only been interested in improving the return on investments of its IT infrastructure,
 which is sized to cope with massive sales on two occasions per year, Black Friday and Christmas,
 Cloud computing is now an entire new branch within the IT industry.
@@ -14,13 +14,44 @@ Although the benefits are sometimes hard to quantify,
 for example, if and when it reduces the IT related costs,
 they are obvious in other cases:
 a few years ago, the New York Times newspaper converted full page images of its newspapers from 1851 to 1922 into PDF files within a few hours~\footnote{\url{http://open.blogs.nytimes.com/2007/11/01/self-service-prorated-super-computing-fun/}}.
-This illustrated two often brought forward benefits of cloud computing: (a) flexibility and (b) cost savings.
+This example illustrates two often brought forward benefits of cloud computing:
+(a) flexibility and (b) cost savings.
 With cloud computing, compute resources can be acquired within minutes and compared to purchasing hardware for a one-off job it is also cheaper.
 Other, less tangible benefits, include increased reliability and higher cost efficiency due to consolidation.
-Instead of each small enterprise having its own IT department,
-the responsibility is outsourced to a big cloud provider.
+Instead of each small enterprise relying on half a person to care for the IT,
+the responsibility is outsourced to a big cloud provider,
+where a handful of people take care of reliably running thousands of servers.
 
-\newthought{An important enabling technology} that goes hand in hand with cloud computing is \emph{hardware virtualization}.
+\newthought{Under the umbrella of cloud computing} three similar,
+but distinct offerings have developed.
+They are distinguished by the abstraction level at which resources are rented.
+With \emph{Infrastructure as a Service} resources are delivered in the form of virtual machines.
+The customer has complete control over the VMs to set up his software infrastructure exactly as he desires.
+With \emph{Platform as a Service} the customer gets access to an application framework in which a particular service is developed.
+The provider takes care to scale the underlying resources as needed.
+This frees the customer from having to configure and deploy virtual machines.
+Instead, he can focus on developing the application layer logic.
+\emph{Software as a Service} is the highest layer of cloud computing services.
+Typical examples are web mailer and customer relationship management~(CRM) software.
+The service is delivered over the internet and anyone with modern web browser can use it.
+Fees are then charged per user, typically in a subscription-style contract, i.e.,
+monthly payments must be made to be able to continue to use the service.
+In this thesis we exclusively focus on Infrastructure as a Service,
+which greatly benefits from hardware virtualization.
+
+\newthought{An important part} of the infrastructure cloud is its scheduler.
+Customers specify exactly what kind of virtual machine they want,
+i.e., number of CPUs, amount of memory, and disk space,
+before submitting their request.
+The cloud provider then must decide on which physical machine to place the virtual machine.
+Entire PhD theses have been written on the subject~\cite{beloglazov2013energy} and we revisit the problem in \hyperref[chapter:lease-times]{Chapter 3}.
+Our central research question is if and how the scheduling for infrastructure clouds can be optimized knowing the VM's reservation time.
+Among the many parameters a cloud customer has to specify for a VM,
+the intended lease or reservation time is not among them.
+
+\subsection{Hardware Virtualization}
+
+An important enabling technology that goes hand in hand with cloud computing is \emph{hardware virtualization}.
 Although existing in some form or another since the early 1960s,
 for example, in IBM mainframe computers,
 modern day virtualization technology only became widely available in the early 2000s.
@@ -37,29 +68,38 @@ Previous deployments of one service per server to achieve isolation and minimize
 can these days be realized with much less hardware,
 due to virtualization.
 
+Today, there are many different virtualization products on the market:
+VMware, Xen, QEMU/KVM, VirtualBox, and HyperV, are probably the most popular ones.
+Some of them are commercial products, while others are freely available for download.
+Besides the virtualization software itself,
+the accompanying tools to manage a fleet of physical and virtual servers is what sets the different solutions apart.
+As part of this thesis,
+we worked with QEMU/KVM because its source code is available to download and modify.
+
 \newthought{With all the benefits} there are, of course, also downsides.
 The degree with which cloud computing has permeated the IT industry becomes especially visible when a large cloud computing provider fails.
-As a result of the outage, many of the relying companies with inadequate backup strategies will not be reachable anymore.
+As a result of the outage, many of the relying companies with inadequate fail-over strategies will not be reachable anymore.
 While outages are less frequent,
 because the cloud providers have a vested business interest in making the infrastructure as reliable as possible,
-they are, at the same time, more visible as outages affect many cloud customers simultaneously.
+they are, at the same time, more visible.
+When a ``cloud'' fails, the outage affect many cloud, potentially big name, customers simultaneously.
 Also, the cloud does not relief the system designer from incorporating fault tolerance into the deployed applications~\cite{ford2012icebergs}.
 Large cloud providers now routinely offer multiple \emph{availability zones},
 that provide certain degrees of fault independence.
 If one data center goes offline, be it due to squirrels, hunters, or lightning~\footnote{\url{http://www.wired.com/2012/07/guns-squirrels-and-steal/}},
-only resources within the affected availability zone will be affected.
+only resources within the affected availability zone become unavailable.
 Hence, while reliability may generally be higher in the cloud,
-the probability of failure is non-zero.
+the failure probability is still non-zero.
 
 \subsection{Virtual Machine Migration}
 
 The execution of multiple securely isolated operating systems on the same physical hardware is only one benefit of hardware virtualization.
-Having another layer between the operating system and the hardware also eases the infrastructure management.
+Having another layer between the operating system and the hardware also eases the task of managing the (virtual) infrastructure.
 An important selling point of virtualization is the convenient relocation of VMs between different physical machines,
 also called \emph{virtual machine migration}.
 Virtual machines can be migrated for any number of reasons, for example,
 to vacate a host for hardware/software upgrades, to perform load balancing, or resolve resource hot spots.
-\citeauthor{vogels2008beyond}~\cite{vogels2008beyond} succinctly summarizes further use cases of virtualization in general.
+\citeauthor{vogels2008beyond}~\cite{vogels2008beyond} succinctly summarizes these and other use cases of virtualization.
 
 \newthought{The conceptual predecessor} to virtual machine migration is \emph{process level migration}~\cite{douglis1987transparent}.
 The main difference, as the terms already suggest,
@@ -71,23 +111,25 @@ must remain valid on the migration target.
 Access to these resources are then typically forwarded to the original host,
 restricting the applicability of process migration to temporary scale-out scenarios.
 
-One of the earliest works in the area of virtual machine migration is by \citeauthor{sapuntzakis2002optimizing}~\cite{sapuntzakis2002optimizing}.
+One of the earliest works in the area of virtual machine migration is by \citeauthor{sapuntzakis2002optimizing}~\cite[-2.5cm]{sapuntzakis2002optimizing}.
 Users can switch locations, for example, moving between home and office,
 while their personal ``capsule'' moves with them.
 Independent of the user's physical location,
 their virtual workspace follows them to provide a consistent experience.
 To make the migration of capsules practical,
-\citeauthor{sapuntzakis2002optimizing} introduced many ideas now a taken as granted in modern VM migration implementations, i.e.,
+\citeauthor{sapuntzakis2002optimizing} introduced many ideas now taken as granted in VM migration implementations, i.e.,
 memory ballooning, compressing memory pages for transfer, copy-on-write disks, and on demand page fetching.
 
-Soon, other virtualization products became available~\cite{barham2003xen} and showed the viability of migrating a \emph{running} VM instance~\cite{clark2005livemigration}.
-While the capsules where suspended during migration, also called \emph{offline} or \emph{cold migration},
-\emph{live migration} aims to move VMs with minimal service downtime,
+Soon, further virtualization solutions became available~\cite[-3.5cm]{barham2003xen} and showed the viability of migrating a \emph{running} VM instance~\cite[-1cm]{clark2005livemigration}.
+While the capsules were suspended during migration,
+also called \emph{offline} or \emph{cold migration},
+\emph{live migration} moves VMs without shutting them down.
+Overall, the VM's unavailability is small,
 sometimes as low as a few hundred milliseconds for amenable workloads.
 
 \newthought{Since then, numerous academic works} have taken up the migration topic and enhanced the basic technique in various ways:
 for example, to reduce the volume of data transferred during migration,
-compression can be used~\cite{jin2009adaptive, svard2011evaluation}.
+compression can be used~\cite[-2cm]{jin2009adaptive, svard2011evaluation}.
 Others have proposed to replace the original \emph{pre-copy} live migration strategy by a \emph{post-copy} approach~\cite{hines2009post, hirofuchi2010enabling}.
 During pre-copy migration,
 the virtual machine's state is copied to the destination in rounds.
@@ -149,8 +191,8 @@ Further adaptations are necessary because with the source and destination host i
 the migration can no longer rely on shared storage.
 Whereas previously only the guest's memory state had to be transferred,
 now the persistent storage must be moved too.
-The migration overhead can be reduced by eliminating redundancy~\cite{wood2011cloudnet},
-exploiting similarity between VMs when migrating entire virtual clusters~\cite{riteau2011shrinker},
+The migration overhead can be reduced by eliminating redundancy~\cite[-4.5cm]{wood2011cloudnet},
+exploiting similarity between VMs when migrating entire virtual clusters~\cite[-2cm]{riteau2011shrinker},
 while seamless network connectivity is provided by virtual private networks.
 
 %% how many reservations back to back? r1.end == r2.begin?
@@ -189,37 +231,56 @@ while seamless network connectivity is provided by virtual private networks.
 %% want to minimize SLA violations for the applications running inside the VM.
 %% Proposes cost model and algorithms to ensure SLA during migration.
 
-\subsection{Saving Energy in Clusters of Desktop Machines}
+\subsection{Virtualization-aided Energy Savings}
 
 Although not strictly related to energy savings in and around the data center,
-similar approaches based on consolidation have been pursued for clusters of desktop machines.
+similar approaches based on consolidation and VM migration have been pursued for clusters of desktop machines.
 As the PC is now a pervasive tool in offices of enterprises, government agencies, and universities,
 there is a potential to power off machines when they are not used, i.e., over night.
 While leaving the desktop machines powered on over night may, at least partly,
 be an issue of habit and workplace culture,
-having an unobtrusive and automated power management is preferable.
+having an unobtrusive and automated power management solution is clearly preferable.
 
 As opposed to the data center, where stringent request latency requirements prevent the use of coarse grained full-system low-power idles modes,
 they are very well applicable within a cluster of desktop machines.
-Idle intervals last on the order of minutes, e.g., lunch break, to hours, e.g., over night.
+Idle intervals last on the order of minutes to hours, for example, during lunch or over night.
 One typical approach is to virtualize the desktop and use existing VM migration to consolidate idle desktop VMs~\cite{bila2012jettison}.
 
 Forgoing virtualization, alternative solutions propose to create a minimal proxy for each desktop~\cite{agarwal2010sleepserver}.
-The proxy consumes up significantly fewer resources than a fully virtualized desktop,
+The proxy consumes significantly fewer resources than a fully virtualized desktop,
 while its main job is to maintain the network presence of the original desktop.
 The proxy participates in basic network protocols such as ARP,
 extending the periods during which the desktop is turned off.
 Whenever the proxy cannot handle a request,
 it wakes up the desktop and forwards the network packets such that the desktop can process them.
-Previous proposals included making network card more intelligent such that they can handle packets without waking up the host~\cite{agarwal2009somniloquy}.
-The drawback of this approach is it reliance on custom hardware,
+Previous proposals included making network cards more intelligent such that they can handle packets without waking up the host~\cite{agarwal2009somniloquy}.
+The drawback of this approach is its reliance on custom hardware,
 which does not yet exist.
 Moving state and computation onto the network card also does not solve the problem of reintegrating the state,
 when the host is finally woken up again.
 
 For small to medium sized enterprises with a few hundred desktops,
-the savings due to energy costs can easily reach a few thousand USD/EUR.
+the savings due to energy costs can easily reach thousands of USD/EUR.
 However, the cost/benefit calculation usually never involves additional costs imposed by maintaining the additional hardware, e.g.,
 servers to consolidate the desktops on,
-nor any human related costs, such as paying the developer to implement such a system.
+nor any labor costs, such as paying the developer to implement such a system.
 Those costs may well nullify any energy-related savings.
+
+\subsection{Cloud and Virtualization Summary}
+
+Cloud computing as a new paradigm has changed the way in which computing is done.
+The flexibility and ease to acquire and release resources on-demand is truly great for the customers.
+Because cloud computing is such a large industry now,
+it makes sense to focus our energy efficiency efforts on this particular kind of computing.
+The requirements and peculiarities are different enough from request-parallel workloads to allow full-system power modes to be applied.
+
+Further, we highlighted the role hardware virtualization plays within the cloud ecosystem.
+Ubiquitous and performant hardware virtualization was an enabling technique for today's clouds.
+Along with virtualization came related technologies to manage the ever growing number of virtual machines.
+Most prominent is the ability to migrate VMs between servers,
+for example, either to vacate server for maintenance or to dynamically rearrange VMs according to their current use of resources.
+VM migration is also used save energy in office environments,
+by consolidating idle virtualized desktop machines on central servers.
+Some of the ideas from this space have inspired our work on truly on-demand cloud resources in \hyperref[chapter:dreamserver]{Chapter 5}.
+Instead of idle desktop machines,
+we target idle virtual machines in cloud data centers.

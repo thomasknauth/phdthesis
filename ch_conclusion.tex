@@ -30,6 +30,20 @@ If the savings observed in our simulations would actually materialize in practic
 As no such data is publicly available,
 we cannot make any informed statement on this topic.
 
+\subsection{Future work}
+
+As an interesting extension we have identified the interplay between online scheduling and planning.
+In online scheduling, decisions have to be made instantaneously.
+For example, in the case of virtual machine scheduling,
+the user's request must be processed as soon as possible to provide a satisfactory user experience.
+On the other hand, planning does not have to operate within those tight time constraints.
+In planning, the all the inputs are known a priori and the time to come up with a good schedule is measured in minutes to hours, sometimes days.
+The research question then becomes: how much does scheduling improve if we allow for a certain slack time.
+Instead of processing every resource request as it arrives,
+they are collected over the course of several minutes.
+This gives the scheduler more time to compute an assignment,
+as well as, enables the scheduler to look at multiple requests an schedule them jointly.
+
 \section{Efficient, Periodic Block-level Synchronization}
 
 When turning off physical servers, for example, to save energy,
@@ -57,6 +71,10 @@ The additional code is small, few hundred lines of code,
 and localized.
 Our empirical measurement with different hardware setups showed that dsync performs at least as good as its competitors.
 
+\subsection{Future work}
+
+TBD
+
 \section{On-Demand Resource Provisioning in Cloud Environments}
 
 Virtualization in cloud data centers is used to isolate customers from each other and to provide a self-contained execution environment.
@@ -80,3 +98,7 @@ To minimize the resume latency,
 we have optimized the resume implementation of the open-source machine emulator QEMU.
 Our benchmarks revealed end-to-end resume latencies for the initial request as low as 0.8 seconds in the best case.
 Depending on the application, we also observed worst case resume latencies of more than 2 seconds.
+
+\subsection{Future work}
+
+TBD
