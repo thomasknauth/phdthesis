@@ -3,21 +3,29 @@
 
 \section{Introduction}
 
-During the course of our work,
-we naturally asked ourselves how well we are doing in terms of energy efficiency.
-Our research group owns, operates, and uses a small cluster of 50 blade servers.
+With energy being a central concern of our work,
+we naturally asked how well we ourselves are doing in terms of energy efficiency.
+The System's Engineering research group owns, operates, and uses a small cluster of 50 machines.
+PhD students and associated members of the groups use the cluster to run experiments for their research.
+The cluster consists of 50 blade servers distributed across three racks,
+which are housed within the university's high performance computing center.
+The machines are powered on 24/7, irrespective of any actual user activity.
+
 Each machine has two 4-core Intel Xeon E5405 CPUs, $8\,\textrm{GiB}$ of memory, two network interfaces, and a single HDD.
 The idle power consumption for a single server,
 as reported by the power distribution unit~(PDU),
 is approximately $120-130\,\textrm{Watt}$.
+No power management is performed, not even dynamic frequency or voltage scaling.
 
 For a single day, the cluster's baseline power consumption is \(150\,\textrm{kWh}\);
 50 servers consuming \(125\,\textrm{Watt}\) for 24 hours.
 The power consumed during an whole year, roughly \(55\,\textrm{MWh}\),
-is equivalent to the consumption of about 16 average German households during the same period~\footnote{http://shrinkthatfootprint.com/average-household-electricity-consumption}.
-The German Federal Statistical Office reported the average energy price for industrial consumers in the second half of 2013~\footnote{\url{https://www.destatis.de/DE/Publikationen/Thematisch/Preise/Energiepreise/EnergyPriceTrendsPDF_5619002.pdf?__blob=publicationFile}} with \(12.73\,\textrm{Cents/kWh}\).
-Using this energy price as our basis,
-it costs \(19.10\,\textrm{EUR}\) per day to keep the servers always-on.
+is equivalent to the consumption of about 16 average German households during the same period~\sidenote[][-2cm]{http://shrinkthatfootprint.com/average-household-electricity-consumption}.
+The German Federal Statistical Office publishes statistics on the average energy price for industrial consumers in Germany.
+Table~\ref{table:cluster-trace:energy-price} shows the energy prices from the 2nd half of 2009 up to the 2nd half of 2013,
+the most recent period for which they had published data at the point of writing this thesis.
+Using the most recently published energy price of $12.73\,\textrm{Cents/kWh}$ as a basis,
+it currently costs \(19.10\,\textrm{EUR}\) per day to power the 50 servers.
 %% (125*24*50)/1000.*0.1273
 Over its entire life span of 4.5 years the total server energy cost was at least \(30,000\,\textrm{EUR}\),
 %% 6*30.5*24*125*50/1000.*(9.93+10.58+11.21+11.39+11.45+11.69+12.78+12.73+12.73)/100.+4*30.5*24*125*50/1000.*10.07/100.
@@ -26,8 +34,8 @@ The total energy to operate the cluster is of course higher,
 as focusing only on the servers ignores auxiliary power consumers,
 such as, for example, the network switches and the cooling infrastructure.
 
-\begin{marginfigure}
-\begin{tabular}{ll}
+\begin{margintable}[-7.5cm]
+\begin{tabular}{rl}
 Period & Cents/kWh\\
 \hline
 2nd half 2009 & 10.07\\
@@ -40,8 +48,10 @@ Period & Cents/kWh\\
 1st half 2013 & 12.78\\
 2nd half 2013 & 12.73\\
 \end{tabular}
-\caption{Average industrial energy prices (including excise duties, excluding VAT).}
-\end{marginfigure}
+\caption{Average industrial energy prices (including excise duties, excluding VAT).
+Data available from \url{https://www.destatis.de/DE/Publikationen/Thematisch/Preise/Energiepreise/EnergyPriceTrendsPDF_5619002.pdf?__blob=publicationFile}}
+\label{table:cluster-trace:energy-price}
+\end{margintable}
 
 %% Energy price
 %% https://www.destatis.de/DE/Publikationen/Thematisch/Preise/Energiepreise/EnergyPriceTrendsPDF_5619002.pdf?__blob=publicationFile
@@ -62,7 +72,6 @@ However, from the EPA report on Server and Data Center Energy Efficiency~\cite{e
 That overall consumption of small scale clusters will only have grown since then,
 making their aggregate consumption an even more worthwhile target for optimization.
 At the scale of billions of kilowatt hours, reducing the consumption only by a few percent,
-let alone 85\% as in the case of our small research cluster,
 will save millions of dollars in electricity cost and reduce CO2 emissions at the same time.
 
 \section{Analysis} 
@@ -77,9 +86,11 @@ he/she runs the risk of disturbing user B's measurements.
 User B properly made a reservation for exclusive access,
 after user A started using the machine.
 Hence, even if user A does not require exclusive access to the machines,
-it is still common practice to make reservations to prevent interference. 
-An alternative might be two kinds of locks: exclusive and shared usage locks,
-reminiscent of reader and writer locks in shared memory systems.
+it is still common practice to make reservations to prevent interference.
+\footnote{One anonymous reviewer wrote: ``This reviewer found the notion of honest reservations
+surprising from a game-theoretic perspective. An agent who accesses
+the system without a reservation imposes all the costs on others and
+receives all the utility.'' Well, the agent which does not duly and honestly mark his reservations will soon suffer the wrath of the other agents whose benchmarks were invalidated.}
 
 \begin{marginfigure}
   \includegraphics[width=1.2in]{figs/google-calendar}
@@ -98,7 +109,7 @@ If the number of users grows further, and contention issues arise,
 we might eventually switch to a proper cluster manager and/or batch queuing system, for example, LSF.
 So far, the group felt this was unnecessary.
 
-When talking about usage and utilization we must be aware that the data actually only represents \emph{resource reservations}.
+\newthought{When talking about usage} and utilization we must be aware that the data actually only represents \emph{resource reservations}.
 We do not have any information about the actual CPU, memory, network, or disk utilization for the reserved time periods.
 It is still instructive to analyze the reservation data,
 as it yields information on the time periods the servers were not used at all.
@@ -106,6 +117,14 @@ While we do not have any information concerning actual usage during for the rese
 there is no doubt that for time periods without any reservation,
 the corresponding server was unused.
 Hence, utilization or usage in the context of our analysis refers to the time frames for which machine reservations exist.
+
+\begin{figure}[b]
+  \includegraphics{figs/intro/usage-per-week}
+  \caption{Weekly utilization for the entire trace period.
+  Long stretches of low utilization are interspersed with brief periods of heightened utilization.
+  The overall utilization is at 15.09\%.}
+  \label{fig:intro:usage-per-week}
+\end{figure}
 
 The data set consists of about 4100 reservations, starting from late 2009 up to the present day,
 representing about 4.5 years of data.
@@ -143,14 +162,6 @@ We confirmed this by talking to the persons responsible for the majority of the 
 For example, in early 2010, when usage peaked at close to 100\%,
 a fellow PhD student used the cluster to participate in the yearly TeraSort competition~\footnote{\url{http://sortbenchmark.org/}}.
 
-\begin{figure}
-  \includegraphics{figs/intro/usage-per-week}
-  \caption{Weekly utilization for the entire trace period.
-  Long stretches of low utilization are interspersed with brief periods of heightened utilization.
-  The overall utilization is at 15.09\%.}
-  \label{fig:intro:usage-per-week}
-\end{figure}
-
 We also looked at number of servers and the time periods that people reserve machines for.
 Figure~\ref{fig:intro:reservation-size-and-length} plots the result as two bar graphs.
 For typical reservation sizes there is a cluster from a single machine up to 11 machines,
@@ -161,14 +172,17 @@ which explains the popularity of reservation sizes of up to and including 11 mac
 In fact, 53.6\% of the reservations are for 11 or fewer servers.
  
 The peaks at 21, 31, and 41 server are best explained by people's laziness:
-typing ``10--20'' requires fewer mental cycles than ``10--19'',
-the probably intended alternative for reserving exactly ten machines.
+typing ``10--20'' requires slightly fewer finger movements than the probably intended alternative, ``10--19'',
+for reserving exactly ten machines.
 The human bias to favor exact multiples and ``round numbers'' was previously speculated on by \citealp[p. 10, sec. 3.2.3]{reiss2012trace}~\cite{reiss2012trace} in the context of task sizes for map-reduce computations.
 
-\begin{figure*}
+\begin{figure*}[t]
   \includegraphics{figs/intro/reservation-size}
   \includegraphics{figs/intro/reservation-length}
-  \caption{.}
+  \caption{Distribution of reservation sizes (left).
+Reserving sets of 9, 10, 31, and 50 machines is particularly popular.
+In the reservation length histogram (right) each bar represents a 15 minute interval of the form $[t,t+15)$.
+Reservations lasting for one hour are by far the most popular.}
   \label{fig:intro:reservation-size-and-length}
 \end{figure*}
 
@@ -181,8 +195,8 @@ Noteworthy are the 5\% reservation for time periods of up to 15 minutes (leftmos
 recently, people have started to automatically reserve resources to run continuous integration tests.
 As these reservations are scripted,
 it is easier to specify intervals that are not multiples of one hour.
-Another effect of the Google Calendar interface is the lack of reservations between 1--15 and 31--44 minutes,
-including hourly offsets, e.g., 1:15, 2:15, 1:45, 2:45, and so on.
+Another effect of the Google Calendar interface is the lack of reservations between 15 to 30 minutes and 45 to 60 minutes,
+plus their hourly offsets, e.g., 1:15 to 1:30, 1:45 to 2:00, and so on.
 Changing the duration of a Google Calendar entry via the browser interface happens in 30 minute steps.
 That is, adjusting the reservation to last for 1.5 hours instead of 1 hour is easily done by pointing, clicking, and dragging.
 But setting an entry to 1 hour and 15 minutes would require more steps,
@@ -190,7 +204,7 @@ possibly involving the keyboard,
 which is just too much inconvenience.
 
 %% Why is it interesting so see how long machines are typically idle for?
-\begin{figure}
+\begin{figure}[t]
   \includegraphics{figs/intro/inter-reservation-times}
   \caption{Distribution of gap times between successive reservations.}
   \label{fig:intro:inter-reservation-times}
@@ -227,11 +241,11 @@ Based on the analysis we conclude that there is ample opportunity to exploit exi
 for example, suspend-to-disk or suspend-to-memory, available to us.
 As the servers in our cluster are unused for hours, up to days, on end,
 it is acceptable to have delays on the order of a few seconds to transition into or out of an energy saving mode.
-One solution to transparently activate the servers when accessed over the network was developed as part of this thesis and will be presented later on.
+One solution to transparently activate the servers when accessed over the network was developed as part of this thesis and will be presented in \hyperref[chapter:dreamserver]{Chapter~\ref{chapter:dreamserver}}.
 
 On the implementation side, a mechanism to transparently activate the servers based on network traffic,
 is one possibility.
-Chapter 5 will present a system to activate and deactivate virtual machines based on their (in)activity.
+\hyperref[chapter:dreamserver]{Chapter~\ref{chapter:dreamserver}} will present a system to activate and deactivate virtual machines based on their (in)activity.
 This system can be extended to work with physical machines too.
 On the theory side a deeper analysis of the network traffic is needed to understand which protocols might interrupt sleep periods frequently.
 Low level network protocols, for example, group membership protocols, and periodic application-level ``pings'',

@@ -316,6 +316,7 @@
 %% Loads the hyperref package and sets some default options.
 
 \newcommand{\TufteLoadHyperref}{%
+  \PassOptionsToPackage{hyphens}{url}
   \ifthenelse{\boolean{@tufte@xetex}}
     {\RequirePackage[unicode,hyperfootnotes=false,xetex]{hyperref}}
     {\RequirePackage[unicode,hyperfootnotes=false]{hyperref}}

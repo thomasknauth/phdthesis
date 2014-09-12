@@ -15,13 +15,15 @@
 %
 %-----------------------------------------------------------------------------
 
-\documentclass[a4paper]{tufte-book}
+\documentclass[a4paper, symmetric]{tufte-book}
 
 %% \bibpunct{[}{]}{,}{a}{}{;}
 
 % force pdflatex to use A4 paper
 \setlength{\pdfpagewidth}{210mm}
 \setlength{\pdfpageheight}{297mm}
+\setcounter{secnumdepth}{1}
+\setcounter{tocdepth}{1}
 
 %\usepackage[pdftex]{graphicx}
 %\usepackage{amsmath}
@@ -32,8 +34,6 @@
 \usepackage{multicol}
 \usepackage{pgf}
 \usepackage{tikz}
-\usepackage{url}
-\usepackage{hyperref}
 \usepackage{layouts}
 \usepackage{lipsum}
 \usepackage{comment}
