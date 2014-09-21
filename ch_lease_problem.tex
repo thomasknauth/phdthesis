@@ -26,26 +26,28 @@ we hope to reduce the overall number of powered up physical machines.
 In fact, powering down servers, seems to suit the IaaS paradigm particularly well.
 In other usage scenarios, where server utilization is seemingly low,
 secondary purposes may prevent shutdown,
-e.g., distributed, in-memory caches or holding redundant copies of persistent storage items~\cite{ghemawat2003google}.
+e.g., distributed, in-memory caches or holding redundant copies of persistent storage items~\cite[-3cm]{ghemawat2003google}.
 Even without secondary purposes,
 the relatively long transition times of multiple seconds between on and off states,
-is a show stopper if idle periods are on the order of milliseconds~\cite{meisner2009powernap}.
+is a show stopper if idle periods are on the order of milliseconds~\cite[-2.3cm]{meisner2009powernap}.
 For IaaS offerings, however, servers only host virtual machines and can be turned off as soon as no VM is running anymore.
 
 Once we decided that turning off servers is the best short-term solution,
 the question becomes, how to maximize the ``time off''?
-\citeauthor{tolia2008delivering} used virtual machine migration for the same purpose~\cite{tolia2008delivering}.
+\citeauthor{tolia2008delivering} used virtual machine migration for the same purpose~\cite[-3.1cm]{tolia2008delivering}.
 However, while virtual machine migration allows for a more dynamic resource allocation strategy,
-there also exist good reasons why to avoid it:
-VM migration involves transferring (potentially) gigabytes of in-memory and on-disk state~\cite{mashtizadeh2014xvmotion},
+there also exist good reasons to avoid it:
+VM migration involves transferring (potentially) gigabytes of in-memory and on-disk state~\cite[-2.2cm]{mashtizadeh2014xvmotion},
 reducing the network and disk I/O capacity available to other workloads.
 At the application level, even with live virtual machine migration,
 the execution is paused from anywhere between 0.01~s to 10~s (and more),
 depending on workload and VM configuration~\cite{clark2005livemigration}.
 For those reasons, some people see migration as a valuable tool for managing VM populations,
-while others, most prominently Amazon EC2, does not use migration at all~\footnote{
-Mentioned by Chris Schl\"ager,
-Managing Director of the Amazon Development Center (Germany), during a presentation at TU Dresden on 22 May, 2014.}
+while others, for example, Amazon EC2 and Microsoft Azure, do not use migration at all
+%% ~\footnote{
+%% Mentioned by Chris Schl\"ager,
+%% Managing Director of the Amazon Development Center (Germany), during a presentation at TU Dresden on 22 May, 2014.}
+.
 In any case,
 we do not aim to replace virtual machine migration as a tool for vacating servers.
 Instead, placing virtual machines more carefully in the beginning,
@@ -67,6 +69,16 @@ there is no guarantee of availability at a fixed price and spot instances face t
 Exactly how much cheaper timed instances can be priced at,
 depends on the savings the provider manages to achieve based on the lease time information.
 The purpose of this study is to find out just how large those savings are.
+
+%% http://spot.scem.uws.edu.au/ec2si/Home.jsp?Region=4&AvailabilityZone=eu-west-1a&InstanceType=m3.xlarge&Product=Linux%2FUNIX&TimeStartDay=01&TimeStartMonth=08&TimeStartYear=2014&TimeFinishDay=31&TimeFinishMonth=08&TimeFinishYear=2014&Submit=Submit&MultiDataCount=1&AvailabilityZone_1=eu-west-1a&InstanceType_1=m1.large&Product_1=Linux%2FUNIX&GraphColour_1=%23FF0000
+
+\begin{marginfigure}
+  \includegraphics{figs/lease/spot-prices}
+  \caption{Historical spot price for EC2 m3.xlarge Linux instances in Amazon's EU data center during the month of August 2014.
+For comparison, the listed price for on-demand instances of the same type was 30.8 Cents,
+more than 7 times more expensive than the baseline spot instance price.}
+  \label{fig:lease:spot-prices}
+\end{marginfigure}
 
 %% Without lease time information scheduling strategies are rather simplistic:
 %% virtual machines can be spread evenly across all server using a round robin scheduler.
@@ -600,6 +612,13 @@ a fixed target load takes longer to reach as average VM runtimes increase.}
   \label{fig:lease:workload-rampup-time-margin}
 \end{marginfigure}
 
+\begin{figure}[b]
+  \includegraphics{figs/lease/cgc2012_simulated-load-curve}
+  \caption{Three days of simulated load for 20 physical machines (PM) and a maximum of 16 VMs per machine.}
+  %% exp__phy_machines20__runtime_genNormalGenerator__runtime_mean120__vms_per_pm16
+  \label{fig:simulated-load-curve}
+\end{figure}
+
 The observations above, lead to the following setup:
 a second load generating process is active from 8\,am until 1\,pm.
 The second generator uses a mean run time of four hours.
@@ -607,13 +626,6 @@ Because the generator is active for five hours, i.e.,
 one hour longer than is strictly necessary to reach peak load,
 the resulting workload has a small ``plateau'' around noon.
 Figure~\ref{fig:simulated-load-curve} shows an example workload generated this way.
-
-\begin{figure}
-  \includegraphics{figs/lease/cgc2012_simulated-load-curve}
-  \caption{Three days of simulated load for 20 physical machines (PM) and a maximum of 16 VMs per machine.}
-  %% exp__phy_machines20__runtime_genNormalGenerator__runtime_mean120__vms_per_pm16
-  \label{fig:simulated-load-curve}
-\end{figure}
 
 %% \begin{figure*}
 %%   \begin{tabular}{cc}

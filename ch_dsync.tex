@@ -3,7 +3,7 @@
 
 \section{Introduction}
 
-The material in this chapter originally appeared at LISA'13~\cite{knauth2013dsync}.
+The material in this chapter was originally published at LISA'13~\cite{knauth2013dsync}.
 
 \newcommand{\dsync}{dsync}
 
@@ -23,10 +23,10 @@ However, because we perform the synchronization periodically, e.g., once per day
 only a fraction of the data will have changed since the last synchronization.
 
 A plain copy might be acceptable if the data sets were small,
-but today even a single consumer hard disk stores up to 4~TB of data.
+but today even a single consumer hard disk stores up to $4\,\textrm{TB}$ of data.
 Just sequentially reading through the content of a single disk,
-takes more than six hours~\footnote{Assuming an ideal sequential read throughput of 170~MB/s,
-which is only possible at the outer tracks of a disk due to the constant angular velocity. $4*10^{12} bytes/170 MiB/s = 6.23 hours$}.
+takes more than six hours~\footnote{Assuming an ideal sequential read throughput of $170\,\textrm{MB/s}$,
+which is only possible at the outer tracks of a disk due to the constant angular velocity. $(4*10^{12}\,\textrm{bytes})/(170\,\textrm{MiB/s}) = 6.23\,\textrm{hours}$}.
 The trend of ever more digitized information, whether in personal or business related contexts,
 is expected to continue if not accelerate even more.
 Hence the importance of reducing the overall volume of data which must be moved during synchronization.
@@ -67,7 +67,7 @@ However, even using the file-system level notification services provided by mode
 the application must still determine exactly which parts of modified file have changed.
 
 Change detection typically involves the computation of checksums for a given input.
-For example, the modified file is split into non-overlapping 4~KiB blocks and a checksum computed for each block.
+For example, the modified file is split into non-overlapping $4\,\textrm{KiB}$ blocks and a checksum computed for each block.
 By comparing the checksums block by block between the file's old and new version,
 we can determine the modified blocks.
 Merkle trees are a generalization of the same concept,
@@ -98,15 +98,15 @@ use the tracking information to extract and merge modified blocks from the sourc
 A block device provides an interface to read and write data in fixed-size \emph{sectors},
 where each sector is identified by a logical block address~(LBA).
 Typical sectors sizes are 512 bytes,
-although recently hard disk manufacturers are moving to 4~KiB sectors for drives larger than 2~TiB.
-This is because at 512 byte, a single 32 bit integer can only address sectors up to 2.2~TiB.
+although recently hard disk manufacturers are moving to $4\,\textrm{KiB}$ sectors for drives larger than $2\,\textrm{TB}$.
+This is because at 512 byte, a single 32 bit integer can only address sectors up to $2.2\,\textrm{TiB}$.
 It is up to the drive's internals how a logical block address is mapped to a physical location on the disk.
 For example, sectors can become faulty and maybe remapped.
 Also, solid state drives~(SSDs) have a much more sophisticated logic to cope with the characteristics of the underlying flash memory~\cite{cornwell2012anatomy, leventhal2013file}.
 
 While sectors are the smallest addressable units with respect to the underlying hardware,
 the Linux kernel's smallest unit when dealing with block devices is a \emph{block}.
-The size of a block is typically identical to that of a \emph{page}, for example, 4~KiB.
+The size of a block is typically identical to that of a \emph{page}, for example, $4\,\textrm{KiB}$.
 Consequently, a single block consists of multiple sectors.
 For the purpose of persistently storing information,
 block devices referring to hard disks are partitioned and formatted with a file system.
@@ -211,7 +211,27 @@ In our example, the guests VMs are unaware of the tracking and do not require an
 
 \subsection{Implementation}
 
-\begin{table*}
+Storing the modification status for a block requires exactly one bit:
+%if the bit is set, the block is modified. Otherwise, not.
+%if the bit is set, the block has been modified, otherwise the bit remains. Otherwise, not.
+modified blocks have their bit set, unmodified blocks not.
+The status bits of all blocks form a bit vector indexed by the block number.
+%However, 
+Given the size of today's hard disks and the option to attach multiple disks to a single machine,
+the bit vector may occupy multiple megabytes of memory.
+With $4\,\textrm{KiB}$ blocks, for example,
+a bit vector of $128\,\textrm{MiB}$ is required to track the per-block modifications of a $4\,\textrm{TiB}$ disk.
+An overview of the relationship between disk and bit vector size is provided in Table~\ref{tab:dsync:bit-vector-size}.
+
+The total size of the data structure is not the only concern when
+allocating memory inside the kernel;
+the size of a single allocation is also constrained.
+The kernel offers three different mechanisms to allocate memory:
+(1)~\verb+kmalloc()+, (2)~\verb+__get_free_pages()+, and (3)~\verb+vmalloc()+.
+However, only \verb+vmalloc()+ allows us to reliably allocate multiple megabytes of memory with a single invocation.
+The various ways of allocating Linux kernel memory are detailed in ``Linux Device Drivers''~\cite{ldd3rd}.
+
+\begin{table*}[t]
   \begin{center}
     \begin{tabular}{r@{ }|l||l|l|l|r@{ }}
       Disk size & Disk size  & Bit vector size & Bit vector size & Bit vector size & Bit vector size \\
@@ -231,26 +251,6 @@ In our example, the guests VMs are unaware of the tracking and do not require an
   \caption{Relationship between data size and bit vector size. The accounting granularity is 4 KiB, i.e., a single block or page.}
   \label{tab:dsync:bit-vector-size}
 \end{table*}
-
-Storing the modification status for a block requires exactly one bit:
-%if the bit is set, the block is modified. Otherwise, not.
-%if the bit is set, the block has been modified, otherwise the bit remains. Otherwise, not.
-modified blocks have their bit set, unmodified blocks not.
-The status bits of all blocks form a bit vector indexed by the block number.
-%However, 
-Given the size of today's hard disks and the option to attach multiple disks to a single machine,
-the bit vector may occupy multiple megabytes of memory.
-With 4~KiB blocks, for example,
-a bit vector of 128~MiB is required to track the per-block modifications of a 4~TiB disk.
-An overview of the relationship between disk and bit vector size is provided in Table~\ref{tab:dsync:bit-vector-size}.
-
-The total size of the data structure is not the only concern when
-allocating memory inside the kernel;
-the size of a single allocation is also constrained.
-The kernel offers three different mechanisms to allocate memory:
-(1)~\verb+kmalloc()+, (2)~\verb+__get_free_pages()+, and (3)~\verb+vmalloc()+.
-However, only \verb+vmalloc()+ allows us to reliably allocate multiple megabytes of memory with a single invocation.
-The various ways of allocating Linux kernel memory are detailed in ``Linux Device Drivers''~\cite{ldd3rd}.
 
 %% The methods differ in three important properties:
 %% \begin{itemize}
@@ -291,10 +291,10 @@ The various ways of allocating Linux kernel memory are detailed in ``Linux Devic
 
 Total memory consumption of the tracking data structures may still be a concern:
 even commodity (consumer) machines commonly provide up to 5 SATA ports for attaching disks.
-Hard disk sizes of 4~TB are standard these days too.
+Hard disk sizes of $4\,\textrm{TB}$ are standard these days too.
 %The block-wise dirty status for a 10~TB setup like this requires 320~MB of memory.
 To put this in context, 
-the block-wise dirty status for a 10~TiB setup requires 320~MiB of memory.
+the block-wise dirty status for a $10\,\textrm{TiB}$ setup requires $320\,\textrm{MiB}$ of memory.
 We see two immediate ways to reduce the memory overhead:
 \begin{enumerate}
 \item Increase the minimum unit size from a single block to 2, 4, or even more blocks.

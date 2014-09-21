@@ -1,5 +1,5 @@
 \section{Evaluation}
-\label{sec:eval}
+\label{sec:dream:eval}
 
 The evaluation consists of two parts.
 The first part focuses on the issues of quickly resuming virtual machines.
@@ -323,7 +323,7 @@ We now present data for the entire range of applications.
 As before, we vary the resume strategy, storage technology and location.
 We start by looking at the difference between resuming from local HDD and SSD.
 
-\begin{figure*}
+\begin{figure*}[t]
   \includegraphics{figs/dream/20140404T103906-resumetime-bar-hdd-direct}
   \includegraphics{figs/dream/20140404T103906-resumetime-bar-ssd-direct}
   \caption{Resume times for seven applications from local HDD and SSD.
@@ -415,7 +415,7 @@ Django, Jenkins, and Rubis.
 %%   basically stored twice.
 %% \end{itemize}
 
-\begin{figure*}
+\begin{figure*}[t]
   \includegraphics{figs/dream/20140404T103906-resumetime-bar-hdd-nbd}
   \includegraphics{figs/dream/20140404T103906-resumetime-bar-ssd-nbd}
   \caption{Resume times for seven applications from remote HDD and SSD over a gigabit connection. 
@@ -474,6 +474,13 @@ it is reasonable to pay more than customers with more flexible requirements.
 %% For example, while the initial resume time for Jenkins is 9.7 seconds for hdd/nbd,
 %% subsequent resumes finish in less than 5 seconds.
 
+\begin{figure*}[t]
+  \includegraphics{figs/dream/savings}
+  \caption{Simulating 80 independent VMs with an idle timeout of 60 seconds.
+Suspending idle instances reduces the accumulated VM runtime by 46\%.}
+  \label{fig:dream:savings}
+\end{figure*}
+
 \subsection{Savings Potential of Suspending VMs}
 
 We finish the evaluation by analyzing the potential of periodically suspending idle VMs.
@@ -486,13 +493,6 @@ To this end, we randomly selected 80 days of traffic from the Dresden trace.
 We pretend that each of the 80 days represents an independent service and is hosted in a separate VM.
 We further assume that each VM instance is suspended after 60 seconds of inactivity.
 The result of this analysis is represented in Figure~\ref{fig:dream:savings}.
-
-\begin{figure*}
-  \includegraphics{figs/dream/savings}
-  \caption{Simulating 80 independent VMs with an idle timeout of 60 seconds.
-Suspending idle instances reduces the accumulated VM runtime by 46\%.}
-  \label{fig:dream:savings}
-\end{figure*}
 
 We visually determine that the number of active VMs averages about 40 over the course of a 24 hour period.
 This is half the number of active VMs compared to a static resource provisioning scenario where VMs are constantly on.
@@ -536,6 +536,7 @@ The memory images of suspended VMs are stored on locally-attached SSD at the VM 
 %% The question now is, if and how much overhead the SDN infrastructure adds to the initial latency.
 
 \begin{figure}
+  \centering
   \includegraphics{figs/sloth/eval-setup}
   \caption{System setup for SDN-related measurements.
 In absence of a hardware OpenFlow capable switch,
@@ -566,6 +567,7 @@ impose an additional penalty even when resuming from a hot cache.
 In our case, the average response latency with a hot cache for the Mediawiki is twice that of the other applications at 1.4 seconds.
 
 \begin{figure}
+  \centering
   \includegraphics{figs/sloth/resumetime-bar}
   \caption{End-to-end initial response latency.
 Includes the time spent in the OpenFlow components and to re-instantiate a virtual machine.}
@@ -582,12 +584,6 @@ The OpenFlow controller receives this ARP request at $t=26\,\textrm{ms}$.
 If the client and router were connected over a wide-area network,
 it would take longer for the first packet to arrive at the router, and, consequently,
 for the controller to receive the resulting ARP request.
-
-\begin{figure}
-  \includegraphics{figs/sloth/timeline}
-  \caption{Timeline of events happening between connection initiation and termination.}
-  \label{fig:sloth:timeline}
-\end{figure}
 
 As a result of the ARP request, the controller sends an ARP reply and wakes up the VM.
 After slightly more than \(400\,\textrm{ms}\), at \(t = 432\,\textrm{ms}\),
@@ -606,6 +602,13 @@ Finally, at $t=631\,\textrm{ms}$, after several exchanged TCP packets,
 the client received the entire output of the remote ssh execution.
 Now that the VM is running and the appropriate flow entries are installed at the switches,
 a second ssh invocation would not involve the OpenFlow controller anymore.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{figs/sloth/timeline}
+  \caption{Timeline of events happening between connection initiation and termination.}
+  \label{fig:sloth:timeline}
+\end{figure}
 
 Comparing this with a configuration where VMs are running continuously,
 {\sn}'s overhead solely stems from the time taken to resume the VM.

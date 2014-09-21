@@ -341,7 +341,8 @@ the energy consumption increases sub-linearly initially,
 putting its most energy efficient operating point at less than 100\% utilization.
 %% In principle, a linear increase in energy consumption with the load is expected and acceptable.
 
-\begin{figure*}
+\begin{figure*}[t]
+  \centering
   \includegraphics{figs/intro/load-vs-efficiency}
   \caption{The figure shows the energy consumption as a function of the load level (solid lines),
 as well as the energy efficiency (dashed lines) for three servers.
@@ -358,9 +359,9 @@ The high baseline consumption is compounded by the fact that the typical operati
 Figure~\ref{fig:intro:google-server-utilization} shows the distribution of load levels among 5000 servers at Google.
 This underutilization is not just a phenomenon at Google but a systemic problem withtin the entire IT industry~\cite{cloud-factories}.
 
-\begin{figure}
+\begin{figure}[b]
   \includegraphics{figs/intro/google-server-utilization}
-  \caption[][60pt]{Average CPU utilization for 5000 Google servers as originally reported in \citealt{barroso2009datacenter}.}
+  \caption{Average CPU utilization for 5000 Google servers as originally reported in \citealt{barroso2009datacenter}.}
   \label{fig:intro:google-server-utilization}
 \end{figure}
 
@@ -410,7 +411,7 @@ The same study reports CPU utilization peaks of 50\% for some servers.
 Considering this, a consolidation factor of 2x seems more realistic:
 capacity planning must leave headroom for sudden load peaks.
 The question then becomes how much headroom do we need and what kind of insurance does it buy for handling load surges.
-In some scenarios, even a single server on standby can be enough~\cite{eyal2013thinner}.
+In some scenarios, even a single server on standby can be enough~\cite[-2.5cm]{eyal2013thinner}.
 
 % Now take into account the workload mix in a large data center,
 % with multiple tenants/customers executing a multitude of programs,

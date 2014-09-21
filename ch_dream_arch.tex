@@ -116,14 +116,14 @@ Detecting idleness is only one part of {\sn}.
 The second important part is the fast, ideally sub-second,
 reactivation of virtualized services.
 To realize our goal of provisioning virtualized resources within only a few seconds,
-we build on extensive previous work in this area~\cite{zhang2013esx, zhang2011workingset, knauth2013fast-resume, zhu2011twinkle}.
+we build on extensive previous work in this area~\cite[-8cm]{zhang2013esx, zhang2011workingset, knauth2013fast-resume, zhu2011twinkle}.
 The basic idea to speed up the resume process is to \emph{selectively} read portions of the on-disk state into memory (\emph{lazy resume}).
 Exactly what is read depends on the memory pages accessed as part of the VM's workload.
 The alternative is to read the entire state into memory before continuing execution (\emph{eager resume}).
 However, because VM checkpoints can be multiple gigabytes in size,
 resuming the VM eagerly incurs a high, tens of seconds, penalty which must be avoided.
 
-Eager and lazy resume are similar to the two live migration algorithms \emph{pre-copy}~\cite{clark2005livemigration} and \emph{post-copy}~\cite{hines2009post}.
+Eager and lazy resume are similar to the two live migration algorithms \emph{pre-copy}~\cite[-4cm]{clark2005livemigration} and \emph{post-copy}~\cite[-0.5cm]{hines2009post}.
 During a pre-copy migration, the VM runs on the migration source until almost all the VM's state has been copied to the destination.
 With a post-copy migration, only a very small part of the VM's state is copied to the destination before the execution is switched.
 If the VM, executing at the destination, access state which has not yet been copied,
@@ -159,13 +159,13 @@ as more data must be read from disk.
 The compressibility of the image depends on the activity level of the applications running inside the guest.
 qemu employs a simple strategy to decrease the suspend image's size:
 during the suspend process, qemu walks the guest's entire physical address space.
-For each page, typically 4~KiB, qemu checks whether the page consists of a single byte pattern.
+For each page, typically $4\,\textrm{KiB}$, qemu checks whether the page consists of a single byte pattern.
 If this is the case, qemu writes the byte pattern together with the page offset to the suspend image.
 Otherwise, the entire page is stored as-is on disk.
 Although the check works for all possible single byte patterns,
 in our tests the most prevalent compressible pages are zero-pages,
 i.e., pages only containing zeros.
-Due to compression, for example, a freshly booted Ubuntu 12.04 guest only takes up between 200--300~MB on disk, even though it is configured with 2~GiB of memory.
+Due to compression, for example, a freshly booted Ubuntu 12.04 guest only takes up between 200 to $300\,\textrm{MB}$ on disk, even though it is configured with $2\,\textrm{GiB}$ of memory.
 The suspend image's compressibility, however, decreases over time as applications usually make no effort to scrub memory before releasing it.
 Also, Linux aggressively uses available memory as a file system cache,
 further increasing the checkpoint size.

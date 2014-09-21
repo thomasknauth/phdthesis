@@ -82,14 +82,6 @@ while the lower bounds are convex, non-linear functions.
 Based on recently published low average utilization values for real-world cloud data centers~\cite{birke2012datacenters, birke2012data},
 we expect actual savings to be closer to the upper than the lower bound.
 
-\begin{figure}
-  \includegraphics{figs/lease/cmu-savings-vs-power-savings}
-  \caption{Upper and lower bound on power savings based on CMU reductions.}
-  \label{fig:lease:cmu-savings-vs-power-savings}
-\end{figure}
-
-
-
 \section{Conclusion}
 \label{sec:lease:conclusion}
 
@@ -104,6 +96,12 @@ we evaluated three different schedulers with respect to their ability to reduce 
 In some cases, our schedulers reduces the cumulative machine uptime by up to 60.1\% compared to round robin,
 and 16.7\% for first fit,
 while typical savings are only one-third of the maximum.
+
+\begin{figure}[t]
+  \includegraphics{figs/lease/cmu-savings-vs-power-savings}
+  \caption{Upper and lower bound on power savings based on CMU reductions.}
+  \label{fig:lease:cmu-savings-vs-power-savings}
+\end{figure}
 
 Because we lacked real-world input data to drive our simulations,
 we developed a workload model and generator.

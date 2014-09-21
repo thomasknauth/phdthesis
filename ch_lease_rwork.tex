@@ -12,20 +12,22 @@
 
 There exists a large body of work on the topic of virtual machine scheduling,
 where reducing the energy consumption is only one of many possible optimization criteria.
-For example, \citeauthor{beloglazov2013energy}'s PhD thesis provides a valuable overview on this topic~\cite{beloglazov2013energy}.
+For example, \citeauthor{beloglazov2013energy}'s PhD thesis provides a valuable overview on this topic~\cite[-2cm]{beloglazov2013energy}.
 The defining difference is us forgoing live VM migration to dynamically adjust the assignment of VMs to servers.
 While there definitely is merit to the ability to freely move VMs between physical machines,
 it also comes at a cost:
 service interruption, consumed network bandwidth, CPU cycles spent transmitting and receiving data on the network,
 and added complexity in terms of algorithms to decide when and how to change the allocation.
 While dynamic consolidation based on VM migration is an important selling point and feature in enterprise-grade virtualization solutions, e.g.,
-VMware's Distributed Resource Scheduler~(DRS)~\cite{gulati2011cloud},
+VMware's Distributed Resource Scheduler~(DRS)~\cite[-2.5cm]{gulati2011cloud},
 we know of at least one major infrastructure cloud provider that does not use VM migration at all.
 Despite us explicitly not considering live migration,
 our work actually complements existing work which uses live migration to improve,
-for example, energy proportionality~\cite{tolia2008delivering}.
+for example, energy proportionality~\cite[-1.5cm]{tolia2008delivering}.
 After all, improved initial placements only reduce the total number of migrations,
 which is certainly desirable.
+
+\pagebreak
 
 %% With live migration~\cite{clark2005livemigration} there exists a mechanism to move virtual machines between physical machines,
 %% seemingly obviating improved virtual to physical machine assignments.

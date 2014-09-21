@@ -15,7 +15,7 @@ CPU utilization measurements include the loopback device overhead as we recorded
 
 \begin{marginfigure}
 \includegraphics{figs/dsync/loopback-cpu-overhead-fig}
-\caption{Average CPU utilization for updating 10\% random 4~KiB blocks of a 32~GiB file.
+\caption{Average CPU utilization for updating 10\% random $4\,\textrm{KiB}$ blocks of a $32\,\textrm{GiB}$ file.
 Putting a loopback device on the file, impose some noticeable CPU overhead for this workload.
 25\% utilization is equivalent to one core completely busy.}
 \label{fig:dsync:loopback-cpu-overhead}
@@ -24,8 +24,8 @@ Putting a loopback device on the file, impose some noticeable CPU overhead for t
 \subsection{Synchronization tools}
 
 We compare {\dsync} with four other synchronization methods:
-(a)~\texttt{copy}, (b)~\texttt{rsync}, (c)~\texttt{blockmd5sync}, (d)~ZFS send/receive.
-\texttt{blockmd5sync} is our custom implementation of a lightweight \texttt{rsync}.
+(a)~\texttt{copy}, (b)~\texttt{rsync}, (c)~\texttt{blockmd5sync}, (d)~ZFS send/receive.\\
+\noindent \texttt{blockmd5sync} is our custom implementation of a lightweight \texttt{rsync}.
 In the following, we describe each tool in more detail.
 
 \newthought{The tool scp}, short for secure copy,
@@ -33,15 +33,15 @@ copies entire files or directories over the network.
 The byte stream is encrypted with one of several ciphers, hence the name \emph{secure} copy.
 To save bandwidth, the byte stream can be compressed, but we disabled compression for our evaluation.
 Encrypting and decrypting the byte stream puts additional CPU load on the transfer endpoints.
-Our benchmark setup achieves a baseline throughput of 55~MB/s over a single aes128-ctr encrypted stream.
+Our benchmark setup achieves a baseline throughput of $55\,\textrm{MB/s}$ over a single aes128-ctr encrypted stream.
 This is approximately half the maximal possible throughput of a single gigabit Ethernet connection.
 
 The achievable network throughput is typically CPU-bound and depends on the cipher used.
 Figure~\ref{fig:dsync:ssh-cipher-throughput} summarizes the measured throughput for a representative subset of available ciphers.
 Besides changing the cipher to reduce the computational overhead and increase throughput,
 there have also been efforts to parallelize some of the ciphers~\footnote{\url{http://www.psc.edu/index.php/hpn-ssh}}.
-For example, on our setup the application level throughput of the parallelized aes128-ctr cipher reaches 70 to 90~MB/s.
-Switching to a different cipher, for example, aes128-cbc, gives an average throughput of 100~MB/s.
+For example, on our setup the application level throughput of the parallelized aes128-ctr cipher reaches 70 to $90\,\textrm{MB/s}$.
+Switching to a different cipher, for example, aes128-cbc, gives an average throughput of $100\,\textrm{MB/s}$.
 
 \begin{marginfigure}
 \includegraphics{figs/dsync/ssh-cipher-throughput-fig}
@@ -59,7 +59,7 @@ netcat would require us to start a listening process manually each time we want 
 
 Disabling encryption after the connection setup,
 gives a clearer picture of the CPU requirements for each workload.
-The throughput for an unencrypted ssh transfer was 100~MB/s on our benchmark systems.
+The throughput for an unencrypted ssh transfer was $100\,\textrm{MB/s}$ on our benchmark systems.
 We note, however, that whilst useful for evaluation purposes,
 disabling encryption may be unacceptable in production environments.
 Encryption not only prevents third parties from reading the original data, among other things,
@@ -82,7 +82,7 @@ For potentially updated files, \texttt{rsync} computes block-wise checksums at t
 In addition to block-wise checksums, the sender computes rolling checksums.
 This allows \texttt{rsync} to efficiently handle shifted content, e.g., a line deleted from a configuration file.
 However, for binary files the checksum computation and detection of shifted content creates a huge computational overhead.
-For example, computing the non-overlapping checksums for a single 32~GiB input file takes more than 8 minutes on our test setup.
+For example, computing the non-overlapping checksums for a single $32\,\textrm{GiB}$ input file takes more than 8 minutes on our test setup.
 The interested reader can find an in-depth description of the rsync algorithm in~\citet{tridgell1996rsync}.
 
 While \texttt{rsync} does an excellent job at minimizing the amount of data transferred to synchronize two files,
@@ -115,7 +115,7 @@ We compute checksums only for non-overlapping blocks at the sender and receiver.
 If the checksums for block $B_i$ match, nothing is sent.
 Only for blocks with mismatching checksums does the source send the block to the destination.
 An input of $N$ bytes, requires $\lceil{N/B}\rceil$ checksums to be computed at the source and target.
-For example, if the block size $B$ is 4~KiB, our algorithm splits a 32~GiB input into  $(32*2^{30}/4*2^{10})=8*2^{20}$ blocks and computes as many checksums.
+For example, if the block size $B$ is $4\,\textrm{KiB}$, our algorithm splits a $32\,\textrm{GiB}$ input into  $(32*2^{30}/4*2^{10})=8*2^{20}$ blocks and computes as many checksums.
 
 We implemented this lightweight \texttt{rsync} alternative as a mix of Python and bash scripts.
 Checksum computation is interleaved with the transmission of modified blocks to speed up the whole process.
@@ -218,11 +218,11 @@ In this sense, dsync presents a novel way to periodically synchronize two block 
 
 Our experimental setup consisted of two machines: one sender and one receiver.
 The two machines had slightly different processor and memory configurations.
-While the sender was equipped with a 6-core AMD Phenom II processor and 12~GiB RAM,
-the receiver only had a 4-core Phenom II processor and 8~GiB RAM.
-Both units had two disks: a 2~TB spinning disk (Samsung HD204UI) as well as a 128~GB SSD (Intel SSDSC2CT12),
+While the sender was equipped with a 6-core AMD Phenom II processor and $12\,\textrm{GiB}$ RAM,
+the receiver only had a 4-core Phenom II processor and $8\,\textrm{GiB}$ RAM.
+Both units had two disks: a $2\,\textrm{TB}$ spinning disk (Samsung HD204UI) as well as a $128\,\textrm{GB}$ SSD (Intel SSDSC2CT12),
 both attached via Serial ATA~(SATA) revision 2.
-The spinning disk had a dedicated 300~GB ``benchmark'' partition at an outer zone for maximum sequential I/O performance,
+The spinning disk had a dedicated $300\,\textrm{GB}$ ``benchmark'' partition at an outer zone for maximum sequential I/O performance,
 while we formatted the SSD with a single partition spanning the entire disk.
 Except for the ZFS experiments, we formatted the benchmark partition with an ext3 file system.
 All benchmarks started and ended with a cold buffer cache.
@@ -230,7 +230,7 @@ We flushed the buffer cache before each run and ensured that all cached writes a
 The machines had a PCIe gigabit Ethernet card which was connected to a gigabit switch.
 We ran a recent version of Ubuntu (12.04) with a 3.2 kernel.
 Unless otherwise noted, each data point is the mean of three runs.
-The synchronized data set consisted of a single file of the appropriate size, e.g., 16~GiB,
+The synchronized data set consisted of a single file of the appropriate size, e.g., $16\,\textrm{GiB}$,
 filled with random data.
 If a tool interfaced with a block device,
 we created a loopback device on top of the single file.
@@ -277,14 +277,14 @@ Splitting the experiment into two phases allows us to perform and repeat them in
 
 \paragraph{Microsoft Research Traces}
 
-\citet{narayanan2008write} collected and published block level traces for a variety of servers and services at Microsoft Research~\footnote{available at \url{ftp://ftp.research.microsoft.com/pub/austind/MSRC-io-traces/}}.
+\citet{narayanan2008write} collected and published block level traces for a variety of servers and services at Microsoft Research~\footnote{Available at \url{ftp://ftp.research.microsoft.com/pub/austind/MSRC-io-traces/}}.
 The traces capture the block level operations of, among others, print, login, and file servers.
 Out of the available traces we randomly picked the print server trace.
 Because the print server's non-system volume was several hundred gigabytes in size,
-we split the volume into non-overlapping, 32~GiB-sized ranges.
+we split the volume into non-overlapping, $32\,\textrm{GiB}$-sized ranges.
 Each operation in the original trace was assigned to exactly one range,
 depending on the operation's offset.
-Further analysis showed that the first range, i.e., the first 32~GiB of the original volume,
+Further analysis showed that the first range, i.e., the first $32\,\textrm{GiB}$ of the original volume,
 had the highest number of write operations, close to 1.1~million;
 more than twice as many operations than the second ``busiest'' range.
 
@@ -293,7 +293,7 @@ we also split it along the time axis.
 The trace covers a period of seven days,
 which we split into 24 hour periods.
 
-To summarize: for our analysis we use the block modification pattern for the first 32~GiB of the print server's data volume.
+To summarize: for our analysis we use the block modification pattern for the first $32\,\textrm{GiB}$ of the print server's data volume.
 The seven day trace is further divided into seven 24 hour periods.
 The relative number of modified blocks is between 1\% and 2\% percent for each period.
 
@@ -310,7 +310,7 @@ The relative number of modified blocks is between 1\% and 2\% percent for each p
 \end{figure*}
 
 We start the evaluation by looking at how the data set size affects the synchronization time.
-The size varies between 1 and 32~GiB for which we randomly modified 10\% of the blocks.
+The size varies between 1 and $32\,\textrm{GiB}$ for which we randomly modified 10\% of the blocks.
 The first set of results is shown in Figure~\ref{fig:dsync:synctime-vs-size-hdd}.
 First of all,
 we observe that the synchronization time increases linearly with the data set size;
@@ -319,10 +319,10 @@ Second, \texttt{rsync} takes longest to synchronize, followed by \texttt{blockmd
 \texttt{copy}, ZFS, and {\dsync} are fastest on HDD and show similar performance.
 On SSD, {\dsync} and \texttt{blockmd5sync} are fastest, with ZFS being faster than \texttt{copy}, but not as fast as {\dsync} and \texttt{blockmd5sync}.
 With larger data sizes, the performance difference is more markedly:
-for example, at 32~GiB {\dsync}, \texttt{copy}, and ZFS perform almost identically (on HDD),
+for example, at $32\,\textrm{GiB}$ {\dsync}, \texttt{copy}, and ZFS perform almost identically (on HDD),
 while \texttt{rsync} takes almost five times as long (420 vs. 2000 seconds).
 To our surprise, copying the entire state is sometimes as fast as or even slightly faster than extracting and merging the differences.
-Again at 32~GiB, for example, \texttt{copy} takes about 400 seconds,
+Again at $32\,\textrm{GiB}$, for example, \texttt{copy} takes about 400 seconds,
 compared with 400 seconds for {\dsync} and 420 seconds for ZFS.
 
 We concluded that the random I/O operations were inhibiting {\dsync} performance.  
@@ -332,7 +332,7 @@ The results are shown in Figure~\ref{fig:dsync:synctime-vs-size-ssd}.
 While the increased random I/O performance of SSDs does not matter for \texttt{rsync},
 its synchronization time is identical to the HDD benchmark,
 SSDs enable all other methods to finish faster.
-{\dsync}'s time to synchronize 32~GiB drops from 400~s on HDD to only 220~s on SSD.
+{\dsync}'s time to synchronize $32\,\textrm{GiB}$ drops from $400\,\textrm{s}$ on HDD to only $220\,\textrm{s}$ on SSD.
 
 %% Given the synchronization times and knowing the input data size,
 %% we can calculate the throughput.
@@ -376,8 +376,8 @@ Intrigued by the trade-off between hard disk and solid state drives,
 we measured the read and write rate of our drives outside the context of {\dsync}.
 When extracting or merging modified blocks they are processed in increasing order by their block number.
 We noticed that the read/write rate increased by up to 10x when processing a \emph{sorted} randomly generated sequence of block numbers compared to the same \emph{unsorted} sequence.
-For a random but sorted sequence of blocks our HDD achieves a read rate of 12~MB/s and a write rate of 7~MB/s.
-The SSD reads data twice as fast at 25~MB/s and writes data more than 15x as fast at 118~MB/s.
+For a random but sorted sequence of blocks our HDD achieves a read rate of $12\,\textrm{MB/s}$ and a write rate of $7\,\textrm{MB/s}$.
+The SSD reads data twice as fast at $25\,\textrm{MB/s}$ and writes data more than 15x as fast at $118\,\textrm{MB/s}$.
 This explains why, if HDDs are involved,
 \texttt{copy} finishes faster than {\dsync} although \texttt{copy}'s transfer volume is 9x that of {\dsync}:
 sequentially going through the data on HDD is much faster than selectively reading and writing only changed blocks.
@@ -452,18 +452,18 @@ sequentially going through the data on HDD is much faster than selectively readi
 To better highlight the differences between the methods,
 we also present CPU and network traffic traces for three of the five methods.
 Figure~\ref{fig:dsync:cpu-and-net} shows the system-wide CPU utilization and outgoing network traffic at the sender.
-The trace was collected at the sender while synchronizing 32~GiB from/to SSD.
+The trace was collected at the sender while synchronizing $32\,\textrm{GiB}$ from/to SSD.
 The CPU utilization includes the time spent in kernel and user space, as well as waiting for I/O.
 We observe that \texttt{rsync} is CPU-bound by its single-threaded rolling checksum computation.
 Up to $t=500$ the \texttt{rsync} sender process is idle,
 while one core on the receiver-side computes checksums (not visible in the graph).
 During \texttt{rsync}'s second phase, one core, on our 6-core benchmark machine,
-is busy computing and comparing checksums for the remaining 1400~s (23~min).
-The network traffic during that time is minimal at less than 5~MB/s.
+is busy computing and comparing checksums for the remaining $1400\,\textrm{s}$ (23 minutes).
+The network traffic during that time is minimal at less than $5\,\textrm{MB/s}$.
 \texttt{copy}'s execution profile taxes the CPU much less:
 utilization oscillates between 0\% and 15\%.
 On the other hand, it can be visually determined that \texttt{copy} generates much more traffic volume than either \texttt{rsync} or {\dsync}.
-\texttt{copy} generates about 90~MB/s of network traffic on average.
+\texttt{copy} generates about $90\,\textrm{MB/s}$ of network traffic on average.
 {\dsync}'s execution profile uses double the CPU power of \texttt{copy},
 but only incurs a fraction of the network traffic.
 {\dsync}'s network throughput is limited by the random read-rate at the sender side.
@@ -480,19 +480,6 @@ but only incurs a fraction of the network traffic.
   \label{fig:dsync:cpu-and-net}
 \end{figure*}
 
-%% Suggest:  22.5k random 4k reads~\cite{intel330ssd-specification}, about 90MiB/s,
-Even though the SSD's specification promises 22.5k random 4~KiB reads~\cite{intel330ssd-specification},
-about 90~MiB/s,
-we are only able to read at a sustained rate of 20~MB/s at the application layer.
-Adding a loopback device to the configuration, reduces the application layer read throughput by about another 5~MB/s.
-We confirmed these observations by measuring the SSD's random and sequential throughput for varying block sizes.
-As Figure~\ref{fig:dsync:ssd-read-write-throughput} shows, the random throughput only begins to approach the sequential throughput for block sizes of 1~MiB and larger.
-Because {\dsync} currently operates at a granularity of 4~KiB blocks,
-this explains why {\dsync}'s sender transmits at a seemingly low 17~MB/s.
-In this particular scenario {\dsync}'s performance is read-limited.
-Anything that would help with reading the modified blocks from disk faster,
-would decrease the synchronization time even further.
-
 \begin{marginfigure}
   \includegraphics{figs/dsync/20140410T115244-ssd-read-write-throughput}
   \caption{The SSDs random read throughput increases markedly with the block size,
@@ -500,10 +487,23 @@ would decrease the synchronization time even further.
   \label{fig:dsync:ssd-read-write-throughput}
 \end{marginfigure}
 
+%% Suggest:  22.5k random 4k reads~\cite{intel330ssd-specification}, about 90MiB/s,
+Even though the SSD's specification promises 22.5k random $4\,\textrm{KiB}$ reads~\cite{intel330ssd-specification},
+about $90\,\textrm{MiB/s}$,
+we are only able to read at a sustained rate of $20\,\textrm{MB/s}$ at the application layer.
+Adding a loopback device to the configuration, reduces the application layer read throughput by about another $5\,\textrm{MB/s}$.
+We confirmed these observations by measuring the SSD's random and sequential throughput for varying block sizes.
+As Figure~\ref{fig:dsync:ssd-read-write-throughput} shows, the random throughput only begins to approach the sequential throughput for block sizes of $1\,\textrm{MiB}$ and larger.
+Because {\dsync} currently operates at a granularity of $4\,\textrm{KiB}$ blocks,
+this explains why {\dsync}'s sender transmits at a seemingly low $17\,\textrm{MB/s}$.
+In this particular scenario {\dsync}'s performance is read-limited.
+Anything that would help with reading the modified blocks from disk faster,
+would decrease the synchronization time even further.
+
 \begin{figure*}[t]
   \includegraphics{figs/dsync/rsync-1375124511-synctime-vs-randomupdates-hdd}
   \includegraphics{figs/dsync/rsync-1375124511-synctime-vs-randomupdates-ssd}
-  \caption{Varying the percentage of modified blocks for an 8~GiB file/device stored on HDD (left) and SSD (right).
+  \caption{Varying the percentage of modified blocks for an $8\,\textrm{GiB}$ file/device stored on HDD (left) and SSD (right).
     For comparison, \texttt{rsync} synchronizes the same data stored on SSD in 5, 21, and 41 minutes for 10\%, 50\%, and 90\% updated blocks, respectively.
     A plain copy consistently took 1.5-2.0 minutes (HDD) and 1.5 minutes (SSD).}
   \label{fig:dsync:synctime-vs-randomupdates}
@@ -512,7 +512,7 @@ would decrease the synchronization time even further.
 Until now we kept the modification ratio fixed at 10\%,
 which seemed like a reasonable change rate.
 Next we explored the effect of varying the percentage of modified blocks.
-The data size was fixed at 8~GiB and we randomly modified 10\%, 50\%, and 90\% percent of the blocks.
+The data size was fixed at $8\,\textrm{GiB}$ and we randomly modified 10\%, 50\%, and 90\% percent of the blocks.
 We ensured that each block was written at most once, i.e.,
 we randomly picked blocks from the pool of available blocks without replacement.
 Figure~\ref{fig:dsync:synctime-vs-randomupdates} shows the timings for spinning and solid-state disks.
@@ -522,7 +522,7 @@ it even \emph{decreases} for {\dsync}.
 Conversely, on SSD, synchronization takes longer with a larger number of modified blocks across all shown methods;
 although only minimally so for ZFS.
 We believe the increase for {\dsync} and \texttt{blockmd5sync} is due to a higher number of block-level re-writes.
-Updating a block of flash memory is expensive and often done in units larger than 4~KiB~\cite{cornwell2012anatomy}.
+Updating a block of flash memory is expensive and often done in units larger than $4\,\textrm{KiB}$~\cite{cornwell2012anatomy}.
 ZFS is not affected by this phenomenon, as ZFS employs a copy-on-write strategy which turns random into sequential writes~\cite{zfs-last-word}.
 %% see, for example, http://www.slideshare.net/jarodwang/zfs-the-last-word-in-filesystems
 
@@ -530,7 +530,7 @@ Because for some configurations \texttt{rsync} takes an order of magnitude longe
 we provide a separate figure to illustrate \texttt{rsync}'s runtime behavior.
 In Figure~\ref{fig:dsync:rsync-vs-updaterate} we see that as the percentage of changed blocks grows,
 \texttt{rsync}'s runtime also increases linearly.
-In this particular case, the time to synchronize a single 8~GiB file increases from 390 seconds for 10\% updated blocks to 2400 seconds for 90\% updated blocks.
+In this particular case, the time to synchronize a single $8\,\textrm{GiB}$ file increases from 390 seconds for 10\% updated blocks to 2400 seconds for 90\% updated blocks.
 As already pointed out by rsync's inventor in his doctoral thesis,
 rsync's performance decreases for very large files~\cite{tridgell1999efficient}.
 What is interesting here is that the performance is also related to the number of changes.
@@ -633,6 +633,7 @@ the total number of modified blocks jumps from 2k to 15k moving from 4 to 5 cons
 %% which is likely responsible for the high percentage of 4 consecutive blocks.
 
 \begin{figure}
+  \centering                                                                                                                                                                                                                                                  
   \includegraphics{figs/dsync/consecutive-blocks-frequency-vs-totalblocks}
   \caption{Difference in spatial locality between a synthetic and realistic benchmark run.
   In both cases 45k blocks are modified.
@@ -655,7 +656,8 @@ e.g., buying an item or browsing the catalog,
 is determined by chance.
 Actions that modify the database increase the modified block count.
 
-\begin{figure}[t]
+\begin{figure}[b]
+  \centering
   \includegraphics{figs/dsync/synctime-vs-blocks-rubis}
   \caption{Synchronization time for (a) \texttt{copy}, (b) \texttt{rsyn}c, and (c) \texttt{dsync}.
 Block modifications according to the RUBiS workload.}
@@ -664,7 +666,7 @@ Block modifications according to the RUBiS workload.}
 
 %% Looking at each synchronization tool in isolation reveals little difference in synchronization time based on the number of modified blocks.
 The synchronization time shows little variation between runs of the same method.
-\texttt{copy} transfers the entire 11~GiB of data irrespective of actual modifications.
+\texttt{copy} transfers the entire $11\,\textrm{GiB}$ of data irrespective of actual modifications.
 There should, in fact, be no difference based on the number of modifications.
 \texttt{rsync}'s execution time is dominated by checksum calculations.
 %% Calculating checksums is also independent of the modified block count.
@@ -725,16 +727,16 @@ The speed with which the different methods synchronize the data is identical acr
 Because of the homogeneous run times, we only plot three days out of the total seven.
 
 In Figure~\ref{fig:dsync:synctime-bar} we see that \texttt{rsync} is slowest,
-taking more than 900 seconds (15 minutes) to synchronize 32~GiB of binary data.
+taking more than 900 seconds (15 minutes) to synchronize $32\,\textrm{GiB}$ of binary data.
 The small number of updated blocks (between 1-2\%) decreases the runtime of \texttt{rsync} noticeably.
 Previously, with 10\% updated blocks \texttt{rsync} took 35 minutes (cf. Figure~\ref{fig:dsync:synctime-vs-size-hdd}) for the same data size.
 \texttt{copy} and \texttt{blockmd5sync} finish more than twice as fast as \texttt{rsync},
 but are still considerably slower than either ZFS or {\dsync}.
 The relative order of synchronization times does not change when we swap HDDs for SSDs (cf. Figure~\ref{fig:dsync:synctime-bar} left and right), while absolute synchronization times improve for each method.
 \texttt{blockmd5sync} sees the largest decrease as its performance is I/O bound on our setup:
-the SSD offers faster sequential read speeds than the HDD, 230~MB/s vs 130~MB/s.
+the SSD offers faster sequential read speeds than the HDD, $230\,\textrm{MB/s}$ vs $130\,\textrm{MB/s}$.
 
-\begin{figure*}
+\begin{figure*}[t]
   \includegraphics{figs/dsync/synctime-bar-hdd}
   \includegraphics{figs/dsync/synctime-bar-ssd}
   \caption{Synchronization times for realistic block-level update patterns on HDD (left) and SSD (right).

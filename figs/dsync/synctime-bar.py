@@ -60,7 +60,7 @@ def plot_single_figure(bars, disk, xlabel='', ylabel='') :
     rects = []
     for (i, k) in enumerate(plot_order) :
         plt.bar(ind+bar_width*i, bars[k], bar_width, color=cs.method2color[k], label=k,
-                hatch=hatch[i], linewidth=0.5)
+                hatch=None, linewidth=0.5)
         
 
     # turn off ticks where there is no spine

@@ -35,19 +35,6 @@ However, tracking keystrokes or mouse movements is not applicable to virtual mac
 Any such activity, for example when interacting with a remote desktop,
 invariably translates into network traffic.
 
-\begin{figure}
-\begin{center}
-  \includegraphics{figs/sloth/arch-single-column}
-  \caption{The {\sn} architecture.
-Client network traffic arrives at the router (1),
-which forwards the traffic (2) to the final destination if it is up and running (5).
-Otherwise, the switches contact the controller (3) which resumes the destination VM (4).
-Once the VM is up again, the traffic is finally forwarded as usual (5).
-}
-  \label{fig:sloth:arch}
-\end{center}
-\end{figure}
-
 The network switches, as an intermediate element between the clients and servers,
 forward traffic based on installed \emph{flow entries}.
 A flow entry is a rule which tells the switch's data plane how to forward traffic.
@@ -63,6 +50,18 @@ irrespective of activity.
 The timeouts can be seen as a form of garbage collection.
 The switch can only store a limited number of flow entries at a time and this memory is precious.
 Upgrading a switch's memory is either very expensive or even impossible.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{figs/sloth/arch-single-column}
+  \caption{The {\sn} architecture.
+Client network traffic arrives at the router (1),
+which forwards the traffic (2) to the final destination if it is up and running (5).
+Otherwise, the switches contact the controller (3) which resumes the destination VM (4).
+Once the VM is up again, the traffic is finally forwarded as usual (5).
+}
+  \label{fig:sloth:arch}
+\end{figure}
 
 \subsection{Suspending VMs}
 

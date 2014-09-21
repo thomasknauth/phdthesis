@@ -11,6 +11,8 @@ import re
 import fileinput
 import numpy as np
 from pylab import *
+import colorscheme
+import os.path
 
 fontsize = 7
 
@@ -66,7 +68,7 @@ def consecutive_vs_totalblocks(consecutives) :
     return (xs, ys)
 
 consecutives = []
-for fn in glob.glob('/home/students/thomas/phd/devicemapper/exp/client-192.168.2.132/rubis-2013-01-17_21:*-??.csv') :
+for fn in glob.glob(os.path.expanduser('~/phd/devicemapper/exp/client-192.168.2.132/rubis-2013-01-17_21:*-??.csv')) :
     consecutives.extend(consecutive_blocks(map(int, open(fn).readlines())))
 
 fig = plt.figure(figsize=(width, height))
@@ -74,14 +76,14 @@ ax1 = fig.add_subplot(111)
 ax1.set_xscale('log')
 
 (xs, ys) = consecutive_vs_totalblocks(consecutives)
-plt.plot(xs, ys, '.-', label='realistic', clip_on=False, color='#222222')
+plt.plot(xs, ys, '.-', label='realistic', clip_on=False, color=colorscheme.method2color['rsync'])
 
 # Create as many randomly distributed blocks and measure their
 # proximity.
 blocks_synthetic = rnd.sample(xrange(10*ys[-1]), ys[-1])
 blocks_synthetic.sort()
 (xs, ys) = consecutive_vs_totalblocks(consecutive_blocks(blocks_synthetic))
-plt.plot(xs, ys, 'x-', label='synthetic', clip_on=False, color='#222222')
+plt.plot(xs, ys, 'x-', label='synthetic', clip_on=False, color=colorscheme.method2color['dsync'])
 
 # http://matplotlib.sourceforge.net/mpl_examples/pylab_examples/spine_placement_demo.py
 for loc, spine in ax1.spines.iteritems():
