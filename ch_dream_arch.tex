@@ -194,7 +194,7 @@ This means the guest has access to all libraries and host OS APIs as any other u
 
 A natural candidate to implement lazy resume was to leverage Linux's \verb+mmap()+ system call.
 \verb+mmap()+ allows a program to blend files, or parts thereof,
-into a process's address space.
+into a process' address space.
 Whenever the process accesses memory within the mapped region,
 the OS makes sure the corresponding memory page reflects the contents of the underlying file.
 This is done either by reading the block from disk, or, by simply updating the page table entry,
@@ -300,7 +300,7 @@ where $n$ is the guest's memory size in bytes.
 We then use the \verb+remap_file_pages()+ system call to break the linear mapping.
 The pages belonging to the guest's resume set are remapped to their respective location past the first $n$ bytes.
 Figure~\ref{fig:dream:remap} illustrates this.
-After remapping the resume set pages, the mapped region is still contiguous in the qemu process's address space.
+After remapping the resume set pages, the mapped region is still contiguous in the qemu process' address space.
 % However, the pages belonging to the not necessarily contiguous resume set,
 % are also contiguous on disk.
 % Before starting the guest's execution we pre-fault the resume set pages,

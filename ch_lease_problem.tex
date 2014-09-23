@@ -186,13 +186,13 @@ Then we started 24 virtual machines, each with one virtual CPU and $512\,\textrm
 Once all the VMs had booted, the server's overall CPU utilization was still zero.
 Hence, a system's CPU utilization cannot be inferred only based on the VM count.
 
-\begin{marginfigure}
+\begin{marginfigure}[-6.5cm]
   \includegraphics{figs/lease/nr-vms-vs-cpu-utilization}
   \caption{The actual physical CPU utilization shows no apparent correlation to the number of virtual machines running on the host.}
   \label{fig:lease:nr-vms-vs-cpu-utilization}
 \end{marginfigure}
 
-As we already mentioned in the thesis's background chapter,
+As we already mentioned in the thesis' background chapter,
 the CPU is only one among a set of essential compute resources.
 While the CPU may be idle, other resources, for example,
 memory, can have a totally different utilization statistic:
