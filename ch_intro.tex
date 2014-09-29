@@ -8,9 +8,10 @@ became mainstream in the early 2000s when solutions to virtualize the ubiquitous
 It has since moved on to become an established component of modern day computing.
 With a wide array of virtualization products available from many different IT companies,
 virtualization is routinely used by small businesses and warehouse-sized computing installations alike.
+
 The second topic, \emph{energy efficiency},
-started to receive attention in the first half of the 2000s,
-but really took off in the second half of the 2000s.
+started to receive attention at the start of the millennium,
+but became a really hot topic in the latter part of the first decade.
 As the demand for compute and storage capacity continues to grow,
 so does the size and density of data centers.
 Modern compute facilities routinely consume power on the order of multiple megawatts,
@@ -18,14 +19,33 @@ requiring careful planning and management of their energy supply.
 Probably also spurred by the general worries about climate change,
 people started to worry about all the megawatts consumed by these outsized IT factories.
 
-\newthought{The research question} overarching all our work is how and if we can employ virtualization and related technologies to directly or indirectly improve the energy efficiency within today's IT landscape,
-or at least pave the way towards greater energy efficiency in the future.
+\newthought{The research question} overarching all the work presented here is if and how hardware virtualization and related technologies can be used to improve the energy efficiency within today's IT landscape.
+Hardware virtualization as a technology to create virtual machines in software instead of physical servers,
+has changed the way in which we manage our IT infrastructure.
+Virtualization allows to co-locate multiple applications on the same hardware while ensuring strong isolation between them.
+In particular the cloud computing industry, where IT resources are rented instead of owned,
+heavily relies on virtualization.
+
+By focusing on energy efficiency aspects,
+we will present challenges and propose solutions in the areas of (i)~virtual machine scheduling within cloud data centers,
+(ii)~on-demand resource provisioning within cloud data centers, and
+(iii)~efficient state synchronization as a solution to the ``local state'' problem~\footnote{When powering off a physical server,
+the local state becomes inaccessible. Hence, before powering down the server, the state must be replicated to another location}.
+
+%% \begin{enumerate}
+%% \item Optimize the scheduling of virtual machines within cloud data centers such that physical servers can stay powered off for longer.
+%% \item Deploy cloud resources on-demand and only when they are needed, such that physical servers can stay powered off for longer.
+%% \item Enable the efficient state transfer between servers.
+%% State synchronization is necessary before a server is powered off,
+%% because its local state becomes inaccessible.
+%% \end{enumerate}
+
+\section{Thesis Outline}
+
 The thesis is structured into 7 chapters, including this introductory chapter.
 We give a brief overview of each chapter's content in the following paragraphs.
 
-\section{Overview}
-
-\newthought{The second Chapter} presents a brief history of energy efficiency and virtualization within the context of modern day computing.
+\newthought{Chapter~\ref{chapter:background}} presents a brief history of energy efficiency and virtualization within the context of modern day computing.
 Energy efficiency has received a lot of interest in the research community and the wider public in the last couple of years.
 While energy efficiency has been a concern for embedded and portable computing devices for much longer,
 the focus on energy efficiency of the IT industry as a whole is more recent.
@@ -34,14 +54,14 @@ warehouse-sized facilities are required to store and process all our digital ass
 Chapter 2 introduces the factors governing energy efficiency of modern day data centers,
 as well as highlighting the role that virtualization and cloud computing plays in this.
 
-\newthought{The third Chapter} on ``\nameref{chapter:cluster-trace}'' analyzes a 50 server cluster owned and operated by our research group.
+\newthought{Chapter~\ref{chapter:cluster-trace}} on ``\nameref{chapter:cluster-trace}'' analyzes a 50 server cluster owned and operated by our research group.
 We analyzed four and a half years of usage data to determine the cluster's overall usage and energy saving potential.
 While a research cluster is different from a general purpose internet-scale data center,
 in terms of usage patterns and software running on it,
 our findings are still insightful.
 The results regarding energy efficiency and overall utilization agree with previously published reports on the huge potential to better utilize the servers and save significant amounts of energy by powering off unused servers.
 
-\newthought{The fourth Chapter} on ``\nameref{chapter:lease-times}''
+\newthought{Chapter~\ref{chapter:lease-times}} on ``\nameref{chapter:lease-times}''
 looks at the benefits of specifying the lease time upfront when requesting virtual machines in a cloud environment.
 Typically, the cloud customer requests computing resources from the cloud provider in the form of readily sized CPU, memory, and disk configurations.
 What the cloud provider does not know, however,
@@ -50,8 +70,7 @@ In this work, we investigate if and how much specifying the lease time helps the
 We are particularly interested in the effect of how co-locating VMs with similar remaining lease times reduces the number of powered up physical machines.
 To conserve energy,
 the ultimate goal is to power off servers frequently and for as long as possible.
-To which degree prior knowledge of VM lease times helps with this,
-is the focus of this chapter.
+Chapter~\ref{chapter:lease-times} answers the question to which extent knowledge of the VM lease time increases the time physical servers can stay powered off.
 
 %% Among the resources rented out in cloud computing,
 %% some are easier to share and multiplex between different parties than others.
@@ -63,12 +82,11 @@ is the focus of this chapter.
 %% takes on the order of seconds;
 %% ages in terms of unused CPU cycles.
 
-\newthought{The fifth Chapter} on ``\nameref{chapter:dreamserver}''
+\newthought{Chapter~\ref{chapter:dreamserver}} on ``\nameref{chapter:dreamserver}''
 describes a system to automatically suspend and resume virtual machines based on their network activity.
 Idle virtual machines, those not having received or sent any data over the network for some time,
 are suspended to make room for other, active VMs.
-For many workloads, memory is the first resource to become a bottleneck,
-exemplified by the low average CPU utilization in cloud environments.
+Putting the VM to sleep frees up precious memory which is often the first resource to become a bottleneck in cloud environments.
 The automatic and explicit swapping out of VMs is combined with a fast restore mechanism:
 when incoming network traffic is destined for a suspended VM,
 the fast VM resume mechanism ensures a swift re-instantiation.
@@ -81,33 +99,48 @@ Our first, and traditional solution,
 to detect incoming traffic was an application layer proxy.
 By interposing between the client and the backend server,
 every request between client and server passes through the proxy.
-Our alternative solution utilizes Software Defined Networking.
-Chapter 5 gives a detailed description of the architecture, the optimizations, and an evaluation.
+Our alternative solution utilizes Software Defined Networking~(SDN).
+Chapter~\ref{chapter:dreamserver} gives a detailed description of the architecture, the optimizations, and an evaluation.
 
 Our conjecture is, that explicitly suspending unused VM instances,
 allows to better reuse memory and multiplex a larger number of VM instances on a given set of servers.
 This, in turn, reduces the overall number of required servers,
 reducing the overall energy consumption and related costs.
 
-\newthought{The sixth Chapter} on ``\nameref{chapter:dsync}'' presents a system-level mechanism to efficiently synchronize block-level data.
-The need to periodically synchronize large amounts of data at the block device level occurs, for example,
-when migrating virtual machines or backing up their on-disk state.
-Migrating a VM between servers must not only copy the VM's in-memory state,
-but also the persistently stored on-disk information.
-If an old version of the VM's disk exists at the migration destination,
-the data transfer volume can be significantly reduced by only transferring updates from the source to the destination.
-Established schemes to identify the differences on the spot incur a high overhead and require reading the entire input.
+\newthought{Chapter~\ref{chapter:dsync}} on ``\nameref{chapter:dsync}'' presents a system-level mechanism to efficiently synchronize block-level data.
+Although not directly related to energy efficiency,
+it deals with a problem encountered when powering off physical servers:
+turning off the server also disables access to all the data stored on locally attached disks.
+Hence, before turning off the server,
+local updates must be copied to another machine to be continuously accessible.
+In the cloud context, this could mean moving virtual machine disks from a server scheduled for power down,
+to another live server.
+
+% The need to periodically synchronize large amounts of data at the block device level occurs, for example,
+% when migrating virtual machines or backing up their on-disk state.
+% Migrating a VM between servers must not only copy the VM's in-memory state,
+% but also the persistently stored on-disk information.
+% If an old version of the VM's disk exists at the migration destination,
+% the data transfer volume can be significantly reduced by only transferring updates from the source to the destination.
+
+Established schemes, for example, computing block-wise checksums,
+to identify the updates incur a high computational overhead and require reading the entire input.
 An alternative is to actively track the changes,
 and record which data blocks have been updated since the last synchronization.
 We present an extension to the Linux kernel to do this tracking at the block device layer.
-This chapter presents the design of our kernel extension,
+Chapter~\ref{chapter:dsync} presents the design of our kernel extension,
 as well as an extensive evaluation with alternatives to asynchronously update block-oriented storage devices.
 
-By having a low-overhead mechanism to synchronize block-level data,
-it becomes easier to transfer data from a soon-to-be suspended server.
-For example, data from virtual machines which have been suspended due to inactivity by a system like DreamServer (Chapter 5).
+By having a low-overhead mechanism to synchronize information at the block-level,
+transfering data from a soon-to-be suspended server becomes cheaper:
+no CPU-intensive checksum computations are required,
+but still only the updates are transferred,
+which in turn minimizes the network traffic.
+Overall, the synchronization finishes in less time,
+allowing the server to be powered off sooner,
+thus helping to save energy.
 
-\newthought{The sixth Chapter} summarizes the topics discussed in the previous chapters and gives a short outlook on future developments and possible extensions.
+\newthought{Chapter~\ref{chapter:conclusion}} summarizes the topics discussed in the previous chapters and gives a short outlook on future developments and possible extensions.
 
 \subsection{Clarification of Contributions}
 
