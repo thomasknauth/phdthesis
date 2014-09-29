@@ -49,7 +49,7 @@ The first day of each run is for the system to stabilize and not considered in t
   \label{tab:results-sample}
 \end{table*}
 
-\subsection{Scheduler performance}
+\subsection{Scheduler Performance}
 
 Table~\ref{tab:results-sample} shows the results for four selected parameter combinations.
 The columns S1 and S2 list the average reduction in cumulative machine uptime when compared to round robin~(RR) and first fit~(FF).
@@ -73,7 +73,7 @@ For all other cases, i.e., 8 or 16 VMs per PM, S2 outperforms S1 in most cases.
   \label{fig:lease:savings}
 \end{figure*}
 
-\subsection{Saving trends}
+\subsection{Saving Trends}
 
 The remaining evaluation only uses results for the S2 scheduler.
 As established in the previous section,
@@ -147,7 +147,7 @@ knowing the runtime provides more information, in the information theoretical se
   \label{fig:lease:sigma}
 \end{figure}
 
-\subsection{Google cluster workload}
+\subsection{Google Cluster Workload}
 
 Google maintains a large fleet of servers which are used by many different kinds of compute jobs.
 To provide researchers in the area of job scheduling for large server clusters with real world data,
@@ -207,7 +207,7 @@ compared to round robin and first fit, respectively.
 Scheduler S1 reduces the CMU by a similar margin:
 36.0\% compared to round robin and 8.8\% compared to first fit.
 
-\subsection{How Close To Optimal?}
+\subsection{How Close to Optimal?}
 
 Although a worst case improvement of 3.3\% is an improvement,
 it is far from impressive.
@@ -376,7 +376,7 @@ Specifically, how changing the parameter affects the cumulative machine uptime.
 Savings are expressed relative to first fit, i.e.,
 by how many percent did the runtime-aware scheduler S3 decrease the cumulative machine uptime compared to first fit.
 
-\subsection{Impact of sigma}
+\subsection{Impact of Sigma}
 
 We briefly looked at how the runtime distribution's shape parameter, $\sigma$,
 affects the results in the first part.
@@ -409,7 +409,7 @@ In general, we expect CMU and energy savings to increase with ``flatter'' runtim
 %% increased the savings for all parameter combinations.
 %% }
 
-\subsection{Heterogeneous hosts}
+\subsection{Heterogeneous Hosts}
 
 We contrast a homogeneous infrastructure,
 with a 33/66 split between brawny and wimpy nodes.
@@ -544,7 +544,7 @@ Skewed host populations, like in configuration 2,
 are less problematic than 50/50 resource-splits.
 In summary, a homogeneous server population helps S3 to better optimize the VM assignment.
 
-\subsection{Heterogeneous instances}
+\subsection{Heterogeneous Instances}
 
 Considering only a single instance size simplifies the problem of resource allocation.
 The maximum number of instance a host can accommodates only depends on the host's capacity.
@@ -599,7 +599,7 @@ We conclude that an environment consisting of only a single instance size is bet
 as the savings are generally higher than with multiple instance sizes.
 Resource fragmentation hampers the colocation based on expiration times as it restricts the number of eligible hosts.
 
-\subsection{Multiple purchase types}
+\subsection{Multiple Purchase Types}
 
 %% {\bf Utilize different means/sigmas for spot/timed/on-demand instances!}
 
@@ -643,7 +643,7 @@ An open question is how many users would be willing to use timed instead of on-d
 The fraction of timed instances in relation to all instances already determines an upper bound on the expected savings.
 Conversely, savings tend toward zero as on-demand instances make up more and more of the instance population.
 
-\subsection{Batch requests}
+\subsection{Batch Requests}
 
 When allocating resources on-demand, customers occasionally need more than a single instance,
 for example, for MapReduce-style computations.

@@ -73,7 +73,14 @@ Whenever a flow entry expires, either due to the hard or idle timeout,
 the switch sends a message to the controller informing it about the flow removal.
 Our SDN controller tracks the active flow entries by monitoring the flow removal messages to determine unused VMs.
 
-Because a VM can have multiple flows associated with it,
+\begin{marginfigure}[2cm]
+  \includegraphics{figs/dream/suspend-vm-illustration}
+\caption{The OpenFlow controller resumes VMs on incomming network traffic.
+On inbound traffic the switch sends a message to the controller asking how to handle the incomming packet.
+The controller recognizes that the packet is for a sleeping VM and resumes the VM before forwarding the packet.}
+\end{marginfigure}
+
+ Because a VM can have multiple flows associated with it,
 the controller only suspends the VM when the last flow expired.
 Most of the time, each instance has at least two flows associated with it:
 one for incoming and a second flow for outgoing traffic.
@@ -130,7 +137,14 @@ because the virtual network port on the virtual switch belonging to the VM does 
 Instead of pushing a flow entry,
 the controller puts the packet into a FIFO queue and sends a command to the VM host to resume the VM.
 
-Bringing the VM up takes anywhere from less than a second,
+\begin{marginfigure}
+  \includegraphics{figs/dream/resume-vm-illustration}
+\caption{The OpenFlow controller resumes VMs on incomming network traffic.
+On inbound traffic the switch sends a message to the controller asking how to handle the incomming packet.
+The controller recognizes that the packet is for a sleeping VM and resumes the VM before forwarding the packet.}
+\end{marginfigure}
+
+ Bringing the VM up takes anywhere from less than a second,
 in the best case, to a few seconds.
 Packets, arriving while the VM is resuming, are also queued.
 Eventually, the controller realizes that the VM is up again by listening for gratuitous ARP messages originating from the VM.

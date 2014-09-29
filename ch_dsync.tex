@@ -179,7 +179,7 @@ It interfaces at exactly with the block device layer; exactly what we are intere
 Every access to a mapped device passes through the \verb+map+ function.
 Out of the available device mapper targets, we picked modified the behavior of the linear target.
 
-\subsection{Use case: track modifications of virtual machine disk}
+\subsection{Use Case: Track Modifications of Virtual Machine Disk}
 
 We continue by highlighting one possible use case of the tracking functionality.
 The goal is to monitor a virtual hard disk for modifications,
@@ -318,7 +318,7 @@ each block is marked ``dirty'' to force a full synchronization.
 %% The bit vector offers constant time set and query operations, while the bit vector's size grows linearly with the size of the disk.
 %% Other data structures, e.g., linked lists or b-trees, offer different trade-offs.
 
-\subsection{User-space interface}
+\subsection{User-space Interface}
 
 The kernel extensions export the relevant information to user space.
 For each device registered with our customized device mapper,

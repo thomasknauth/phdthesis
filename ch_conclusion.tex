@@ -37,12 +37,46 @@ In online scheduling, decisions have to be made instantaneously.
 For example, in the case of virtual machine scheduling,
 the user's request must be processed as soon as possible to provide a satisfactory user experience.
 On the other hand, planning does not have to operate within those tight time constraints.
-In planning, the all the inputs are known a priori and the time to come up with a good schedule is measured in minutes to hours, sometimes days.
+In planning, all the inputs are known a priori and the time to come up with a good schedule is measured in minutes to hours, sometimes days.
 The research question then becomes: how much does scheduling improve if we allow for a certain slack time.
 Instead of processing every resource request as it arrives,
 they are collected over the course of several minutes.
 This gives the scheduler more time to compute an assignment,
 as well as, enables the scheduler to look at multiple requests an schedule them jointly.
+
+\section{On-Demand Resource Provisioning in Cloud Environments}
+
+Virtualization in cloud data centers is used to isolate customers from each other and to provide a self-contained execution environment.
+These virtual machines can be suspended,
+halting their execution and storing all their associated state on persistent storage.
+Suspending an idle VM frees up resources to be used by other, active instances.
+It can also be seen as a precursor to powering off the physical server,
+once all VMs have been either migrated away or have been suspended.
+
+Irrespective of the reason to suspend the VM,
+the goal is to maintain its network presence and have it ready for processing when needed.
+To this end, we proposed an overall architecture to monitor incoming requests,
+as well as, technology to speed up resuming the virtual machine.
+We presented two alternative architectures to detect idleness and activity at the network layer:
+our first solution is based on an application-layer HTTP proxy,
+while the second, more generic solution uses Software Defined Networking to monitor network traffic.
+
+Based on the presumed (absence of) activity, a centralized component manages the virtual machine's life cycle;
+suspending them when idle, and resuming them on renewed activity.
+To minimize the resume latency,
+we have optimized the resume implementation of the open-source machine emulator QEMU.
+Our benchmarks revealed end-to-end resume latencies for the initial request as low as 0.8 seconds in the best case.
+Depending on the application, we also observed worst case resume latencies of more than 2 seconds.
+
+\subsection{Future work}
+
+In the area of on-demand resource provisioning we want to expand from only managing virtual resources to manage the power of physical machines.
+In the beginning we presented a usage analysis of a 50 node research cluster.
+Before actually deploying our solution to manage the power of those 50 servers,
+we first have to perform a more detailed network traffic analysis.
+A deep understanding of the applications using the network is essential to estimate the potential for powering down servers.
+Even a seemingly idle machine receives multiple packets per second.
+Discerning between essential and non-essential packets is important to power off servers for reasonable time periods.
 
 \section{Efficient, Periodic Block-level Synchronization}
 
@@ -73,32 +107,8 @@ Our empirical measurement with different hardware setups showed that dsync perfo
 
 \subsection{Future work}
 
-TBD
-
-\section{On-Demand Resource Provisioning in Cloud Environments}
-
-Virtualization in cloud data centers is used to isolate customers from each other and to provide a self-contained execution environment.
-These virtual machines can be suspended,
-halting their execution and storing all their associated state on persistent storage.
-Suspending an idle VM frees up resources to be used by other, active instances.
-It can also be seen as a precursor to powering off the physical server,
-once all VMs have been either migrated away or have been suspended.
-
-Irrespective of the reason to suspend the VM,
-the goal is to maintain its network presence and have it ready for processing when needed.
-To this end, we proposed an overall architecture to monitor incoming requests,
-as well as, technology to speed up resuming the virtual machine.
-We presented two alternative architectures to detect idleness and activity at the network layer:
-our first solution is based on an application-layer HTTP proxy,
-while the second, more generic solution uses Software Defined Networking to monitor network traffic.
-
-Based on the presumed (absence of) activity, a centralized component manages the virtual machine's life cycle;
-suspending them when idle, and resuming them on renewed activity.
-To minimize the resume latency,
-we have optimized the resume implementation of the open-source machine emulator QEMU.
-Our benchmarks revealed end-to-end resume latencies for the initial request as low as 0.8 seconds in the best case.
-Depending on the application, we also observed worst case resume latencies of more than 2 seconds.
-
-\subsection{Future work}
-
-TBD
+For \texttt{dsync} it would be interesting so see if and how Bloom filters affect the memory overhead.
+Currently, \texttt{dsync} uses one bit per $4\,\textrm{KiB}$ block arranged in a simple bit vector.
+For large storage arrays, the memory overhead may become a problem,
+which warrants a look at alternative data structures.
+On the practical side, getting the source code accepted into the mainline Linux kernel is also on our agenda.

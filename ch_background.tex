@@ -1,12 +1,14 @@
 \chapter{Background and State of the Art}
+\label{chapter:background}
 
 \newthought{A natural question to ask} is when did energy become a concern?
-This can be answered by looking at the reasons why people worry about the energy consumed by computing devices.
-For mobile computing systems, such as sensors, mobile phones, and laptops,
-the main concern is about \emph{battery lifetime}.
+The answer is different for mobile and server computing.
+%%This can be answered by looking at the reasons why people worry about the energy consumed by computing devices.
+In mobile computing systems, such as sensors, mobile phones, and laptops,
+energy consumption directly impacts their \emph{battery lifetime}.
 The utility of mobile computing devices is strongly related to the time they can provide service until their batteries must be recharged.
 Battery lifetime for mobile devices has improved over the last years,
-thanks to batteries with higher power density as well as improvements in low-power electronic circuits.
+thanks to the increased power density of batteries as well as improvements in low-power electronic circuits.
 Still, some of the improvements, especially with modern smartphones,
 have been offset by integrating high-resolution displays and multi-core processors.
 Mobile phones these days provide as much compute power as desktop machines a couple of years ago;
@@ -23,10 +25,18 @@ This is also reflected in research publications:
 while researchers used to worry about rich multi-media applications draining the battery of their laptop~\cite{DBLP:conf/osdi/WeiserWDS94},
 the focus has shifted to offload computations from resource-constrained smartphones to the cloud~\cite{chun2011clonecloud}.
 
-\newthought{At the other end of the spectrum}, with compute facilities the size of multiple football fields,
-the energy-related \emph{costs} drive innovation to reduce the equipment's energy use.
+In any case, to answer the question of the opening paragraph:
+concerns about the energy consumption of mobile devices are as old as the devices themselves.
+In contrast to the data center energy usage,
+which is seen as wasteful, uneconomical, and harmful to the environment,
+the main concern with mobile devices is their battery lifetime.
+Because the device's usefulness is strictly limited by the time to recharge,
+extending the recharge interval is always a worthwhile goal.
+
+\newthought{Turning from mobile devices to servers},
+the energy-related \emph{costs} drive innovation to reduce the overall energy use.
 While the energy costs of a single computer are insignificant in comparison to the energy consumed by an average household,
-they can reach into the millions of US dollars for the hundreds and thousands of computers that make up internet-scale services.
+it costs millions of US dollars to power the thousands of servers that consitute today's internet-scale services.
 Although notoriously hard to calculate,
 because many factors come into play,
 according to an example breakdown by Google,
@@ -50,15 +60,15 @@ Sometimes it is necessary to maximize the compute power per square meter,
 because physical space is limited and expensive, for example, in downtown New York.
 On the other hand, if your data center is situated in remote North Carolina, for example,
 maximizing for Watt per square meter is misguided,
-because the required cooling infrastructure is expensive~\cite{hamilton2009cooperative}.
+because a more spacious design saves money on the cooling infrastructure~\cite{hamilton2009cooperative}.
 
 \newthought{Handling the excess heat} is not only a problem at the macro, i.e., data center, level.
 Providing sufficient cooling just for the CPU presents a design limit as well.
 To guide the design process of cooling solutions,
 chip manufacturers specify a metric called \emph{thermal design power}~(TDP) for each processor.
 The TDP describes how much energy the processor may dissipate under maximum load.
-While many factors determine a processor's TDP,
-the requirement to cost-efficiently remove the excess heat bounds it.
+Although many factors determine a processor's TDP,
+cost-efficiently cooling the CPU poses a strong bound on the amount of heat it may generate.
 To provide a reference point:
 %% http://wccftech.com/intel-haswell-ep-xeon-e5-v3-processor-pictured-compatible-lga20113-socket/
 a modern server-class processor, for example, Intel's Xeon E5, has a maximal TDP of $160\,\textrm{W}$,
@@ -124,6 +134,21 @@ a high performance mode which consumes $100\,\textrm{Watt}$ as well as a lower p
 energy-saving mode only consuming $50\,\textrm{Watt}$.
 However, the reduced energy consumption comes at the price of reduced performance.
 
+\begin{margintable}
+\begin{centering}
+\begin{tabular}{lll}
+    & Full        & Energy\\
+    & Performance & Saving\\
+\hline
+Performance & 100\% & 37.5\%\\
+Energy       & $100\,\textrm{W}$ & $50\,\textrm{W}$\\
+\end{tabular}
+\caption{The performance/energy characteristics of our imaginary computing device.
+As is often the case, the relationship between energy and performance is non-linear.
+A reduction in energy by 50\% entails a performance reduction of more than 50\%.}
+\end{centering}
+\end{margintable}
+
 Cutting the energy consumption by 50\%, from $100\,\textrm{Watt}$ to $50\,\textrm{Watt}$,
 we might assume that the performance is also reduced to 50\%.
 In this scenario, the energy efficiency has not changed at all,
@@ -132,9 +157,9 @@ Overall, the compute task still consumes $50\,\textrm{Watt} * 2\,\textrm{hours} 
 Although this reduces the machine's energy consumption,
 the overall power consumption to complete the task is unchanged.
 
-\newthought{In general, coming up with} accurate power/performance models is complicated,
-see, for example, \citeauthor{mesa-martinez2007power}~\cite{mesa-martinez2007power},
-and the models typically do not have a simple linear relationship between power and performance as we assumed in our example.
+\newthought{In general, coming up with} accurate power/performance models is complicated~\cite{mesa-martinez2007power}.
+Components and systems for which power/performance models exists,
+the models typically do not exhibit a simple linear relationship between power and performance as we assumed in our simple example.
 Especially, the models do not reveal what is called \emph{power proportionality}.
 With perfect power proportionality,
 a device consumes $0\,\textrm{Watt}$ at 0\% utilization and maximum power at 100\% utilization,
@@ -146,6 +171,14 @@ independent of the actual utilization.
 The dynamic part, varies over time and is influenced, among other things,
 by available energy saving modes and the device's actual utilization.
 
+\begin{marginfigure}
+\includegraphics{figs/intro/full-power-example}
+\includegraphics{figs/intro/low-power-example}
+\caption{Comparing full-performance (top) and energy-saving mode (bottom).
+Although the energy-saving mode uses less \emph{energy} while working on the task,
+overall it uses more \emph{power} because the task takes longer to complete.}
+\end{marginfigure}
+
 %% \cite{holzle2010brawny}
 %% dynamic part correlated with a device's utilization
 
@@ -156,20 +189,44 @@ That is, in its high performance mode the dynamic energy is $80\,\textrm{Watt}$,
 while in its energy saving mode only $30\,\textrm{Watt}$ are due to the dynamic energy.
 The energy saving mode thus only has 3/8ths the performance of the high performance mode.
 Calculating the total power to compute our imaginary task,
-$50\,\textrm{W} * 2\,\textrm{hours} * 8/3 = 267\,\textrm{Watt hours}$,
+$50\,\textrm{W} * 1\,\textrm{hours} * 8/3 = 133\,\textrm{Watt hours}$,
 we see that blindly enabling our machine's energy saving mode actually \emph{increases} the overall power consumption.
 
+To determine the \emph{energy efficiency} of a system or device it is not enough to focus on energy or power.
+Efficiency always relates to achieving a goal or accomplishing a task.
+In our example, the task is to solve a computational problem.
+Other possible tasks or measures of efficiency can be to answer a certain number of requests in a given time interval or to process a certain number of queries.
+Comparing two systems that are both designed to complete the same task,
+whichever uses less energy to achieve the same goal is considered more energy efficient.
+
 %% self similarity at different levels
-The distinction between static and dynamic energy consumption is encountered at many levels along the hardware stack.
+\newthought{The distinction between static and dynamic} energy consumption is encountered at many levels along the hardware stack.
 Modern CPUs, for example, have multiple energy and performance modes.
 Typical measures to reduce the CPU's energy consumption include deactivating clock signals, reducing supply voltage and/or frequency, and deactivating caches.
-There is also a dependency between when certain measures are applicable.
-For example, deactivating the CPU caches is only possible once all cores sharing those caches have been switched into a low energy mode.
+There is also a certain order in which individual measures are applicable.
+For example, the CPU cache can only be deactivated once all cores sharing the cache have been switched into a low energy mode.
 In contrast to the idealized linear power-performance function used as an example at the beginning,
-practical energy-performance functions are more likely step-wise,
-contributing to the non-power-proportionality of computing devices.
+practical energy-performance functions are more likely step-wise.
 
-This hierarchical dependency of components is also present at the server and rack level.
+\begin{marginfigure}
+  \includegraphics{figs/intro/performance-energy-functions}
+  \caption{Power/Performance function of an AMD FX-8120 processor as reported by \citeauthor[Table 2]{wamhoff2014turbo}.
+The CPU adjusts its operating voltage and frequency in discrete steps, called \emph{P-states},
+based on the processing load.
+This leads to a step-wise power/performance profile.}
+  \label{fig:intro:performance-energy-functions}
+\end{marginfigure}
+
+For example, Figure~\ref{fig:intro:performance-energy-functions} shows the power/performance function of a recent AMD processor.
+The processor can tune its energy consumption by adjusting the voltage and frequency it operates at.
+In this context, a voltage and frequency pair is also called a \emph{P-state}.
+Voltage and frequency are positively correlated, i.e., reducing the frequency allows to lower the voltage too, and vice versa.
+If there is a computationally heavy task to perform,
+the processor ramps up the frequency and voltage again to speed up the execution.
+Because the voltage and frequency can only be chosen from a fixed set of discrete combinations,
+the resulting performance/energy tradeoff is a step function.
+
+The hierarchical dependency of components and their operating modes is also present at the server and rack level.
 While it is possible to power down individual components inside a server, for example,
 disks, network cards, and CPUs,
 switching off the entire server is only possible once it is ensured that all the constituting components are no longer utilized.
@@ -177,11 +234,11 @@ The same reasoning applies at the rack level:
 equipment shared between servers within a rack, for example, network switches and fans,
 can only be turned off after all servers within the rack have been turned off.
 
-\newthought{In summary} when thinking about energy efficiency it is insufficient to consider energy in isolation.
+\newthought{When thinking about energy efficiency} it is insufficient to consider energy in isolation.
 Blindly reducing the consumed energy may actually lead to an overall \emph{increased} power consumption,
 as the decrease in energy typically entails a decrease in performance;
 one of many tradeoffs involved in engineering a computing system.
-One idea that often pops up in this space is to employ low-power \emph{wimpy machines} instead of full-power \emph{brawny machines}~\cite{holzle2010brawny}.
+One idea that appears frequently in this space is to employ low-power \emph{wimpy machines} instead of full-power \emph{brawny machines}~\cite{holzle2010brawny}.
 While it is true that wimpy machines consume less energy,
 especially at low utilization levels,
 than brawny servers, the question is whether the wimpy servers provide sufficient performance when needed.
@@ -343,7 +400,7 @@ putting its most energy efficient operating point at less than 100\% utilization
 
 \begin{figure*}[t]
   \centering
-  \includegraphics{figs/intro/load-vs-efficiency}
+  \includegraphics{figs/intro/load-vs-efficiency-custom}
   \caption{The figure shows the energy consumption as a function of the load level (solid lines),
 as well as the energy efficiency (dashed lines) for three servers.
 The figure is an adaptation and was originally published in \citealt{barroso2009datacenter}.}
@@ -451,7 +508,7 @@ pushing it to more energy efficient operating regions.
 %% Now that we have identified the server as a worthwhile optimization target to increase the energy efficiency,
 %% we continue by presenting previous work in the area of energy efficient computing.
 
-\subsection{Active versus Idle Low Power Modes}
+\subsection{Active vs. Idle Low Power Modes}
 
 In terms of energy efficiency,
 two fundamental device operating modes exist:
@@ -509,8 +566,9 @@ The only remaining challenge is to engineer the system in such a way that it all
 In later work, trying to apply the same principles to request-parallel workloads within Google,
 the authors concluded that the application of existing full-system idle power modes is ``not enticing'' considering the idle power mode's impact on the request latency.
 The transition times between existing power saving modes,
-in contrast to the theoretical results from their earlier work,
-have unacceptably high transition times~\cite{meisner2011power}.
+incur unacceptably high delays~\cite{meisner2011power}.
+This is in direct contrast to their earlier work on hypothetical power saving modes and their transitioning times:
+practically available power saving modes are unusable for request-parallel workloads demanding consistent millisecond response times.
 Full-system low-power modes are especially challenging for multi-core systems where, for example,
 all cores must be unused before the entire CPU can be turned off.
 In their third and last work in this ``series'',
@@ -520,14 +578,20 @@ accumulate multiple requests to process them in batches to artificially create p
 interspersed with periods of no activity during which all the server's cores can be switched off.
 
 \newthought{While full system idle modes} may be unattractive for request-parallel workloads as encountered by Google,
-they may still be applicable in different circumstances.
-In the Chapter ``\nameref{chapter:lease-times}'' we will investigate how to exploit full system idle modes for infrastructure clouds.
+they may still be applicable under different circumstances.
+In Chapter~\ref{chapter:lease-times} we will investigate how to exploit full system idle modes for infrastructure clouds.
 Instead of a large collection of computers serving concurrent requests for a single service,
-infrastructure clouds schedule requests for comparatively long-lived virtual machine instances.
+infrastructure clouds accommodate requests for comparatively long-lived virtual machine instances.
 Whereas request latencies for Google-style services are on the order of tens to hundreds of milliseconds,
-``requests'' in infrastructure clouds are for VM instances which will run for hours to days.
-Optimizing the assignment of virtual to physical machines can have a profound impact on the number of required active physical servers.
-Reducing the number of servers required for a certain workload will significantly reduce the overall energy consumption.
+``requests'' in infrastructure clouds are for VM instances which will run for hours.
+Introducing delays of a few seconds, for example, to power up a physical server,
+is probably acceptable for VMs running multiple hours,
+whereas it is unacceptable in the former case where response times are measured in milliseconds.
+
+Optimizing the assignment of virtual to physical machines in infrastructure clouds has a profound impact on the number of required active physical servers.
+Reducing the number of active servers significantly reduces the overall energy consumption.
+Waiting a few seconds for a server to come up when it is needed,
+is an acceptable tradeoff if it enables us to save energy.
 
 \newthought{For completeness the next section} briefly mentions previous work done at the level of individual server components, i.e.,
 CPU, memory, disk, and network cards.
