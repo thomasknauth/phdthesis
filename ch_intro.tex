@@ -20,8 +20,10 @@ Probably also spurred by the general worries about climate change,
 people started to worry about all the megawatts consumed by these outsized IT factories.
 
 \newthought{The research question} overarching all the work presented here is if and how hardware virtualization and related technologies can be used to improve the energy efficiency within today's IT landscape.
-Hardware virtualization as a technology to create virtual machines in software instead of physical servers,
-has changed the way in which we manage our IT infrastructure.
+Hardware virtualization allows to create multiple virtual machines,
+all ``emulated'' in software, on a single physical servers.
+Each virtual machine provides the illusion of a dedicated physical server.
+The ease and low cost of creating new machines has changed the way in which IT administrators manage their infrastructure.
 Virtualization allows to co-locate multiple applications on the same hardware while ensuring strong isolation between them.
 In particular the cloud computing industry, where IT resources are rented instead of owned,
 heavily relies on virtualization.
@@ -30,7 +32,7 @@ By focusing on energy efficiency aspects,
 we will present challenges and propose solutions in the areas of (i)~virtual machine scheduling within cloud data centers,
 (ii)~on-demand resource provisioning within cloud data centers, and
 (iii)~efficient state synchronization as a solution to the ``local state'' problem~\footnote{When powering off a physical server,
-the local state becomes inaccessible. Hence, before powering down the server, the state must be replicated to another location}.
+the local state becomes inaccessible. Hence, before powering down the server, the state must be replicated to another location.}.
 
 %% \begin{enumerate}
 %% \item Optimize the scheduling of virtual machines within cloud data centers such that physical servers can stay powered off for longer.
@@ -42,7 +44,7 @@ the local state becomes inaccessible. Hence, before powering down the server, th
 
 \section{Thesis Outline}
 
-The thesis is structured into 7 chapters, including this introductory chapter.
+The thesis is divided into 7 chapters, including this introduction.
 We give a brief overview of each chapter's content in the following paragraphs.
 
 \newthought{Chapter~\ref{chapter:background}} presents a brief history of energy efficiency and virtualization within the context of modern day computing.
@@ -102,10 +104,9 @@ every request between client and server passes through the proxy.
 Our alternative solution utilizes Software Defined Networking~(SDN).
 Chapter~\ref{chapter:dreamserver} gives a detailed description of the architecture, the optimizations, and an evaluation.
 
-Our conjecture is, that explicitly suspending unused VM instances,
-allows to better reuse memory and multiplex a larger number of VM instances on a given set of servers.
+Our conjecture is that explicitly suspending unused VM instances allows for better reuse of memory by multiplexing a larger number of VM instances on a given set of servers.
 This, in turn, reduces the overall number of required servers,
-reducing the overall energy consumption and related costs.
+reducing their energy consumption and related costs.
 
 \newthought{Chapter~\ref{chapter:dsync}} on ``\nameref{chapter:dsync}'' presents a system-level mechanism to efficiently synchronize block-level data.
 Although not directly related to energy efficiency,
@@ -123,22 +124,22 @@ to another live server.
 % If an old version of the VM's disk exists at the migration destination,
 % the data transfer volume can be significantly reduced by only transferring updates from the source to the destination.
 
-Established schemes, for example, computing block-wise checksums,
-to identify the updates incur a high computational overhead and require reading the entire input.
-An alternative is to actively track the changes,
-and record which data blocks have been updated since the last synchronization.
+Established schemes to identify updates within a file or block device incur a high overhead.
+For example, to create and compare computationally expensive checksums,
+the entire input must be read once.
+An alternative is to actively track the changes and record which data blocks have been updated since the last synchronization.
 We present an extension to the Linux kernel to do this tracking at the block device layer.
 Chapter~\ref{chapter:dsync} presents the design of our kernel extension,
-as well as an extensive evaluation with alternatives to asynchronously update block-oriented storage devices.
+as well as an extensive evaluation comparing our solution against alternatives.
 
-By having a low-overhead mechanism to synchronize information at the block-level,
-transfering data from a soon-to-be suspended server becomes cheaper:
-no CPU-intensive checksum computations are required,
-but still only the updates are transferred,
-which in turn minimizes the network traffic.
-Overall, the synchronization finishes in less time,
+We see our \textit{dsync} tool as a low-level mechanism to efficiently synchronize information at the block device layer.
+This becomes necessary, for example,
+when local state must be moved off a server that is scheduled for power down.
+\textit{dsync} requires no CPU-intensive checksum computations,
+but still only transfers the updates.
+Only transmitting the updates reduces the network traffic and overall synchronization time,
 allowing the server to be powered off sooner,
-thus helping to save energy.
+thus saving even more energy.
 
 \newthought{Chapter~\ref{chapter:conclusion}} summarizes the topics discussed in the previous chapters and gives a short outlook on future developments and possible extensions.
 
@@ -151,7 +152,8 @@ First, I am the lead author on all 6 papers.
 In 5 out of 6 papers the only co-author is my supervising professor.
 We discussed and shared ideas, as is typical in this form of supervisor/``apprentice'' kind-of relationship.
 The ultimate responsibility of designing, building,
-and evaluating the systems described in those papers, as well preparing the final write-up, was solely with me.
+and evaluating the systems described in those papers,
+as well as preparing the final write-up, was solely with me.
 
 Only the paper titled ``Sloth: Using SDN for Traffic-driven Virtual Machine Activation''~\cite{knauth2014sloth} has co-authors other than my supervising professor.
 Here, Matti Hiltunen, the third co-author,
