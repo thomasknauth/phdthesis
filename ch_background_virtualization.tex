@@ -6,7 +6,7 @@ When Amazon, until then primarily known as an online book shop,
 started selling its excess compute capacity over the internet in 2006,
 it started a new trend that has shaped the industry since then and is now a billion dollar business~\footnote{\url{http://bits.blogs.nytimes.com/2014/08/03/cloud-revenue-jumps-led-by-microsoft-and-ibm/}}.
 
-Cloud computing, essentially, is the delivery of IT resources over the internet with a pay-per use accounting model.
+Cloud computing, essentially, is the delivery of IT resources over the internet with a pay-per-use accounting model.
 While Amazon originally may have only been interested in improving the return on investments of its IT infrastructure,
 which is sized to cope with massive sales on two occasions per year, Black Friday and Christmas,
 Cloud computing is now an entire new branch within the IT industry.
@@ -115,7 +115,7 @@ This naturally reflects on the challenges involved with the migration process.
 For process level migration, there is typically a problem with residual dependencies to the source host.
 Open resource descriptors, such as file handles,
 must remain valid on the migration target.
-Access to these resources are then typically forwarded to the original host,
+Access to these resources is then typically forwarded to the original host,
 restricting the applicability of process migration to temporary scale-out scenarios.
 
 One of the earliest works in the area of virtual machine migration is by \citeauthor{sapuntzakis2002optimizing}~\cite[-2.5cm]{sapuntzakis2002optimizing}.
@@ -185,7 +185,7 @@ which for the workloads considered in the study was acceptable according to the 
 researchers have used migration as a mechanism for solving various related problems:
 for example, to resolve hot spots that may occur when over-committing resources~\cite{wood2007black}.
 As one use case of virtualization is to consolidate services that previously were running on individual servers,
-it is tempting push this idea further and run more VMs than is strictly allowed by the hardware resources.
+it is tempting to push this idea further and run more VMs than is strictly allowed by the hardware resources.
 The underlying assumption is that the individual VMs rarely use their resources simultaneously.
 Because the aggregated resource share is larger than what the physical machine can actually provide,
 it becomes a \emph{hot spot}.
@@ -194,8 +194,9 @@ By migrating VMs to less loaded servers, the hot spot is resolved.
 \newthought{VM migration between data centers} is even more challenging.
 Because the network topology changes, i.e., the source and target network are separate IP subnets,
 another layer of indirection for referring to the VM is required, e.g., a domain name.
-Further adaptations are necessary because with the source and destination host in different data centers,
-the migration can no longer rely on shared storage.
+Further adaptations are necessary because the migration logic can no longer rely on shared storage:
+if the source and destination hosts are located in different data centers,
+they likely do not have access to the same persistent storage pool.
 Whereas previously only the guest's memory state had to be transferred,
 now the persistent storage must be moved too.
 The migration overhead can be reduced by eliminating redundancy~\cite[-4.5cm]{wood2011cloudnet},
@@ -286,7 +287,7 @@ Ubiquitous and performant hardware virtualization was an enabling technique for 
 Along with virtualization came related technologies to manage the ever growing number of virtual machines.
 Most prominent is the ability to migrate VMs between servers,
 for example, either to vacate server for maintenance or to dynamically rearrange VMs according to their current use of resources.
-VM migration is also used save energy in office environments,
+VM migration is also used to save energy in office environments,
 by consolidating idle virtualized desktop machines on central servers.
 Some of the ideas from this space have inspired our work on truly on-demand cloud resources in \hyperref[chapter:dreamserver]{Chapter 5}.
 Instead of idle desktop machines,

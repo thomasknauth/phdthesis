@@ -770,23 +770,24 @@ a change in the distribution's tail must be checked to not lead to spurious SLA 
 
 \section{Background Summary and Outlook}
 
-We started this chapter by looking at the history of energy efficient computing.
+This chapter started with a look at the history of energy efficient computing.
 While energy consumption has always been important for mobile devices, say,
 laptops and mobile phones,
-the focus on energy efficiency within data centers is much more recent.
+the focus on energy efficiency within data centers is more recent.
 
-We briefly looked at the relationship between energy and power,
-concluding that blindly reducing the energy consumption does not necessarily translate into a lower power consumption.
+We briefly elaborated on the relationship between power and energy,
+concluding that blindly reducing the power consumption does not necessarily translate into a lower energy consumption.
 The reduced energy consumption is typically achieved by sacrificing performance.
 Reducing the performance may prolong the execution such that the total power consumed by a task is effectively higher.
 As is often the case, improving one metric, i.e., reducing the energy consumption,
 often negatively affects other metrics, e.g., performance, in this case.
 
-Concerned about energy consumption in data centers we turned our attention to the servers within those data centers as a worthwhile optimization target.
+\newthought{Concerned about energy consumption} in data centers we turned our attention to the servers within those data centers as a worthwhile optimization target.
 Studies have concluded that about 60\% of the IT equipment's power is consumed by servers~\cite{hamilton2009cooperative}.
 Combined with their overall low average utilization and high baseline power consumption,
 it is sensible to look for techniques to power off unused servers.
-An approach to increase the number of powered off servers in infrastructure clouds will be presented in the chapter on ``\nameref{chapter:lease-times}''.
+Chapter~\ref{chapter:cluster-trace} will present usage data for a 50 server cluster operated by our research group.
+The data from our own analysis confirms the overall low server utilization.
 
 \newthought{We also presented hardware virtualization}s and accompanying techniques,
 e.g., virtual machine migration, as a means to increase the server utilization.
@@ -795,13 +796,12 @@ can now run in parallel on the same server,
 thanks to hardware virtualization.
 Besides the ability to co-locate multiple virtual machine instances,
 virtualization also made it easier to move workloads between physical servers,
-either for load balancing, infrastructure management, or,
-to vacate servers before shutting them down.
+either for load balancing, infrastructure management or vacate servers before shutting them down.
+An approach to increase the number of powered off servers in infrastructure clouds will be presented in Chapter~\ref{chapter:lease-times}.
 
-Besides migrating VMs between servers,
-the virtual machine abstraction further allows to conveniently suspend and resume an VM.
-A suspended VM does not actively consume any resources,
-other than the disk space necessary to store the VMs state.
+\newthought{Besides migrating VMs} between servers,
+the virtual machine abstraction further allows to conveniently suspend and resume a self-contained execution context.
+A suspended VM does not actively consume any resources other than the disk space necessary to store the VMs state.
 In particular, a suspended VM does not occupy any memory,
 which is typically the most constrained resource in a cloud data center.
 \hyperref[chapter:dreamserver]{Chapter 5} presents a system employing transparent VM suspend and resume which allows to multiplex between active and inactive VM instances.
