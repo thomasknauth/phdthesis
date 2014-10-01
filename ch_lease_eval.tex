@@ -128,7 +128,7 @@ Inversely, increasing $\sigma$ leads to a broader distribution, i.e.,
 runtimes further away from the mean become more likely.
 The effect of different $\sigma$ values is illustrated in Figure~\ref{fig:lease:workload-sigma-normal-distribution-example}.
 1000 random instance runtimes with a mean length of 2 hours and three different shape parameters were created.
-The orange bars represent represent the highest $\sigma$ value.
+The orange bars represent the highest $\sigma$ value.
 Runtimes of 5, 6, or 7 hours are much more frequent with a large $\sigma$ than they are for the other two distributions.
 
 The change in reducing the cumulative machine uptime for varying values of $\sigma$ is shown in Figure~\ref{fig:lease:sigma}.
@@ -319,7 +319,7 @@ while at other times they only come within 20\% of the theoretical minimum.
 
 The evaluation's second part focuses on a different set of questions.
 We extend the workload model to make it more realistic.
-The first part assumed homogenous physical servers, a single VM instance size, and only a single instance type whose runtime is known.
+The first part assumed homogeneous physical servers, a single VM instance size, and only a single instance type whose runtime is known.
 While those assumptions ease some analysis, for example,
 to derive the minimal number of required servers for a given number of VM instances,
 it is also a rather simplistic model.
@@ -454,7 +454,7 @@ Ultimately, we investigate three different server populations:
 (1)~526 servers with 8 slots each.
 (2)~263 servers with 8 slots, and 526 servers with 4 slots.
 (3)~460 server with 8 slots, 32 server with 16 slots, and 5 servers with 4 slots.
-A homogenous configuration, a 33/66 split between brawny and wimpy nodes,
+A homogeneous configuration, a 33/66 split between brawny and wimpy nodes,
 and a population modeled after data from Google's cluster trace.
 The total number of resources for each configuration is as close to identical as possible.
 
@@ -529,7 +529,7 @@ had the highest absolute decrease in savings.
 For example, the configuration with a maximum decrease of 11.6 percentage points was:
 no batches, single host and instance size, only timed instances, sigma of 1.0, and a log-normal runtime distribution with a mean of 120 min.
 
-Comparing a homogenous host population with an almost homogenous population, configuration 3, reveals the following:
+Comparing a homogeneous host population with an almost homogeneous population, configuration 3, reveals the following:
 in 69 out of 192 cases did the savings of S3 decrease.
 Savings are unaffected in 85 cases.
 Savings actually increased slightly in 38 cases.
@@ -581,9 +581,9 @@ The \emph{fragmentation factor} of 1.5 was determined experimentally by observin
 If no host has sufficient resources to accommodate an instance,
 the instance is rejected.
 The simulator records the number of rejected instances.
-With a fragmentation factor of 1.5 we observed no rejected instance anylonger.
+With a fragmentation factor of 1.5 we observed no rejected instance any longer.
 
-Our baseline is a homogenous instance population where each instance occupies one resource.
+Our baseline is a homogeneous instance population where each instance occupies one resource.
 We compare this to instance size mixes of $\{1,2\}$, $\{1,2,4\}$, and $\{1,2,4,8\}$.
 Instance sizes are assigned randomly with uniform probability.
 
@@ -597,7 +597,7 @@ no batch requests, homogeneous instances and hosts, only timed instances, sigma 
 Savings are reduced more often and are more pronounced for the other instance size mixes as well.
 We conclude that an environment consisting of only a single instance size is better when optimizing for CMU,
 as the savings are generally higher than with multiple instance sizes.
-Resource fragmentation hampers the colocation based on expiration times as it restricts the number of eligible hosts.
+Resource fragmentation hampers the co-location based on expiration times as it restricts the number of eligible hosts.
 
 \subsection{Multiple Purchase Types}
 

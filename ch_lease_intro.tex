@@ -1,11 +1,15 @@
 \section{Introduction}
 \label{sec:lease:intro}
 
-The first chapter introduced the two overarching themes of this thesis:
-cloud computing and energy efficiency.
-In this chapter we investigate how the cloud provider can optimize the scheduling of virtual machines knowing the reservation length.
+Chapter~\ref{chapter:cluster-trace} looked at the usage of physical servers within a research cluster.
+The cluster's users expressed their demand for resources by reserving machines in a shared calendar.
+This approach works reasonably well at the small scale of a single research group.
+In a commercial setting, with potentially thousands of customers,
+the infrastructure provider uses more sophisticated means to coordinate access to its compute infrastructure.
+Which brings us directly to the topic of this chapter:
+cloud computing and scheduling within infrastructure clouds.
 
-Cloud providers are typically categorized into three groups,
+\newthought{Cloud providers} are typically categorized into three groups,
 based on the abstraction level at which they offer their resources.
 \emph{Infrastructure} providers, also called Infrastructure as a Service~(IaaS) providers,
 supply resources in the form of virtual machines.
@@ -94,7 +98,7 @@ Lease times are thus available using historic data from previous runs.
 \caption{A first fit scheduler puts VMs 1, 2, and 3 on server A.
 VMs 4 and 4 on server B.
 Due to the order in which VMs arrived, they are also roughly grouped by their remaining runtime.
-However, this is not the case in general, but should actually be enforced by an energy efficienct scheduler.}
+However, this is not the case in general, but should actually be enforced by an energy efficient scheduler.}
 \end{marginfigure}
 
 %% What are the key components of my approach and results? Also

@@ -239,7 +239,7 @@ As a result of fewer virtual machines,
 the total number of switched on PMs should decrease accordingly.
 
 Using clever scheduling, based on the intended lease time,
-PMs should become vacant sooner and can be transitioned into low power modes earlier.
+PMs should become vacant sooner and can be transitioned into low-power modes earlier.
 Figure~\ref{fig:optimal} illustrates the time-varying demand for physical machines.
 The graph plots the number of used physical servers over time for three different schedulers.
 Even without exact knowledge of the schedulers,
@@ -507,7 +507,7 @@ the host may remain powered, because other instances are still using it.
 Only when the last instance terminates,
 does the host count decrease.
 
-We further observe that the instance and resource count only depent on the workload generator and are,
+We further observe that the instance and resource count only depend on the workload generator and are,
 in particular, independent of the VM scheduler,
 the number of occupied hosts depends exclusively on the scheduler.
 
@@ -548,7 +548,7 @@ we can calculate the corresponding mean inter-arrival time.
 $$\textrm{mean inter-arrival time} = \frac{\textrm{resource usage}}{\textrm{mean VM runtime}}$$
 
 Picking the parameters in this way,
-leads to an actual resource usage that oscillates around the targetted resource load.
+leads to an actual resource usage that oscillates around the targeted resource load.
 % Not sure where the following insight came from: does not seem to be true.
 % The degree of oscillation depends on the run time distribution's shape parameter $\sigma$.
 For simplicity, we set the shape parameter $\sigma$ to one-third of the average runtime, i.e.,
