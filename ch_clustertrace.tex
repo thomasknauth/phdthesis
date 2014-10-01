@@ -5,8 +5,8 @@
 
 With energy being a central concern of our work,
 we naturally asked how well we ourselves are doing in terms of energy efficiency.
-The System's Engineering research group owns, operates, and uses a small cluster of 50 machines.
-PhD students and associated members of the groups use the cluster to run experiments for their research.
+The System's Engineering research group owns, administers, and uses a small cluster of 50 machines.
+PhD students and associated members of the group use the cluster to run experiments for their research.
 The cluster consists of 50 blade servers distributed across three racks,
 which are housed within the university's high performance computing center.
 The machines are powered on 24/7, irrespective of any actual user activity.
@@ -17,9 +17,9 @@ as reported by the power distribution unit~(PDU),
 is approximately $120-130\,\textrm{Watt}$.
 No power management is performed, not even dynamic frequency or voltage scaling.
 
-For a single day, the cluster's baseline power consumption is \(150\,\textrm{kWh}\);
+For a single day, the cluster's baseline energy consumption is \(150\,\textrm{kWh}\);
 50 servers consuming \(125\,\textrm{Watt}\) for 24 hours.
-The power consumed during an whole year, roughly \(55\,\textrm{MWh}\),
+The energy consumed during a whole year, roughly \(55\,\textrm{MWh}\),
 is equivalent to the consumption of about 16 average German households during the same period~\sidenote[][-2cm]{http://shrinkthatfootprint.com/average-household-electricity-consumption}.
 The German Federal Statistical Office publishes statistics on the average energy price for industrial consumers in Germany.
 Table~\ref{table:cluster-trace:energy-price} shows the energy prices from the 2nd half of 2009 up to the 2nd half of 2013,
@@ -69,10 +69,10 @@ According to an analysis by \citealp[pg. 72]{barroso2009datacenter}~\cite{barros
 the server power only accounts for 3--11\% of the total data center operating cost.
 From a budgetary standpoint, the server energy costs may not worry the individual data center operator.
 However, from the EPA report on Server and Data Center Energy Efficiency~\cite{epa-datacenter-report} we also know that the total energy consumption for this kind of ``server room''-sized cluster was on the order of 10 billion ($10^{12}$) kWh for the US alone in 2006.
-That overall consumption of small scale clusters will only have grown since then,
+The overall consumption of small scale clusters will only have grown since then,
 making their aggregate consumption an even more worthwhile target for optimization.
-At the scale of billions of kilowatt hours, reducing the consumption only by a few percent,
-will save millions of dollars in electricity cost and reduce CO2 emissions at the same time.
+At the scale of billions of kilowatt hours,
+reducing the consumption only by a few percent will save millions of dollars in electricity cost and reduce CO2 emissions at the same time.
 
 \section{Analysis} 
 
@@ -82,7 +82,7 @@ Our research group coordinates access to the cluster machines using \emph{adviso
 Even though the locks are advisory, i.e., a user can still log in and start processes without creating a calendar entry first,
 users have an incentive to be honest about their intended machine usage.
 If user A accesses a machine without making a calendar entry,
-he/she runs the risk of disturbing user B's measurements.
+he/she risks to disturb user B's measurements.
 User B properly made a reservation for exclusive access,
 after user A started using the machine.
 Hence, even if user A does not require exclusive access to the machines,
@@ -103,7 +103,7 @@ it is easy to create new and view existing reservations.
 The user only needs a web browser, which means it is cross-platform and no tools must be installed on a user's machine.
 Once a reservation is made, the user has guaranteed access to the resources.
 One common complain about batch queuing systems is the lack of control over when exactly jobs are run and results can be expected.
-With explicit reservations, it is the user's responsibility to reserve resources long enough such that he can finish his tasks within the allocated time.
+With explicit reservations, it is each user's responsibility to reserve resources long enough for the tasks to finish within the reserved time slot.
 
 If the number of users grows further, and contention issues arise,
 we might eventually switch to a proper cluster manager and/or batch queuing system, for example, LSF.
@@ -188,7 +188,7 @@ Reservations lasting for one hour are by far the most popular.}
 
 Turning to the time periods shows that 22\% of reservations are for periods of one hour.
 The most likely explanation is that one hour is the default length when creating a new calendar entry within Google Calendar.
-Even if users only require access to the machines for a shorted time frame,
+Even if users only require access to the machines for a shorter time frame,
 they probably are too lazy to decrease the reservation length,
 especially if resource contention is low.
 Noteworthy are the 5\% reservation for time periods of up to 15 minutes (leftmost bar):
@@ -206,12 +206,14 @@ which is just too much inconvenience.
 %% Why is it interesting so see how long machines are typically idle for?
 \begin{figure}[t]
   \includegraphics{figs/intro/inter-reservation-times}
-  \caption{Distribution of gap times between successive reservations.}
+  \caption{Distribution of times between successive reservations.
+In 20\% of all cases, the idle time is less than one hour (leftmost bar).
+The peak for the $[23, 24)$-hour interval is due to daily integration tests being executed on the cluster in recent months.}
   \label{fig:intro:inter-reservation-times}
 \end{figure}
 
 Another metric one might be interested in is how much time typically passes between two successive uses of a single machine.
-Put differently, this is the expected time for which servers could be transitioned into low power sleep states.
+Put differently, this is the expected time for which servers could be transitioned into low-power sleep states.
 Figure~\ref{fig:intro:inter-reservation-times} shows a histogram of the data with hour-long intervals, i.e.,
 the first bar includes reservations with a gap of 0 up to 59 minutes,
 the second bar of 60--119 minutes, and so on.
@@ -220,9 +222,11 @@ first, most reservations, about 20 percent,
 happen within less than one hour of each other, i.e.,
 servers are unused for less than one hour between two successive reservations.
 In fact, 12.3 percent of the reservations are back-to-back without any spare time in between.
-We also find, that servers are idle for up to 24 hours in 85.3 percent of the cases,
-with a marked peak for the 23 hours up to 23 hours, 59 minutes range.
+We also find that the time between two reservations does not exceed 24 hours in 85.3 percent of the cases.
+Conversely, in almost 15\% of the cases servers are idle, i.e., no reservation exists,
+for more than 24 hours.
 
+The peak for the $[23,24)$-hour interval in Figure~\ref{fig:intro:inter-reservation-times} is again due to daily integration tests.
 It turns out that a single user is responsible for most of the reservations in this particular bin.
 As mentioned earlier, people have started using the cluster to run daily automated integration tests.
 Those tests last less than an hour and are executed daily.
@@ -239,15 +243,19 @@ The $99th$ percentile is a bit more than 12 days.
 
 Based on the analysis we conclude that there is ample opportunity to exploit existing coarse grain power saving modes,
 for example, suspend-to-disk or suspend-to-memory, available to us.
-As the servers in our cluster are unused for hours, up to days, on end,
-it is acceptable to have delays on the order of a few seconds to transition into or out of an energy saving mode.
-One solution to transparently activate the servers when accessed over the network was developed as part of this thesis and will be presented in \hyperref[chapter:dreamserver]{Chapter~\ref{chapter:dreamserver}}.
+As the servers in our cluster are unused for hours, up to days,
+it appears acceptable to have delays on the order of a few seconds to transition the servers into and out of full-system idle low-power modes.
 
-On the implementation side, a mechanism to transparently activate the servers based on network traffic,
-is one possibility.
-\hyperref[chapter:dreamserver]{Chapter~\ref{chapter:dreamserver}} will present a system to activate and deactivate virtual machines based on their (in)activity.
-This system can be extended to work with physical machines too.
-On the theory side a deeper analysis of the network traffic is needed to understand which protocols might interrupt sleep periods frequently.
+One solution to transparently activate virtual servers was developed as part of this thesis.
+Chapter~\ref{chapter:dreamserver} will present a system to activate and deactivate virtual machines based on their observed network (in)activity.
+The mechanism can be extended to work with physical servers too.
+On the theory side a deeper analysis of the network traffic is needed to understand which network protocols might require the server to be up.
+Frequent wakeups shorten the sleep intervals and reduce the achievable energy savings.
 Low level network protocols, for example, group membership protocols, and periodic application-level ``pings'',
 for example, by infrastructure monitoring tools,
 may prevent an otherwise idle system to enter a low-power state.
+
+Based on the usage data and patterns found in our cluster,
+we are confident that extending the technologies to be presented in Chapter~\ref{chapter:dreamserver} to physical server,
+will enable us to save significant amounts of energy in our research cluster.
+At the same time, usability is preserved because the mechanisms to enter and resume the servers from power-saving modes are transparent to the user.
