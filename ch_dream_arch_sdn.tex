@@ -314,7 +314,11 @@ The figure is not drawn to scale, i.e., there is no implied delay only causal or
 The logical flow of messages exchanged between the different components is pictured in Figure~\ref{fig:sloth:msg-sequence}.
 We illustrate the message flow when a client initiates a new TCP connection with a suspended service.
 The initial TCP SYN packet arrives at the router,
-which translates the public IP into the private IP associated with the VM~\footnote{destination NAT or DNAT}.
+which translates the public IP into the private IP associated with the VM~\footnote{
+Translating the public IP into a private IP is called \emph{destination network address translation}~(DNAT).
+Cloud providers use this to associate public IP addresses with a dynamically changing pool of virtual machines.
+VMs only have a single network interface with a private IP address.
+Access from the outside world is realized by having the router forward all packets destined to the VM's public IP to the VM's private IP address.}.
 Because it has been a while since the router last communicated with the VM,
 the ARP entry, mapping the VM's IP to a MAC address, is stale and must be re-validated.
 To this end, the router broadcasts an ARP request for the VM's IP.

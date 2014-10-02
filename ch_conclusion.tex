@@ -4,31 +4,28 @@
 If you have come this far, you must have either been really, really interested in the material or,
 a more likely alternative,
 you've just browsed the main content and skipped over the gory details.
-Possible avenues for future work and extensions to the existing prototypes have been discussed at the end of each chapter.
-Hence, to conclude we will only summarize the main contributions of this work again,
-but this time in the past tense.
+To conclude we summarize the three major topics of this thesis and reiterate possible future work.
 
-\section{Online Scheduling with Known Runtimes}
+\section{Online Scheduling with Known Resource Reservation Times}
 
 Cloud computing allows those in need of IT resources to acquire and release them swiftly.
 The resources are typically delivered in the form of pre-packaged virtual machines, accessed over the internet.
 This flexibility is good for the cloud user,
 but also requires careful scheduling at the provider side to optimize his ``bottom line''.
-It is unknown to the provider, for how long each resource is acquired for.
+It is unknown to the provider for how long each resource is acquired.
 We were curious to see if and how a priori knowledge of the resource lease time helps the cloud provider to optimize the scheduling of resources.
 
 The goal was to reduce the number of required physical machines to service a given workload.
-Knowing the lease time at the time of making the scheduling decision,
-allows the scheduler to incorporate it into its decision making process.
+Knowing the lease time, allows the scheduler to incorporate it into its decision making process.
 The general idea is to co-locate virtual machines with coinciding termination times.
-A physical server can only be turned off once all virtual machines have expired.
-Hence, aligning the VM's termination times potentially increases the time physical servers are eligible for shutdown.
+A physical server can only be turned off once all virtual machines are shut down.
+Hence, aligning the VM's termination times creates more opportunities to shutdown the physical servers.
 
-Through simulations across a diverse parameter space we established that reductions in physical machine uptime of up to XX\% are possible.
+Through simulations across a diverse parameter space we established that reductions in physical machine uptime of up to 51.5\% are possible in very favorable scenarios.
 The savings depend on a wide array of parameter, such as runtime distribution, VM sizes, data center sizes, server capacity, VM purchase types, and batch requests.
-If the savings observed in our simulations would actually materialize in practice strongly depends on how close our input parameters match those of real deployments.
-As no such data is publicly available,
-we cannot make any informed statement on this topic.
+If the savings observed in our simulations would actually materialize in practice, strongly depends on how close our input parameters match those of real deployments.
+As very little data of real-world infrastructure clouds is publicly available,
+we cannot make an informed statement regarding potential real-world savings.
 
 \subsection{Future work}
 
@@ -41,8 +38,7 @@ In planning, all the inputs are known a priori and the time to come up with a go
 The research question then becomes: how much does scheduling improve if we allow for a certain slack time.
 Instead of processing every resource request as it arrives,
 they are collected over the course of several minutes.
-This gives the scheduler more time to compute an assignment,
-as well as, enables the scheduler to look at multiple requests an schedule them jointly.
+This gives the scheduler more time to compute an assignment as well as enables the scheduler to look at multiple requests and schedule them jointly.
 
 \section{On-Demand Resource Provisioning in Cloud Environments}
 
@@ -70,7 +66,7 @@ Depending on the application, we also observed worst case resume latencies of mo
 
 \subsection{Future work}
 
-In the area of on-demand resource provisioning we want to expand from only managing virtual resources to manage the power of physical machines.
+In the area of on-demand resource provisioning we want to expand from only managing virtual resources to managing the power of physical machines.
 In the beginning we presented a usage analysis of a 50 node research cluster.
 Before actually deploying our solution to manage the power of those 50 servers,
 we first have to perform a more detailed network traffic analysis.
@@ -78,7 +74,7 @@ A deep understanding of the applications using the network is essential to estim
 Even a seemingly idle machine receives multiple packets per second.
 Discerning between essential and non-essential packets is important to power off servers for reasonable time periods.
 
-\section{Efficient, Periodic Block-level Synchronization}
+\section{Efficient Block-Level Synchronization of Binary Data}
 
 When turning off physical servers, for example, to save energy,
 one naturally loses access to the locally stored on-disk data.
@@ -95,7 +91,7 @@ When it is time to synchronize,
 the synchronization process is guided by the recorded modifications.
 
 With our ``dsync'' system we implemented this tracking functionality at the block-device layer.
-While some recent file systems posses similar functionality by means of differential snapshots,
+While some recent file systems poses similar functionality by means of differential snapshots,
 implementing it at the block device layer makes this technique independent of the file system.
 Regardless of whether a particular file system supports it out-of-the box,
 dsync brings delta snapshots to a wider audience.
@@ -112,3 +108,30 @@ Currently, \texttt{dsync} uses one bit per $4\,\textrm{KiB}$ block arranged in a
 For large storage arrays, the memory overhead may become a problem,
 which warrants a look at alternative data structures.
 On the practical side, getting the source code accepted into the mainline Linux kernel is also on our agenda.
+
+\section{Outlook}
+
+In the absence of cheap and clean power sources,
+energy will continue to be on the agenda for data center operators,
+not just for economic reasons.
+In the future, we see the biggest opportunity to save energy by furthering the adoption of cloud computing in general.
+Instead of multiple cabinet-sized installations,
+a single large data center is much more energy efficient.
+All the supporting infrastructure, such as uninterruptible power supplies, backup generators, and the cooling system,
+is typically more efficient in their XL-version.
+Sharing a data center between multiple parties reduces the cost of constructing and operating the infrastructure for each individual partner.
+
+The challenge is to convince management and CTOs that moving the IT infrastructure into ``the cloud'',
+is no less secure than running it in on premise.
+This will take more time,
+as decision makers are still wary of other people snooping on their confidential and business-critical data.
+Better technologies are required to give strong guarantees that no unauthorized party can access your private data in the shared environment.
+
+\newthought{Once all the world's} computing is performed in the cloud,
+better scheduling algorithms will decrease the total number of live servers.
+Google is already pushing the boundaries in this regard.
+Since their data center report from 2008,
+the average server utilization has allegedly climbed from 20-30\% to around 50\%.
+The goal here is to create a generic infrastructure to run any kind of job on;
+be it an internal MapReduce job to invert the web index or a new virtual machine for one of the cloud customers.
+mixing and matching jobs with complementing properties is the key to success in this regard.

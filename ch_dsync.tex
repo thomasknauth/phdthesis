@@ -142,7 +142,7 @@ The device mapper's functionality is split into separate \emph{targets}.
 For example, there exists one target for each supported RAID level 0, 1, and 5.
 Each target implements a predefined interface laid out in the \verb+target_type+~\footnote{\url{http://lxr.linux.no/linux+v3.6.2/include/linux/device-mapper.h\#L130}} structure.
 The structure contains a set of 17 function pointers for operations related to the concrete target.
-The target-independent part of the device mapper calls the target-dependant code via the function pointers stored in this structure.
+The target-independent part of the device mapper calls the target-dependent code via the function pointers stored in this structure.
 
 The most important functions for our purposes are: (1)~the constructor (\verb+ctr+),
 (2)~the destructor (\verb+dtr+), and (3)~the mapping (\verb+map+) function.
@@ -196,7 +196,7 @@ which is, in turn, used by the virtual machine as its backing store.
   \label{fig:dsync:arch}
 \end{figure}
 
-It is also possible for the VM to use a file in the host's filesystem as its virtual disk.
+It is also possible for the VM to use a file in the host's file system as its virtual disk.
 In these cases, a loopback device first ``converts'' the file into a block device.
 Instead of installing the tracking device on top of a physical device,
 we track modifications of the loopback device;
@@ -248,7 +248,7 @@ The various ways of allocating Linux kernel memory are detailed in ``Linux Devic
   4 TiB & $2^{42}$ & $2^{30}$ & $2^{27}$ & $2^{15}$   &  128 MiB\\
     \end{tabular}
   \end{center}
-  \caption{Relationship between data size and bit vector size. The accounting granularity is 4 KiB, i.e., a single block or page.}
+  \caption{Relationship between data size and bit vector size. The accounting granularity is $4\,\textrm{KiB}$, i.e., a single block or page.}
   \label{tab:dsync:bit-vector-size}
 \end{table*}
 
@@ -367,12 +367,14 @@ and merges the information on the remote host into an identically named device.
 \input{ch_dsync_eval.tex}
 \input{ch_dsync_rwork.tex}
 
-\section{Summary}
+\section{Conclusion}
 
 Recall that the overall goal is to power off unused servers to conserve energy.
-The previous chapter dealt with the ``state problem'', i.e.,
+This chapter dealt with the ``local state problem'', i.e.,
 data residing on locally attached storage becomes inaccessible when the server goes offline.
-One solution is to create copies of the data,
-but the copies have to be synchronized from time to time.
-With {\dsync} we developed a mechanism to efficiently synchronize two block devices,
-reducing the overall synchronization time, in turn enabling more frequent synchronizations.
+One solution is to keep multiple copies of the data,
+but this required periodically synchronizing the copies.
+With {\dsync} we developed a low-level tool to efficiently synchronize data at the block device layer.
+{\dsync} reduces the overall synchronization time, does not require expensive checksum calculations,
+and minimizes disk and network I/O.
+Hence, it is a viable alternative to existing tools.

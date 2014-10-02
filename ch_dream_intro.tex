@@ -1,12 +1,18 @@
-In the previous chapter we presented a solution for synchronizing the state of two block devices efficiently.
-This enables us, for example, to synchronize copies of virtual machine disks with low overhead among a set of physical servers.
-We can then switch off select physical servers,
-knowing that the server's on-disk state, e.g., VM disks, is still accessible at other, live servers.
-When a particular virtual machine is needed again,
-a copy of the VM's state on a live server is located,
-and the VM reinstantiated on this server.
+%% In the previous chapter we presented a solution for synchronizing the state of two block devices efficiently.
+%% This enables us, for example, to synchronize copies of virtual machine disks with low overhead among a set of physical servers.
+%% We can then switch off select physical servers,
+%% knowing that the server's on-disk state, e.g., VM disks, is still accessible at other, live servers.
+%% When a particular virtual machine is needed again,
+%% a copy of the VM's state on a live server is located,
+%% and the VM reinstantiated on this server.
 
-This chapter deals with the challenges of how to re-activate a dormant virtual machine swiftly.
+While Chapter~\ref{chapter:lease-times} optimized the assignment of virtual to physical machines,
+this chapter looks at the possibility to pause idle VMs with minimal impact on their normal operation.
+By explicitly pausing idle VMs, the infrastructure providers needs fewer physical servers to host the same number of virtual machines. 
+Fewer physical servers reduce the provider's hardware as well as energy costs.
+
+One challenge in this context is how to re-activate a paused virtual machine swiftly,
+such that the user's experience is only impacted minimally.
 We start by introducing the need for a fast virtual machine resume mechanism and describe the challenges involved in quickly resuming VMs.
 The remaining sections present the design considerations and architecture,
 followed by empirical measurements, for example, the wall-clock time to resume a VM instance.
@@ -24,8 +30,8 @@ The material in this chapter originally appeared at CGC'13~\cite[-5cm]{knauth201
 \end{marginfigure}
 
 %% What is the problem?
-Cloud computing, i.e., renting IT resources for indefinite time spans, offers many benefits.
-The most touted of which is probably the flexibility to add and release resources at will based on ones computing needs.
+Cloud computing, i.e., renting IT resources for indefinite time spans, offers many benefits,
+the most touted of which is probably the flexibility to add and release resources based on ones computing needs.
 However, we posit that current cloud provider offerings are ill-suited for lower-end customers,
 especially considering user-facing, interactive services with frequent idle periods.
 Cloud providers should allow resources to be acquired and released even for time frames of a couple of minutes.

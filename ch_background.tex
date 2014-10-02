@@ -487,6 +487,14 @@ capacity planning must leave headroom for sudden load peaks.
 The question then becomes how much headroom is needed and what kind of insurance the headroom buys to handle load surges.
 In some scenarios, even a single server on standby can be enough to handle load variations~\cite[-2.5cm]{eyal2013thinner}.
 
+\newthought{Consolidation must also} take workload interactions into account.
+Combining two workloads that each use 50\% of a server's resources maximizes the server's utilization,
+but negatively affects the workloads at the same time.
+Because performance isolation is far from perfect,
+the quality metrics associated with the workloads,
+e.g., response latency or job completion time,
+will suffer from overzealous consolidation~\cite{srikantaiah2008energy}.
+
 % Now take into account the workload mix in a large data center,
 % with multiple tenants/customers executing a multitude of programs,
 % the problem of homogenizing the used resources becomes ever more intractable.
