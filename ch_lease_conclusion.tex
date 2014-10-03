@@ -5,14 +5,13 @@ An open question still is how the reduction in cumulative machine uptime transla
 We will give an analytical answer to this here.
 The power consumption of a server is typically modeled as a linear function in relationship to the CPU utilization.
 When the system is idle, i.e., at 0\% utilization,
-is has a baseline power consumption of $P_{base}\,\textrm{Watts}$.
+it has a baseline power consumption of $P_{base}\,\textrm{Watts}$.
 At the other end of the spectrum, at 100\%, the system consumes maximum or peak power, denoted as $P_{peak}$.
 The difference between $P_{base}$ and $P_{peak}$ is the system's dynamic range.
-Depending on the concrete configuration of the machine, i.e.,
-how many hard disks, network cards, CPUs, and memory, as well as age,
-the baseline power consumption can be up to 60\% of peak for older ones~\cite{barroso2009datacenter}.
-However, we expect modern servers to have a larger dynamic range where $P_{base}$ is only 20-30\% of $P_{peak}$~\footnote{
-This was mentioned by an anonymous reviewer for one of our papers.}.
+Depending on the machine's concrete configuration, i.e.,
+number of hard disks, network cards, CPUs, and amount of memory,
+the baseline power consumption can be up to 60\% of peak for older servers~\cite{barroso2009datacenter}.
+However, we expect modern servers to have a larger dynamic range where $P_{base}$ is only 20-30\% of $P_{peak}$.
 To keep the analysis generic, we define a peak-to-idle ratio $r_{p2i}$,
 such that
 
@@ -36,11 +35,12 @@ the machines only consumed minimal baseline power,
 while they consumed peak power during the remaining time.
 This is the most pessimistic view possible.
 
-To calculate the power savings we relate the power consumptions before and after optimization
+To calculate the power savings, we relate the power consumptions before and after optimization
 
 $$savings_{lower\ bound} = \frac{P_{before}-P_{after}}{P_{before}} = \frac{\Delta CMU}{r_{p2i} * CMU_{after} + \Delta CMU}$$
 
-For the upper bound we assume that the machines only consume baseline power before reducing the CMU
+For the upper bound savings,
+we assume that the machines only consume baseline power without optimizing their assignment
 
 $$P_{before} = CMU_{before} * P_{base}$$
 
@@ -53,14 +53,13 @@ We can now apply the formulas to determine an upper and lower bound on the power
 We distinguish two scenarios,
 giving credit to the advances in reducing the baseline power consumption of modern servers.
 For old servers, with a high baseline power consumption,
-we assume a peak-to-idle ratio of 2.
+we assume a peak-to-idle ratio of 2,
 while we assume a peak-to-idle ratio of 5 for more modern servers.
-That is, baseline power consumption is only 1/5th of the peak power for modern servers.
+That is, baseline power consumption is only $1/5$ of the peak power for modern servers.
 The only other value required, according to the formulas we just derived, is the CMU reduction.
 As an example, we assume a CMU reduction of 20\%.
-Based on this, $\Delta CMU$, $CMU_{before}$, and $CMU_{after}$ can be derived:
+Based on this, $CMU_{before}$, $CMU_{after}$, and $\Delta CMU$ can be derived:
 $CMU_{before} = 1$, $CMU_{after} = 0.8$, $\Delta CMU = 0.2$.
-
 Plugging those values into the formulas for lower and upper bound power savings gives
 
 $$savings_{lower\ bound} = \frac{\Delta CMU}{r_{p2i} * CMU_{after} + \Delta CMU} = \frac{0.2}{2 * 0.8 + 0.2} = 0.11$$
@@ -70,32 +69,31 @@ $$savings_{upper\ bound} = \frac{\Delta CMU}{CMU_{before}} = \frac{0.2}{1} = 0.2
 \noindent
 That is, a 20\% CMU reduction reduces the server power consumption by 11-20\%.
 For modern servers, with a larger peak-to-idle ratio,
-reducing the CMU by 20\% only yields power savings close to 5\%:
+reducing the CMU by 20\% only yields power savings of 5\%:
 
 $$savings_{lower\ bound} = \frac{\Delta CMU}{r_{p2i} * CMU_{after} + \Delta CMU} = \frac{0.2}{5 * 0.8 + 0.2} = 0.05$$
 
 Based on the formulas, we can plot how a CMU reduction translates into power savings across the entire spectrum.
-Figure~\ref{fig:lease:cmu-savings-vs-power-savings} shows the upper bound,
-as well as the lower bound for our two generations of servers.
+Figure~\ref{fig:lease:cmu-savings-vs-power-savings} shows the upper and lower bound for two server generations.
 We observe that the power savings' upper bound is identical to the CMU savings,
 while the lower bounds are convex, non-linear functions.
-Based on recently published low average utilization values for real-world cloud data centers~\cite{birke2012datacenters, birke2012data},
-we expect actual savings to be closer to the upper than the lower bound.
+Based on the data from recently published studies on cloud data centers~\cite{birke2012datacenters, birke2012data} which confirmed the low average server utilization, 
+we expect actual savings due to our proposed optimized scheduling technique to be closer to the upper than the lower bound.
 
 \section{Conclusion}
 \label{sec:lease:conclusion}
 
 We presented our idea of \emph{timed instances},
-a new class of virtual machines instances.
+a new class of virtual machine instances.
 Besides established VM configuration parameters, for example, operating system, memory and CPU size,
 the user also specifies the VM's runtime when requesting an instance.
 The infrastructure provider incorporates the VM's runtime into the scheduling algorithm.
 
 As our primary concern is energy consumption,
 we evaluated three different schedulers with respect to their ability to reduce the overall number of used servers for a given workload.
-In some cases, our schedulers reduces the cumulative machine uptime by up to 60.1\% compared to round robin,
-and 16.7\% for first fit,
-while typical savings are only one-third of the maximum.
+The schedulers reduce the cumulative machine uptime by up to 60.1\% and 16.7\% when compared against a round robin and first fit scheduler, respectively.
+Apart from these best-case scenarios,
+typical savings are only about $1/3$ of the maximum.
 
 \begin{figure}[t]
   \includegraphics{figs/lease/cmu-savings-vs-power-savings}
@@ -103,7 +101,7 @@ while typical savings are only one-third of the maximum.
   \label{fig:lease:cmu-savings-vs-power-savings}
 \end{figure}
 
-Because we lacked real-world input data to drive our simulations,
+As we lacked real-world input data to drive our simulations,
 we developed a workload model and generator.
 The parameters covered by the workload model are data center size and server mixes,
 various VM sizes and mixes,
@@ -113,11 +111,10 @@ and mixed purchase types.
 %% We can conclude that only an increase in the run time distribution's shape parameter lead to an increase in savings.
 %% Savings decreased due to host and instance heterogeneity.
 %% Batch requests and mixed purchase types also had a negative impact.
-We conclude that an optimal environment yielding maximal savings consists of homogeneous instance sizes and hosts,
-has no batch instances, and consists solely of timed instances.
-Even though CMU savings decrease with server and instance heterogeneity,
-batch requests, and mixed purchase types,
-some single digit savings could still be realized.
+%% We conclude that an optimal environment yielding maximal savings consists of homogeneous instance sizes and hosts,
+%% has no batch instances, and consists solely of timed instances.
+Even though CMU savings decrease as the variability of our model parameters increases,
+the optimizations still yield consistent improvements.
 How this translates into monetary savings depends on factors such as energy price,
 data center size, and power usage effectiveness (PUE).
 The monetary savings, in turn, determine the price difference between on-demand and timed instances.
@@ -128,7 +125,7 @@ A back-of-the-envelope calculation shows that even seemingly small savings of a 
 according to the U.S. Environmental Protection Agency~\cite{epa-datacenter-report},
 servers in mid-sized data centers in the US alone consumed a total of 3.7 billion ($10^{12}$) kWh.
 Reducing this energy consumption by 5\% already saves thousands of millions of dollars~\footnote{At \$0.08/kWh 5\% of $3.7*10^{12}*0.08$ is \$14,800,000,000} let alone carbon emissions.
-Of course, not every data center serves as an infrastructure clouds,
+Of course, not every data center is an infrastructure cloud,
 but even for a single site, the potential savings are on the order of \$100,000 per year.
 %% Assuming a 20 MW data center, where servers consume 60\% of the energy,
 %% reducing the server up time and thus energy consumption by 5\% saves \$420,000 annually
