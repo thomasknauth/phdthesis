@@ -48,7 +48,6 @@ The reverse proxy listens on port 80 of the shared IP address, i.e.,
 it sees every request destined for any of the domains associated with this IP address.
 The proxy inspects the \emph{Host} field of the HTTP request header
 to determine which backend server should receive the current request.
-The proxy has a mapping of domain names to (private) backend IP addresses.
 While all domains handled by the proxy share a single public IP address,
 each backend server has a unique private IP address.
 
