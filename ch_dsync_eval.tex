@@ -210,7 +210,7 @@ In this sense, dsync presents a novel way to periodically synchronize two block 
     ZFS          & block device & Solaris & low & low\\
     dsync        & block device & Linux & low & low\\
   \end{tabular}
-\caption{Overview of the tools evaluated for their synchronization speed.}
+\caption[][0.5cm]{Overview of the tools evaluated for their synchronization speed.}
 \label{tab:dsync:tools}
 \end{table*}
 
@@ -607,6 +607,16 @@ the more they deviate, the longer it takes rsync to update the destination.}
 %% To create more realistic modification traces,
 %% we recorded block-level modifications to a virtual machine disk.
 
+\begin{figure}[b]
+  \centering                                                                                                                                                                                      \includegraphics{figs/dsync/consecutive-blocks-frequency-vs-totalblocks}
+  \caption{Difference in spatial locality between a synthetic and realistic benchmark run.
+  In both cases 45k blocks are modified.
+  For the synthetic benchmark 80\% are isolated individual blocks (36k at x=1).
+  The realistic benchmark shows a higher degree of spatial locality, as observed, for example,
+  by the jump from 2.5k (x=3) to 15k (x=4) blocks.}
+  \label{fig:dsync:consecutive-blocks-cdf}
+\end{figure}
+
 We argued earlier,
 that a purely synthetic workload of random block modifications artificially constrains the performance of {\dsync}.
 Although we already observed a 5x improvement in total synchronization time over \texttt{rsync},
@@ -632,17 +642,6 @@ the total number of modified blocks jumps from 2k to 15k moving from 4 to 5 cons
 %% 16 kilobyte happens to be the size of the XXX data structure,
 %% which is likely responsible for the high percentage of 4 consecutive blocks.
 
-\begin{figure}
-  \centering                                                                                                                                                                                                                                                  
-  \includegraphics{figs/dsync/consecutive-blocks-frequency-vs-totalblocks}
-  \caption{Difference in spatial locality between a synthetic and realistic benchmark run.
-  In both cases 45k blocks are modified.
-  For the synthetic benchmark 80\% are isolated individual blocks (36k at x=1).
-  The realistic benchmark shows a higher degree of spatial locality, as observed, for example,
-  by the jump from 2.5k (x=3) to 15k (x=4) blocks.}
-  \label{fig:dsync:consecutive-blocks-cdf}
-\end{figure}
-
 Now that we have highlighted the spatial distribution of updates,
 Figure~\ref{fig:dsync:synctime-vs-blocks-rubis-hdd} illustrates the results for our RUBiS workload.
 We present numbers for the HDD case only because this workload is less constrained by the number of I/O operations per second.
@@ -656,7 +655,7 @@ e.g., buying an item or browsing the catalog,
 is determined by chance.
 Actions that modify the database increase the modified block count.
 
-\begin{figure}[b]
+\begin{figure}[t]
   \centering
   \includegraphics{figs/dsync/synctime-vs-blocks-rubis}
   \caption{Synchronization time for (a) \texttt{copy}, (b) \texttt{rsyn}c, and (c) \texttt{dsync}.

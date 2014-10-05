@@ -12,22 +12,20 @@
 
 There exists a large body of work on the topic of virtual machine scheduling,
 where reducing the energy consumption is only one of many possible optimization criteria.
-For example, \citeauthor{beloglazov2013energy}'s PhD thesis provides a valuable overview on this topic~\cite[-2cm]{beloglazov2013energy}.
+For example, \citeauthor{beloglazov2013energy}'s PhD thesis provides a valuable overview on this topic~\cite{beloglazov2013energy}.
 The defining difference is us forgoing live VM migration to dynamically adjust the assignment of VMs to servers.
 While there definitely is merit to the ability to freely move VMs between physical machines,
 it also comes at a cost:
 service interruption, consumed network bandwidth, CPU cycles spent transmitting and receiving data on the network,
 and added complexity in terms of algorithms to decide when and how to change the allocation.
 While dynamic consolidation based on VM migration is an important selling point and feature in enterprise-grade virtualization solutions, e.g.,
-VMware's Distributed Resource Scheduler~(DRS)~\cite[-2.5cm]{gulati2011cloud},
+VMware's Distributed Resource Scheduler~(DRS)~\cite[-0.3cm]{gulati2011cloud},
 we know of at least one major infrastructure cloud provider that does not use VM migration at all.
 Despite us explicitly not considering live migration,
 our work actually complements existing work which uses live migration to improve,
-for example, energy proportionality~\cite[-1.5cm]{tolia2008delivering}.
+for example, energy proportionality~\cite{tolia2008delivering}.
 After all, improved initial placements only reduce the total number of migrations,
 which is certainly desirable.
-
-\pagebreak
 
 %% With live migration~\cite{clark2005livemigration} there exists a mechanism to move virtual machines between physical machines,
 %% seemingly obviating improved virtual to physical machine assignments.
@@ -69,14 +67,14 @@ A cloud scheduler does not need to maintain job queues and create an elaborate s
 Instead, the question faced by our virtual machine scheduler is which VMs to co-locate in order to minimize the overall number of powered-on machines.
 
 But even this seemingly simpler problem of co-locating VMs without over-committing major resources, such as CPU and memory,
-can lead to contention on shared micro-architectural resources~\cite{ahn2012dynamic}.
+can lead to contention on shared micro-architectural resources~\cite[-2cm]{ahn2012dynamic}.
 Another reason to dynamically reallocate, without prior over-subscription,
 is to co-locate heavily communicating VMs.
 Network bandwidth, especially across rack-boundaries, is limited,
-and optimizations to reduce traffic between racks always welcome~\cite{meng2010improving}.
+and optimizations to reduce traffic between racks always welcome~\cite[-1cm]{meng2010improving}.
 
 In the less generic context of data processing frameworks,
-researchers also identified the potential of co-locating VMs with similar run times~\cite{cardosa2011exploiting}.
+researchers also identified the potential of co-locating VMs with similar run times~\cite[-0.3cm]{cardosa2011exploiting}.
 While the intentions of their work are similar to ours, i.e.,
 reduce the number of active physical servers,
 they achieve this goal by aggregating MapReduce jobs with similar runtimes on the same machines.
