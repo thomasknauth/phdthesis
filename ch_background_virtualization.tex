@@ -20,7 +20,7 @@ With cloud computing, compute resources can be acquired within minutes and compa
 Other, less tangible benefits, include increased reliability and higher cost efficiency due to consolidation.
 Instead of each small enterprise relying on half a person to care for the IT,
 the responsibility is outsourced to a big cloud provider,
-where a handful of people take care of reliably running thousands of servers.
+where a handful of people reliably run thousands of servers.
 
 \begin{marginfigure}[5cm]
 \includegraphics{figs/intro/iaas-paas-saas}
@@ -136,8 +136,8 @@ sometimes as low as a few hundred milliseconds for amenable workloads.
 
 \newthought{Since then, numerous academic works} have taken up the migration topic and enhanced the basic technique in various ways:
 for example, to reduce the volume of data transferred during migration,
-compression can be used~\cite[-2cm]{jin2009adaptive, svard2011evaluation}.
-Others have proposed to replace the original \emph{pre-copy} live migration strategy by a \emph{post-copy} approach~\cite{hines2009post, hirofuchi2010enabling}.
+compression can be used~\cite[-2.2cm]{jin2009adaptive, svard2011evaluation}.
+Others have proposed to replace the original \emph{pre-copy} live migration strategy by a \emph{post-copy} approach.
 During pre-copy migration,
 the virtual machine's state is copied to the destination in rounds.
 This is necessary, because the VM continues to run on the source while the migration is in process.
@@ -159,7 +159,7 @@ and execution resumed at the destination.
 %   \label{fig:pre-copy-migration}
 % \end{figure}
 
-Post-copy migration proposes to switch execution immediately to the destination and transfer data on-demand.
+Post-copy migration proposes to switch execution immediately to the destination and transfer data on-demand~\cite{hines2009post, hirofuchi2010enabling}.
 Whenever the VM accesses not-yet-copied state,
 it is briefly paused while the missing state is fetched from the source.
 The benefit is that each page is copied exactly once,
@@ -199,8 +199,8 @@ if the source and destination hosts are located in different data centers,
 they likely do not have access to the same persistent storage pool.
 Whereas previously only the guest's memory state had to be transferred,
 now the persistent storage must be moved too.
-The migration overhead can be reduced by eliminating redundancy~\cite[-4.5cm]{wood2011cloudnet},
-exploiting similarity between VMs when migrating entire virtual clusters~\cite[-2cm]{riteau2011shrinker},
+The migration overhead can be reduced by eliminating redundancy~\cite{wood2011cloudnet},
+exploiting similarity between VMs when migrating entire virtual clusters~\cite{riteau2011shrinker},
 while seamless network connectivity is provided by virtual private networks.
 
 %% how many reservations back to back? r1.end == r2.begin?

@@ -31,6 +31,22 @@ The three traces are interesting because they illustrate different inter-arrival
 The trace periods range from 214 to 353 days,
 with a total request volume of between 0.7 and 4.2 million.
 
+
+\begin{margintable}
+  \begin{center}
+    \begin{tabular}{l|r|r}
+      Name & Period & Requests \\
+           & [days] & [$10^{6}$] \\
+      \hline
+       Dresden      & 318 & 4.2 \\
+       Saskatchewan & 214 & 2.4 \\
+       Calgary      & 353 & 0.7 \\
+    \end{tabular}
+  \end{center}
+  \caption{Trace length and total number of requests for three exemplary web services.}
+  \label{tab:web-server-traces}
+\end{margintable}
+
 % For our proposed scheme to work,
 % there must exist periods of inactivity, i.e., where no request is processed.
 Examining the traces, we observe that requests are sometimes spaced minutes apart.
@@ -73,19 +89,19 @@ Even with an aggressive 60 second timeout,
 the Saskatchewan server could only be suspended for roughly 10\% of the time.
 That is OK though, because not every service exhibits the request patterns that we are targeting with {\sn}.
 
-\begin{table}
-  \begin{center}
-    \begin{tabular}{l|r|r}
-      Name & Period [days] & Requests [$10^{6}$] \\
-      \hline
-       Dresden      & 318 & 4.2 \\
-       Saskatchewan & 214 & 2.4 \\
-       Calgary      & 353 & 0.7 \\
-    \end{tabular}
-  \end{center}
-  \caption{Trace length and total number of requests for three exemplary web services.}
-  \label{tab:web-server-traces}
-\end{table}
+%% \begin{table}
+%%   \begin{center}
+%%     \begin{tabular}{l|r|r}
+%%       Name & Period [days] & Requests [$10^{6}$] \\
+%%       \hline
+%%        Dresden      & 318 & 4.2 \\
+%%        Saskatchewan & 214 & 2.4 \\
+%%        Calgary      & 353 & 0.7 \\
+%%     \end{tabular}
+%%   \end{center}
+%%   \caption{Trace length and total number of requests for three exemplary web services.}
+%%   \label{tab:web-server-traces}
+%% \end{table}
 
 %% Billing period
 Our strive for more flexible on-demand cloud offerings is in line with the recent move towards finer granular accounting intervals by the major cloud providers.

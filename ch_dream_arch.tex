@@ -88,7 +88,7 @@ However, more frequent suspend/resume cycles may negatively impact the service's
 
 %% Determining (in)activity by monitoring application-layer requests is one example,
 %% although this currently restricts the applicability of our prototype to monitor services communicating over HTTP.
-Monitoring requests with an application-specific proxy is one possibility to determine service (in)activity.
+\newthought{Monitoring requests} with an application-specific proxy is one possibility to determine service (in)activity.
 However, this restricts the applicability of our prototype to services communicating over HTTP.
 Each supported protocol would potentially require its own application-specific reverse proxy.
 An ideal solution would work independently and regardless of the application layer protocol.
@@ -98,8 +98,8 @@ for arbitrary application layer protocols.
 As an example, imagine a personal ssh server ``in the cloud'',
 that is only started whenever the user connects to it.
 
-Similar ideas, based on network-layer idleness detection,
-have been previously used to switch off idle desktop and laptop computers~\cite{nedevschi2009skilled}.
+\newthought{Similar ideas}, based on network-layer idleness detection,
+have been previously used to switch off idle desktop and laptop computers~\cite[-0.3cm]{nedevschi2009skilled}.
 {\sn} extends the reach of these concepts to virtualized services running in anonymous data centers.
 Instead of ``unplugging'' physical office desktops to conserve energy,
 we ``power off'' virtual machines to efficiently reuse resources.

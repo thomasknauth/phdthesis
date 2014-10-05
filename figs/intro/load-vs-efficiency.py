@@ -19,12 +19,12 @@ matplotlib.rcParams['pdf.use14corefonts'] = True
 matplotlib.rcParams['text.usetex'] = True
 
 width = 5.0
-height = 0.5*width
+height = 0.43*width
 
 pylab.rc("figure.subplot", left=(30/72.27)/width)
 pylab.rc("figure.subplot", right=(width-10/72.27)/width)
-pylab.rc("figure.subplot", bottom=(25/72.27)/height)
-pylab.rc("figure.subplot", top=(height-5/72.27)/height)
+pylab.rc("figure.subplot", bottom=(21/72.27)/height)
+pylab.rc("figure.subplot", top=(height-3/72.27)/height)
 
 matplotlib.rcParams['lines.linewidth']=0.5
 matplotlib.rcParams['axes.linewidth']=0.5

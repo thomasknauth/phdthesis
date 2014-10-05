@@ -34,20 +34,19 @@ For IaaS offerings, however, servers only host virtual machines and can be turne
 
 Once we decided that turning off servers is the best short-term solution,
 the question becomes, how to maximize the ``time off''?
-\citeauthor{tolia2008delivering} used virtual machine migration for the same purpose~\cite[-3.1cm]{tolia2008delivering}.
+\citeauthor{tolia2008delivering} used virtual machine migration for the same purpose~\cite[-3.3cm]{tolia2008delivering}.
 However, while virtual machine migration allows for a more dynamic resource allocation strategy,
 there also exist good reasons to avoid it:
-VM migration involves transferring (potentially) gigabytes of in-memory and on-disk state~\cite[-2.2cm]{mashtizadeh2014xvmotion},
-reducing the network and disk I/O capacity available to other workloads.
-At the application level, even with live virtual machine migration,
-the execution is paused from anywhere between 0.01~s to 10~s (and more),
-depending on workload and VM configuration~\cite{clark2005livemigration}.
+VM migration involves transferring (potentially) gigabytes of in-memory and on-disk state~\cite[-2.4cm]{mashtizadeh2014xvmotion},
+reducing the network and disk I/O capacity available to the actual applications.
+Further, even though live virtual machine migration is less disruptive than offline migration,
+the execution must still be paused from anywhere between 0.01 to 10 seconds; and possibly longer.
+The exact time depends on the VM's page dirtying rate and configuration~\cite{clark2005livemigration}.
 For those reasons, some people see migration as a valuable tool for managing VM populations,
-while others, for example, Amazon EC2 and Microsoft Azure, do not use migration at all
+while others, for example, Amazon EC2 and Microsoft Azure, do not use migration at all.
 %% ~\footnote{
 %% Mentioned by Chris Schl\"ager,
 %% Managing Director of the Amazon Development Center (Germany), during a presentation at TU Dresden on 22 May, 2014.}
-.
 In any case,
 we do not aim to replace virtual machine migration as a tool for vacating servers.
 Instead, placing virtual machines more carefully in the beginning,
@@ -173,20 +172,20 @@ the PM's uptime is 30 minutes.
 Analogously, the uptime over all PMs, called \emph{cumulative machine uptime~(CMU)},
 is simply the sum of each individual PM's uptime.
 Clearly, the goal, i.e., \emph{objective function},
-is to reduce the number of occupied machines and minimize the cumulative machine uptime.
+is to reduce the number of physical machines and minimize their cumulative machine uptime.
 
 We make the simplifying assumption of ignoring fractional energy costs for servers running at less than 100\% utilization.
 We focus on the machine uptime instead, because energy consumption between 1\% and 100\% utilization increases linearly,
 and we only want to eliminate the excessive energy wastage at 0\% utilization.
 Further, even if a server is populated with a large number of VMs,
-the server's actual utilization may still be close to zero.
+the server's actual utilization is still close to zero, if all the VM's are idle too.
 Figure~\ref{fig:lease:nr-vms-vs-cpu-utilization} illustrates this:
 we first measured the server's idle CPU utilization which was, unsurprisingly, zero.
 Then we started 24 virtual machines, each with one virtual CPU and $512\,\textrm{MiB}$ RAM.
 Once all the VMs had booted, the server's overall CPU utilization was still zero.
 Hence, a system's CPU utilization cannot be inferred only based on the VM count.
 
-\begin{marginfigure}[-6.5cm]
+\begin{marginfigure}
   \includegraphics{figs/lease/nr-vms-vs-cpu-utilization}
   \caption{The actual physical CPU utilization shows no apparent correlation to the number of virtual machines running on the host.}
   \label{fig:lease:nr-vms-vs-cpu-utilization}
@@ -240,7 +239,7 @@ the total number of switched on PMs should decrease accordingly.
 
 Using clever scheduling, based on the intended lease time,
 PMs should become vacant sooner and can be transitioned into low-power modes earlier.
-Figure~\ref{fig:optimal} illustrates the time-varying demand for physical machines.
+Figure~\ref{fig:optimal} illustrates the time-varying demand for physical machines based on our simulations.
 The graph plots the number of used physical servers over time for three different schedulers.
 Even without exact knowledge of the schedulers,
 it is apparent that some schedulers are worse than others, i.e., they use more physical machines.
@@ -335,7 +334,7 @@ As such, they want to mix and match the resource sizes to their computing demand
 Low-frequency web servers will run on ``small'' instances,
 whereas compute intensive scientific applications will run on ``extra large'' instances.
 
-A problem related to variable instance sizes is \emph{fragmentation}~\cite{gulati2012drs}.
+A problem related to variable instance sizes is \emph{fragmentation}~\cite[-0.2cm]{gulati2012drs}.
 Fragmentation is the phenomenon where the global resource aggregate indicates sufficient capacity yet there is no single host with sufficient resources to host the VM.
 Take, for example, two servers with two free resource units each.
 In aggregate, hosting another VM requesting 4 resource units seems possible,
@@ -463,17 +462,17 @@ schedulers can tacitly rely on the runtime being identical for all instance of a
 \subsection{Workload Generator}
 \label{sec:lease:workload-generator}
 
-\begin{figure*}
-  \includegraphics{figs/lease/cloudcom2012_requests-resources-hosts}
-  \caption{Relationship between (a)~instances, (b)~resources, and (c)~hosts.}
-  \label{fig:requests-resources-hosts}
-\end{figure*}
-
 The previous section outlined the workload parameters and characteristics which we want to model.
 We now explain the principles underlying our workload generator.
 Figure~\ref{fig:requests-resources-hosts} illustrates, based on a synthetic sample workload,
 relationship between (i)~virtual machine instances, (ii)~occupied resources, and (iii)~occupied servers.
 The three plots show how each metric evolves over the course of a single simulated day (1440 minutes).
+
+\begin{figure*}[t]
+  \includegraphics{figs/lease/cloudcom2012_requests-resources-hosts}
+  \caption{Relationship between (a)~instances, (b)~resources, and (c)~hosts.}
+  \label{fig:requests-resources-hosts}
+\end{figure*}
 
 The left-most plot shows the number of virtual machine instances over time.
 As is typical for a diurnal workload pattern,
@@ -559,11 +558,13 @@ A small $\sigma$, leads to runtimes tightly clustered around the mean,
 whereas a large $\sigma$ increases diversity albeit without changing the average.
 Figure~\ref{fig:lease:base-load-generator-example} shows two example workloads with different target loads created according to the scheme above.
 
-\begin{marginfigure}
+\begin{marginfigure}[-4.2cm]
   \includegraphics{figs/lease/base-load-generator-example-margin}
   \caption{Random workload curves for two target loads of 500 and 1000.}
   \label{fig:lease:base-load-generator-example}
 \end{marginfigure}
+
+\pagebreak
 
 \newthought{We determined the parameters} for the log-normal distribution in a similar fashion.
 The log-normal distribution's $\mu$ parameter is defined in terms of the distribution's mean and its variance
@@ -612,13 +613,6 @@ a fixed target load takes longer to reach as average VM runtimes increase.}
   \label{fig:lease:workload-rampup-time-margin}
 \end{marginfigure}
 
-\begin{figure}[b]
-  \includegraphics{figs/lease/cgc2012_simulated-load-curve}
-  \caption{Three days of simulated load for 20 physical machines (PM) and a maximum of 16 VMs per machine.}
-  %% exp__phy_machines20__runtime_genNormalGenerator__runtime_mean120__vms_per_pm16
-  \label{fig:simulated-load-curve}
-\end{figure}
-
 The observations above, lead to the following setup:
 a second load generating process is active from 8\,am until 1\,pm.
 The second generator uses a mean run time of four hours.
@@ -643,6 +637,15 @@ Figure~\ref{fig:simulated-load-curve} shows an example workload generated this w
 %%     \end{minipage}
 %%   \end{tabular}
 %% \end{figure*}
+
+\pagebreak
+
+\begin{figure}
+  \includegraphics{figs/lease/cgc2012_simulated-load-curve}
+  \caption{Three days of simulated load for 20 physical machines (PM) and a maximum of 16 VMs per machine.}
+  %% exp__phy_machines20__runtime_genNormalGenerator__runtime_mean120__vms_per_pm16
+  \label{fig:simulated-load-curve}
+\end{figure}
 
 \subsection{Simulator}
 

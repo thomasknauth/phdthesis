@@ -21,7 +21,7 @@ height = width/1.3
 
 pylab.rc("figure.subplot", left=(30/72.27)/width)
 pylab.rc("figure.subplot", right=(width-10/72.27)/width)
-pylab.rc("figure.subplot", bottom=(25/72.27)/height)
+pylab.rc("figure.subplot", bottom=(15/72.27)/height)
 pylab.rc("figure.subplot", top=(height-5/72.27)/height)
 
 matplotlib.rcParams['lines.linewidth']=0.5
@@ -46,14 +46,14 @@ ax1.set_ylim(0)
 # locs, labels = plt.xticks()
 # plt.xticks(locs, [[str(int(x)) for x in locs[2:]])
 plt.xlabel('Load')
-plt.ylabel('Power')
+plt.ylabel('Power [W]')
 
 # plt.text(80, 127, 'CPU')
 # plt.text(80, 15, 'HDD')
 
 plt.text(7, 44, 'P6')
-plt.text(25, 57, 'P5')
-plt.text(45, 78, 'P4')
+plt.text(25, 56, 'P5')
+plt.text(45, 77, 'P4')
 plt.text(66, 107, 'P3')
 plt.text(85, 125, 'P2')
 

@@ -33,6 +33,8 @@ higher energy efficiency translates into an improved user experience.
 For the purpose of this thesis and to delineate our work,
 we consider the ``energy problem'' of mobile devices as solved and do not consider this topic here.
 
+\pagebreak
+
 \newthought{Switching the focus from} mobile devices to data centers,
 energy becomes interesting for a different reason.
 At the size and scale of data centers,
@@ -56,8 +58,7 @@ High power densities, i.e., powerful servers packed in a tight space,
 require an adequately sized cooling infrastructure.
 Aiming for high density not only increases the per-server cost,
 but also increases the cost of the supporting infrastructure.
-For example, a maxed out server is often much more expensive than two moderately equipped servers,
-which still provide the same aggregate performance.
+For example, a maxed out server is often much more expensive than two moderately equipped servers with the same aggregate performance.
 
 While it is sometimes necessary to maximize the compute power per square meter,
 because physical space is limited and expensive, for example, in downtown New York,
@@ -120,7 +121,7 @@ even temporarily,
 may or may not reduce the overall energy consumption.
 The relationship between power and energy is as follows:
 In physics, electric power refers to the rate at which electricity is transferred by an electric circuit.
-Internationally, the standard metric for electric power is \emph{watt},
+The standard metric for electric power is \emph{watt},
 with one watt being equal to one joule per second.
 
 As electrical power only describes the instantaneous electricity transfer,
@@ -187,16 +188,10 @@ independent of the actual utilization.
 The dynamic part, varies over time and is influenced, among other things,
 by available energy saving modes and the device's actual utilization.
 
-\begin{marginfigure}
-\includegraphics{figs/intro/full-power-example}
-\includegraphics{figs/intro/low-power-example}
-\caption{Comparing full-power (top) and power-saving mode (bottom).
-Although the power-saving mode uses less \emph{power} while working on the task,
-overall it uses more \emph{energy} because the task takes longer to run to completion.}
-\end{marginfigure}
-
 %% \cite{holzle2010brawny}
 %% dynamic part correlated with a device's utilization
+
+\pagebreak
 
 Let us revise the previous example in the light of static and dynamic power components.
 Assume that $20\,\textrm{Watt}$ out of the total $100\,\textrm{Watt}$ are attributable to the machine's static power.
@@ -206,9 +201,19 @@ Further assume that the machine's performance changes linearly with its dynamic 
 In this case, $80\,\textrm{W}$ of dynamic power are equivalent to full performance.
 On the other hand, a dynamic power consumption of only $30\,\textrm{W}$ for the power-saving mode equates to $3/8$ or 32.5\% of the full-power performance.
 
+\begin{marginfigure}
+\includegraphics{figs/intro/full-power-example}
+\includegraphics{figs/intro/low-power-example}
+\caption{Comparing full-power (top) and power-saving mode (bottom).
+Although the power-saving mode uses less \emph{power} while working on the task,
+overall it uses more \emph{energy} because the task takes longer to run to completion.}
+\label{fig:background:full-vs-low-power-example}
+\end{marginfigure}
+
 Calculating the total energy to compute our imaginary task,
 $50\,\textrm{W} * 8/3\,\textrm{hours} = 133\,\textrm{Watt hours}$,
 we see that blindly enabling our machine's power-saving mode actually \emph{increases} the overall energy consumption.
+Figure~\ref{fig:background:full-vs-low-power-example} compares the full- and low-power modes visually.
 
 To determine the \emph{energy efficiency} of a system or device it is not enough to focus only on energy or power.
 Efficiency always relates to achieving a goal or accomplishing a task.
@@ -228,7 +233,7 @@ Typical measures to reduce the CPU's energy consumption include deactivating clo
 There is also a certain order in which individual power-saving measures are applicable.
 For example, the CPU cache can only be deactivated once all cores sharing the cache have been switched into a low-power mode.
 In contrast to the idealized linear power-performance function used as an example at the beginning,
-practical energy-performance functions are more likely step-wise.
+most practical power-performance functions are step-wise.
 
 \begin{marginfigure}
   \includegraphics{figs/intro/performance-energy-functions}
@@ -244,8 +249,8 @@ The processor can tune its power consumption by adjusting the voltage and freque
 In this context, a voltage and frequency pair is also called a \emph{P-state}.
 Voltage and frequency are positively correlated, i.e., reducing the frequency allows to lower the voltage too, and vice versa.
 If there is a computationally heavy task to perform,
-the processor ramps up the frequency and voltage again to speed up the execution.
-Because the voltage and frequency can only be chosen from a fixed set of discrete combinations,
+the processor ramps up the frequency and voltage to speed up the execution.
+As voltage and frequency are chosen from a fixed set of possible pairs,
 the resulting power/performance tradeoff is a step function.
 
 The hierarchical dependency of components and their operating modes is also present at the server and rack level.
@@ -485,7 +490,7 @@ The same study reports CPU utilization peaks of 50\% for some servers.
 Considering this, a consolidation factor of 2x seems more realistic:
 capacity planning must leave headroom for sudden load peaks.
 The question then becomes how much headroom is needed and what kind of insurance the headroom buys to handle load surges.
-In some scenarios, even a single server on standby can be enough to handle load variations~\cite[-2.5cm]{eyal2013thinner}.
+In some scenarios, even a single server on standby can be enough to handle load variations~\cite{eyal2013thinner}.
 
 \newthought{Consolidation must also} take workload interactions into account.
 Combining two workloads that each use 50\% of a server's resources maximizes the server's utilization,
@@ -493,7 +498,7 @@ but negatively affects the workloads at the same time.
 Because performance isolation is far from perfect,
 the quality metrics associated with the workloads,
 e.g., response latency or job completion time,
-will suffer from overzealous consolidation~\cite{srikantaiah2008energy}.
+will suffer from overzealous consolidation~\cite[-1.5cm]{srikantaiah2008energy}.
 
 % Now take into account the workload mix in a large data center,
 % with multiple tenants/customers executing a multitude of programs,
@@ -643,8 +648,8 @@ That is, while C-states are idle low-power modes,
 P-states are active low-power modes.
 Higher P-states translate into a lower processor frequency and supply voltage.
 While the processor offers the means to switch between different P-states,
-effectively utilizing them is challenging~\cite{snowdon2009koala}.
-The issue is further complicated by the possibility of even newer processors to temporarily boost their frequency and voltage above their nominal values~\cite{wamhoff2014turbo}.
+effectively utilizing them is challenging~\cite[-3cm]{snowdon2009koala}.
+The issue is further complicated by the possibility of even newer processors to temporarily boost their frequency and voltage above their nominal values~\cite[-1.8cm]{wamhoff2014turbo}.
 Just looking at the multitude of different power/performance modes,
 one can already see the appeal of a much simpler model with a single active and a single idle state argued for by some researchers~\cite{meisner2009powernap}.
 

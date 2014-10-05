@@ -18,7 +18,7 @@ such that
 $$P_{peak} = r_{p2i} * P_{base}$$
 
 \noindent
-Given a CMU without and with our optimizing scheduler, named $CMU_{before}$ and $CMU_{after}$,
+Given a cumulative machine uptime~(CMU) without and with our optimizing scheduler, named $CMU_{before}$ and $CMU_{after}$,
 we can now define an upper and lower bound on the power savings.
 The power consumed before optimizing the assignment is defined as
 
@@ -73,11 +73,13 @@ reducing the CMU by 20\% only yields power savings of 5\%:
 
 $$savings_{lower\ bound} = \frac{\Delta CMU}{r_{p2i} * CMU_{after} + \Delta CMU} = \frac{0.2}{5 * 0.8 + 0.2} = 0.05$$
 
+\pagebreak
+
 Based on the formulas, we can plot how a CMU reduction translates into power savings across the entire spectrum.
 Figure~\ref{fig:lease:cmu-savings-vs-power-savings} shows the upper and lower bound for two server generations.
 We observe that the power savings' upper bound is identical to the CMU savings,
 while the lower bounds are convex, non-linear functions.
-Based on the data from recently published studies on cloud data centers~\cite{birke2012datacenters, birke2012data} which confirmed the low average server utilization, 
+Based on the data from recently published studies on cloud data centers~\cite[-2.8cm]{birke2012datacenters, birke2012data} which confirmed the low average server utilization, 
 we expect actual savings due to our proposed optimized scheduling technique to be closer to the upper than the lower bound.
 
 \section{Conclusion}

@@ -8,17 +8,17 @@
 
 While Chapter~\ref{chapter:lease-times} optimized the assignment of virtual to physical machines,
 this chapter looks at the possibility to pause idle VMs with minimal impact on their normal operation.
-By explicitly pausing idle VMs, the infrastructure providers needs fewer physical servers to host the same number of virtual machines. 
+By explicitly pausing idle VMs, the infrastructure providers needs fewer physical servers to host the same number of active virtual machines. 
 Fewer physical servers reduce the provider's hardware as well as energy costs.
 
 One challenge in this context is how to re-activate a paused virtual machine swiftly,
 such that the user's experience is only impacted minimally.
-We start by introducing the need for a fast virtual machine resume mechanism and describe the challenges involved in quickly resuming VMs.
-The remaining sections present the design considerations and architecture,
-followed by empirical measurements, for example, the wall-clock time to resume a VM instance.
-We finish with related work and a conclusion.
+To know when to resume the VMs again,
+their activity must be monitored.
+A novel SDN-based network-activity detector is presented as a more versatile alternative to a proxy-based activity monitor.
 
-The material in this chapter originally appeared at CGC'13~\cite[-5cm]{knauth2013fast-resume}, SYSTOR'14~\cite[-2.5cm]{knauth2014dreamserver}, and HotSDN'14~\cite{knauth2014sloth}.
+\noindent
+The material in this chapter originally appeared at CGC'13~\cite[-4.2cm]{knauth2013fast-resume}, SYSTOR'14~\cite[-2.5cm]{knauth2014dreamserver}, and HotSDN'14~\cite[-0.6cm]{knauth2014sloth}.
 
 \section{Introduction}
 
@@ -42,7 +42,7 @@ For example, Google Compute Engine and Microsoft Azure, recently started to char
 Even shorter billing intervals are only useful if the startup latency, i.e.,
 the time between submitting a resource request and gaining access to the resource,
 is reduced at the same time.
-Currently, the fastest startup times are still on the order of tens of seconds~\footnote{http://gigaom.com/2013/03/15/by-the-numbers-how-google-compute-engine-stacks-up-to-amazon-ec2/}.
+Currently, the fastest startup times are still on the order of tens of seconds~\footnote[][-0.8cm]{http://gigaom.com/2013/03/15/by-the-numbers-how-google-compute-engine-stacks-up-to-amazon-ec2/}.
 
 %% \cite{das2010litegreen}
 
