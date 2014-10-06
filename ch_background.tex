@@ -204,7 +204,7 @@ On the other hand, a dynamic power consumption of only $30\,\textrm{W}$ for the 
 \begin{marginfigure}
 \includegraphics{figs/intro/full-power-example}
 \includegraphics{figs/intro/low-power-example}
-\caption{Comparing full-power (top) and power-saving mode (bottom).
+\caption[Example on full vs. low-power mode]{Comparing full-power (top) and power-saving mode (bottom).
 Although the power-saving mode uses less \emph{power} while working on the task,
 overall it uses more \emph{energy} because the task takes longer to run to completion.}
 \label{fig:background:full-vs-low-power-example}
@@ -237,7 +237,7 @@ most practical power-performance functions are step-wise.
 
 \begin{marginfigure}
   \includegraphics{figs/intro/performance-energy-functions}
-  \caption{Power/performance function of an AMD FX-8120 processor as reported by \citet[Table 2]{wamhoff2014turbo}.
+  \caption[Power/performance function]{Power/performance function of an AMD FX-8120 processor as reported by \citet[Table 2]{wamhoff2014turbo}.
 The CPU adjusts its operating voltage and frequency in discrete steps, called \emph{P-states},
 based on the processing load.
 This leads to a step-wise power/performance profile.}
@@ -426,7 +426,7 @@ putting its most energy efficient operating point at less than 100\% utilization
 \begin{figure*}[t]
   \centering
   \includegraphics{figs/intro/load-vs-efficiency-custom}
-  \caption{The figure shows the energy consumption as a function of the load level (solid lines),
+  \caption[Load vs. energy consumption for three servers]{The figure shows the energy consumption as a function of the load level (solid lines),
 as well as the energy efficiency (dashed lines) for three servers.
 The figure is an adaptation and was originally published in \citealt{barroso2009datacenter}.}
   \label{fig:intro:load-vs-efficiency}
@@ -443,7 +443,7 @@ This underutilization is not just a phenomenon at Google but a systemic problem 
 
 \begin{figure}[b]
   \includegraphics{figs/intro/google-server-utilization}
-  \caption{Average CPU utilization for 5000 Google servers as originally reported in \citealt{barroso2009datacenter}.}
+  \caption[CPU utilization within a Google data center]{Average CPU utilization for 5000 Google servers as originally reported in \citealt{barroso2009datacenter}.}
   \label{fig:intro:google-server-utilization}
 \end{figure}
 

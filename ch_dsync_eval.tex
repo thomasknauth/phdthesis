@@ -15,7 +15,7 @@ CPU utilization measurements include the loopback device overhead as we recorded
 
 \begin{marginfigure}
 \includegraphics{figs/dsync/loopback-cpu-overhead-fig}
-\caption{Average CPU utilization for updating 10\% random $4\,\textrm{KiB}$ blocks of a $32\,\textrm{GiB}$ file.
+\caption[Loopback CPU overhead]{Average CPU utilization for updating 10\% random $4\,\textrm{KiB}$ blocks of a $32\,\textrm{GiB}$ file.
 Putting a loopback device on the file, impose some noticeable CPU overhead for this workload.
 25\% utilization is equivalent to one core completely busy.}
 \label{fig:dsync:loopback-cpu-overhead}
@@ -45,7 +45,7 @@ Switching to a different cipher, for example, aes128-cbc, gives an average throu
 
 \begin{marginfigure}
 \includegraphics{figs/dsync/ssh-cipher-throughput-fig}
-\caption{Throughput over a single SSH connection also depends on the used cipher.
+\caption[SSH cipher overhead]{Throughput over a single SSH connection also depends on the used cipher.
 Throughput is CPU-bound as some ciphers are more computationally demanding than others.}
 \label{fig:dsync:ssh-cipher-throughput}
 \end{marginfigure}
@@ -95,7 +95,7 @@ any scheme that avoids checksums will save resources twice.
 
 \begin{marginfigure}
 \includegraphics{figs/dsync/rsync-vs-blockmd5-bytes-transferred}
-\caption{CPU time and network traffic expended to synchronize a single $32\,\textrm{GiB}$ file with 10\% updates.
+\caption[CPU and network usage for two synchronization methods]{CPU time and network traffic expended to synchronize a single $32\,\textrm{GiB}$ file with 10\% updates.
 Network measurements include TCP protocol overhead, i.e.,
 represent values reported by the \texttt{ifconfig} Linux tool.}
 \label{fig:dsync:rsync-vs-blockmd5-bytes-transferred}
@@ -210,7 +210,7 @@ In this sense, dsync presents a novel way to periodically synchronize two block 
     ZFS          & block device & Solaris & low & low\\
     dsync        & block device & Linux & low & low\\
   \end{tabular}
-\caption[][0.5cm]{Overview of the tools evaluated for their synchronization speed.}
+\caption[Overview of synchronization tool attributes][0.5cm]{Overview of the tools evaluated for their synchronization speed.}
 \label{tab:dsync:tools}
 \end{table*}
 
@@ -304,7 +304,7 @@ The relative number of modified blocks is between 1\% and 2\% percent for each p
 \begin{figure*}[t]
   \includegraphics{figs/dsync/rsync-1373558022-1375372816-synctime-vs-size-hdd}
   \includegraphics{figs/dsync/rsync-1373558022-1375372816-synctime-vs-size-hdd-without-rsync}
-  \caption{Synchronization time for five different synchronization techniques.
+  \caption[Sync time for different techniques and data on HDD]{Synchronization time for five different synchronization techniques.
     Lower is better. Data on the source and target was stored on HDD.}
   \label{fig:dsync:synctime-vs-size-hdd}
 \end{figure*}
@@ -367,7 +367,7 @@ SSDs enable all other methods to finish faster.
 \begin{figure*}[t]
   \includegraphics{figs/dsync/rsync-1373558022-1375372816-synctime-vs-size-ssd}
   \includegraphics{figs/dsync/rsync-1373558022-1375372816-synctime-vs-size-ssd-without-rsync}
-  \caption{Synchronization time for five different synchronization techniques.
+  \caption[Sync time for different techniques and data on SSD]{Synchronization time for five different synchronization techniques.
     Lower is better. Data on the source and target was stored on SSD.}
   \label{fig:dsync:synctime-vs-size-ssd}
 \end{figure*}
@@ -471,7 +471,7 @@ but only incurs a fraction of the network traffic.
 \begin{figure*}[t]
   \includegraphics{figs/dsync/cpu-utilization}
   \includegraphics{figs/dsync/net-tx}
-  \caption{System-wide CPU utilization and outgoing network traffic as measured on the synchronization source.
+  \caption[CPU utilization and outgoing network I/O]{System-wide CPU utilization and outgoing network traffic as measured on the synchronization source.
     100\% CPU utilization is equivalent to all six cores completely busy.
     Includes time spent in user and kernel mode as well as waiting for I/O.
     rsync and dsync transmit about the same amount of data in total,
@@ -482,7 +482,7 @@ but only incurs a fraction of the network traffic.
 
 \begin{marginfigure}
   \includegraphics{figs/dsync/20140410T115244-ssd-read-write-throughput}
-  \caption{The SSDs random read throughput increases markedly with the block size,
+  \caption[SSD random read/write throughput]{The SSDs random read throughput increases markedly with the block size,
     while sequential read throughput shows little dependence on the block sizes.}
   \label{fig:dsync:ssd-read-write-throughput}
 \end{marginfigure}
@@ -503,7 +503,7 @@ would decrease the synchronization time even further.
 \begin{figure*}[t]
   \includegraphics{figs/dsync/rsync-1375124511-synctime-vs-randomupdates-hdd}
   \includegraphics{figs/dsync/rsync-1375124511-synctime-vs-randomupdates-ssd}
-  \caption{Varying the percentage of modified blocks for an $8\,\textrm{GiB}$ file/device stored on HDD (left) and SSD (right).
+  \caption[Sync time vs. random block update percentage]{Varying the percentage of modified blocks for an $8\,\textrm{GiB}$ file/device stored on HDD (left) and SSD (right).
     For comparison, \texttt{rsync} synchronizes the same data stored on SSD in 5, 21, and 41 minutes for 10\%, 50\%, and 90\% updated blocks, respectively.
     A plain copy consistently took 1.5-2.0 minutes (HDD) and 1.5 minutes (SSD).}
   \label{fig:dsync:synctime-vs-randomupdates}
@@ -572,7 +572,7 @@ computing $S$ weak and strong checksums instead of a single weak and strong chec
 
 \begin{marginfigure}
 \includegraphics{figs/dsync/1375124511-rsync-vs-updaterate}
-\caption{rsync's runtime directly depends on how different the source and destination are:
+\caption[rsync runtime depends on similarity]{rsync's runtime directly depends on how different the source and destination are:
 the more they deviate, the longer it takes rsync to update the destination.}
 \label{fig:dsync:rsync-vs-updaterate}
 \end{marginfigure}
@@ -610,7 +610,7 @@ the more they deviate, the longer it takes rsync to update the destination.}
 
 \begin{figure}[b]
   \centering                                                                                                                                                                                      \includegraphics{figs/dsync/consecutive-blocks-frequency-vs-totalblocks}
-  \caption{Difference in spatial locality between a synthetic and realistic benchmark run.
+  \caption[Spatial locality of updates]{Difference in spatial locality between a synthetic and realistic benchmark run.
   In both cases 45k blocks are modified.
   For the synthetic benchmark 80\% are isolated individual blocks (36k at x=1).
   The realistic benchmark shows a higher degree of spatial locality, as observed, for example,
@@ -659,7 +659,7 @@ Actions that modify the database increase the modified block count.
 \begin{figure}[t]
   \centering
   \includegraphics{figs/dsync/synctime-vs-blocks-rubis}
-  \caption{Synchronization time for (a) \texttt{copy}, (b) \texttt{rsyn}c, and (c) \texttt{dsync}.
+  \caption[Sync time for RUBiS workload]{Synchronization time for (a) \texttt{copy}, (b) \texttt{rsyn}c, and (c) \texttt{dsync}.
 Block modifications according to the RUBiS workload.}
   \label{fig:dsync:synctime-vs-blocks-rubis-hdd}
 \end{figure}
@@ -739,7 +739,7 @@ the SSD offers faster sequential read speeds than the HDD, $230\,\textrm{MB/s}$ 
 \begin{figure*}[t]
   \includegraphics{figs/dsync/synctime-bar-hdd}
   \includegraphics{figs/dsync/synctime-bar-ssd}
-  \caption{Synchronization times for realistic block-level update patterns on HDD (left) and SSD (right).
+  \caption[Sync time for updates according to real-world trace]{Synchronization times for realistic block-level update patterns on HDD (left) and SSD (right).
     Lower is better.
     The results for the remaining days 3-6 are identical to the first.}
   \label{fig:dsync:synctime-bar}

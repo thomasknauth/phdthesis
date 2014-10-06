@@ -48,7 +48,7 @@ Period & Cents/kWh\\
 1st half 2013 & 12.78\\
 2nd half 2013 & 12.73\\
 \end{tabular}
-\caption{Average industrial energy prices (including excise duties, excluding VAT).
+\caption[Energy prices in Germany]{Average industrial energy prices (including excise duties, excluding VAT).
 Data available from \url{https://www.destatis.de/DE/Publikationen/Thematisch/Preise/Energiepreise/EnergyPriceTrendsPDF_5619002.pdf?__blob=publicationFile}}
 \label{table:cluster-trace:energy-price}
 \end{margintable}
@@ -92,7 +92,7 @@ receives all the utility.'' Well, the agent which does not duly and honestly mar
 
 \begin{marginfigure}
   \includegraphics[width=1.2in]{figs/google-calendar}
-  \caption{Screenshot showing machine reservations as entries in a shared Google Calendar.}
+  \caption[Machine reservations as calendar entries]{Screenshot showing machine reservations as entries in a shared Google Calendar.}
   \label{fig:intro:reservation-calendar}
 \end{marginfigure}
 
@@ -127,7 +127,7 @@ Based on those four items, we can perform a number of interesting analyses.
 
 \begin{figure}[t]
   \includegraphics{figs/intro/usage-per-week}
-  \caption{Weekly utilization for the entire trace period.
+  \caption[Weekly server utilization]{Weekly utilization for the entire trace period.
   Long stretches of low utilization are interspersed with brief periods of heightened utilization.
   The overall utilization is at 15.09\%.}
   \label{fig:intro:usage-per-week}
@@ -177,7 +177,7 @@ The human bias to favor exact multiples and ``round numbers'' was previously spe
 \begin{figure*}[t]
   \includegraphics{figs/intro/reservation-size}
   \includegraphics{figs/intro/reservation-length}
-  \caption{Distribution of reservation sizes (left).
+  \caption[Distribution of reservation sizes and reservation lengths]{Distribution of reservation sizes (left).
 Reserving sets of 9, 10, 31, and 50 machines is particularly popular.
 In the reservation length histogram (right) each bar represents a 15 minute interval of the form $[t,t+15)$.
 Reservations lasting for one hour are by far the most popular.}
@@ -204,7 +204,7 @@ which is just too much inconvenience.
 %% Why is it interesting so see how long machines are typically idle for?
 \begin{figure}[t]
   \includegraphics{figs/intro/inter-reservation-times}
-  \caption{Distribution of times between successive reservations.
+  \caption[Distribution of times between successive reservations]{Distribution of times between successive reservations.
 In 20\% of all cases, the idle time is less than one hour (leftmost bar).
 The peak for the $[23, 24)$-hour interval is due to daily integration tests being executed on the cluster in recent months.}
   \label{fig:intro:inter-reservation-times}

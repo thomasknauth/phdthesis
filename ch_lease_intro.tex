@@ -75,7 +75,7 @@ As a result, the servers only running short-lived VMs can be powered off as soon
 
 \begin{marginfigure}[-1cm]
   \includegraphics{figs/lease/scheduler-example-round-robin}
-\caption{A round robin scheduler puts the five VMs onto servers A, B, C,
+\caption[Round robin scheduling example]{A round robin scheduler puts the five VMs onto servers A, B, C,
   A, and B, irrespective of the VM's reservation times.
 Each VM's reservation time is represented by the circle's filled area.}
 \end{marginfigure}
@@ -95,7 +95,7 @@ Lease times are thus available using historic data from previous runs.
 
 \begin{marginfigure}[-2.7cm]
   \includegraphics{figs/lease/scheduler-example-first-fit}
-\caption{A first fit scheduler puts VMs 1, 2, and 3 on server A.
+\caption[First fit scheduling example]{A first fit scheduler puts VMs 1, 2, and 3 on server A.
 VMs 4 and 4 on server B.
 Due to the order in which VMs arrived, they are also roughly grouped by their remaining runtime.
 However, this is not the case in general, but should actually be enforced by an energy efficient scheduler.}

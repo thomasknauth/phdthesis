@@ -27,7 +27,7 @@ distributing requests among a set of functionally equivalent backend servers.
 \begin{figure}
 \begin{center}
   \includegraphics{figs/dream/arch-single-column}
-  \caption{{\sn} architecture.
+  \caption[{\sn} architecture based on a reverse-proxy]{{\sn} architecture.
 Requests pass through a proxy (1) which is aware of the on/off state of backend servers.
 If the backend server is up, the proxy forwards the request immediately (2).
 Otherwise, the proxy resumes the backend (3) and waits until the server is up again before forwarding the request (2).
@@ -310,7 +310,7 @@ this will only trigger a minor page fault because the corresponding disk block i
 
 \begin{figure}
   \includegraphics{figs/dream/remap}
-  \caption{The VM's resume set is appended to the suspend image.
+  \caption[Fast VM resume implementation details]{The VM's resume set is appended to the suspend image.
 Storing the resume set out-of-band for sequential access especially benefits the I/O throughput on spinning hard disks.}
   \label{fig:dream:remap}
 \end{figure}

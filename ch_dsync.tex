@@ -192,7 +192,7 @@ which is, in turn, used by the virtual machine as its backing store.
 
 \begin{figure}
   \includegraphics{figs/dsync/arch}
-  \caption{Two configurations where the tracked block device is used by a virtual machine (VM). If the VM used a file of the host system as its backing store, the loopback device turns this file into a block device (right).}
+  \caption[Block device configurations]{Two configurations where the tracked block device is used by a virtual machine (VM). If the VM used a file of the host system as its backing store, the loopback device turns this file into a block device (right).}
   \label{fig:dsync:arch}
 \end{figure}
 
@@ -248,7 +248,7 @@ The various ways of allocating Linux kernel memory are detailed in ``Linux Devic
   4 TiB & $2^{42}$ & $2^{30}$ & $2^{27}$ & $2^{15}$   &  128 MiB\\
     \end{tabular}
   \end{center}
-  \caption[][0.5cm]{Relationship between data size and bit vector size. The accounting granularity is $4\,\textrm{KiB}$, i.e., a single block or page.}
+  \caption[Memory overhead vs. storage capacity][0.5cm]{Relationship between data size and bit vector size. The accounting granularity is $4\,\textrm{KiB}$, i.e., a single block or page.}
   \label{tab:dsync:bit-vector-size}
 \end{table*}
 

@@ -121,7 +121,7 @@ The resumed VM runs a nginx/django service.
 \begin{figure}
   %% \includegraphics{figs/dream/20140212T120002-time-to-first-request-direct-annotated}
   \includegraphics{figs/dream/20140212T120002-time-to-first-request-direct}
-  \caption{Time to answer the first HTTP request.
+  \caption[Request latency when resuming from local storage]{Time to answer the first HTTP request.
 Lower is better.
 The VM hosts a nginx/django server and uses locally attached storage.
 Eager resume times increase linearly with checkpoint size
@@ -181,7 +181,7 @@ The smaller penalties are page faults occurring whenever the guest accesses a re
 
 \begin{figure}
   \includegraphics{figs/dream/20131031141316-latency-direct-cdf-annotated}
-  \caption{Latency distribution for different resume strategies and storage media.
+  \caption[Latency distribution for different resume strategies and storage media]{Latency distribution for different resume strategies and storage media.
 The latency distributions are very similar and visually almost indistinguishable.}
   \label{fig:dream:rubis-latency-cdf}
 \end{figure}
@@ -282,7 +282,7 @@ The network block device~(nbd) was introduced into the Linux kernel in 1998 and 
 
 \begin{figure}
   \includegraphics{figs/dream/20140212T120002-time-to-first-request-nbd}
-  \caption{Time to answer the first HTTP request.
+  \caption[Request latency when resuming from remote storage]{Time to answer the first HTTP request.
 Lower is better.
 The VM hosts a nginx/django server and uses network-accessed remote storage.
 Eager resume times increase linearly with checkpoint size while lazy resume times stay constant.}
@@ -326,7 +326,7 @@ We start by looking at the difference between resuming from local HDD and SSD.
 \begin{figure*}[t]
   \includegraphics{figs/dream/20140404T103906-resumetime-bar-hdd-direct}
   \includegraphics{figs/dream/20140404T103906-resumetime-bar-ssd-direct}
-  \caption{Resume times for seven applications from local HDD and SSD.
+  \caption[Resume times from local HDD and SSD]{Resume times for seven applications from local HDD and SSD.
 Lower is better. Error bars show one standard deviation.}
   \label{fig:dream:resumetime-bar-hdd-direct}
 \end{figure*}
@@ -418,7 +418,7 @@ Django, Jenkins, and Rubis.
 \begin{figure*}[t]
   \includegraphics{figs/dream/20140404T103906-resumetime-bar-hdd-nbd}
   \includegraphics{figs/dream/20140404T103906-resumetime-bar-ssd-nbd}
-  \caption{Resume times for seven applications from remote HDD and SSD over a gigabit connection. 
+  \caption[Resume times from remote HDD and SSD]{Resume times for seven applications from remote HDD and SSD over a gigabit connection. 
 Lower is better. Error bars show one standard deviation.}
   \label{fig:dream:resumetime-bar-hdd-nbd}
   \vspace{-0.2cm}
@@ -477,7 +477,7 @@ it is reasonable to pay more than customers with more flexible requirements.
 
 \begin{figure*}[t]
   \includegraphics{figs/dream/savings}
-  \caption{Simulating 80 independent VMs with an idle timeout of 60 seconds.
+  \caption[VM reductions due to suspending]{Simulating 80 independent VMs with an idle timeout of 60 seconds.
 Suspending idle instances reduces the accumulated VM runtime by 46\%.}
   \label{fig:dream:savings}
 \end{figure*}
@@ -539,7 +539,7 @@ The memory images of suspended VMs are stored on locally-attached SSD at the VM 
 \begin{figure}
   \centering
   \includegraphics{figs/sloth/eval-setup}
-  \caption{System setup for SDN-related measurements.
+  \caption[SDN measurement setup]{System setup for SDN-related measurements.
 In absence of a hardware OpenFlow capable switch,
 the VM host runs a virtual software switch, Open vSwitch~(OVS).}
   \label{fig:sloth:eval-setup}
@@ -570,7 +570,7 @@ In our case, the average response latency with a hot cache for the Mediawiki is 
 \begin{figure}
   \centering
   \includegraphics{figs/sloth/resumetime-bar}
-  \caption{End-to-end initial response latency.
+  \caption[Resume latency for SDN-based setup]{End-to-end initial response latency.
 Includes the time spent in the OpenFlow components and to re-instantiate a virtual machine.}
   \label{fig:sloth:resumetime-bar}
 \end{figure}
@@ -607,7 +607,7 @@ a second ssh invocation would not involve the OpenFlow controller anymore.
 \begin{figure}[t]
   \centering
   \includegraphics{figs/sloth/timeline}
-  \caption{Timeline of events happening between connection initiation and termination.}
+  \caption[Event timeline for SDN-based resume]{Timeline of events happening between connection initiation and termination.}
   \label{fig:sloth:timeline}
 \end{figure}
 
