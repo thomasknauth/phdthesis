@@ -225,7 +225,7 @@ For more examples on time-varying workloads see, for example, \citet{feitelson20
 
 \begin{figure}
   \includegraphics{figs/lease/cgc2012_optimal}
-  \caption[Number of occupied physical servers for different schedulers]{Number of occupied physical machines over time for different schedulers.}
+  \caption[Number of occupied physical servers]{Number of occupied physical machines over time for different schedulers.}
   \label{fig:optimal}
 \end{figure}
 
@@ -540,7 +540,12 @@ $\mu$ determines the random variable's mean, i.e., the mean VM run time in our c
 Based on this information,
 the following formula captures the relationship between the parameters and the system's load:
 
-$$\textrm{resource usage} = (\textrm{mean VM runtime}) \times (\textrm{mean inter-arrival time}) = \mu \times \lambda$$
+\begin{equation*}
+\begin{split}
+\textrm{resource usage} & = (\textrm{mean VM runtime}) \times (\textrm{mean inter-arrival time})\\
+                          & = \mu \times \lambda
+\end{split}
+\end{equation*}
 
 Because we know the target resource usage, i.e., our base load,
 and the mean VM run time,

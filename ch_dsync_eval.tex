@@ -95,13 +95,14 @@ any scheme that avoids checksums will save resources twice.
 
 \begin{marginfigure}
 \includegraphics{figs/dsync/rsync-vs-blockmd5-bytes-transferred}
-\caption[CPU and network usage for two synchronization methods]{CPU time and network traffic expended to synchronize a single $32\,\textrm{GiB}$ file with 10\% updates.
+\caption[CPU and network usage for two sync methods]{CPU time and network traffic expended to synchronize a single $32\,\textrm{GiB}$ file with 10\% updates.
 Network measurements include TCP protocol overhead, i.e.,
 represent values reported by the \texttt{ifconfig} Linux tool.}
 \label{fig:dsync:rsync-vs-blockmd5-bytes-transferred}
 \end{marginfigure}
 
-Figure~\ref{fig:dsync:rsync-vs-blockmd5-bytes-transferred} illustrates the differences between \texttt{rsync} and \texttt{blockmd5sync} by directly comparing the CPU time and source-side transmit traffic.
+Figure~\ref{fig:dsync:rsync-vs-blockmd5-bytes-transferred} illustrates the differences between \texttt{rsync} and\\
+\noindent \texttt{blockmd5sync} by directly comparing the CPU time and source-side transmit traffic.
 \texttt{rsync} spends more than 30 minutes of CPU time at the source to compute and match checksums,
 compared with only 6 minutes for \texttt{blockmd5sync}.
 The total amount of data transmitted from the source to the destination is $3509\,\textrm{MB}$ for \texttt{rsync} and $3469\,\textrm{MB}$ for \texttt{blockmd5sync}.
