@@ -123,7 +123,7 @@ A snapshot block device is created based on a VM disk template and used as a dis
 The VM can modify the disk, i.e., to write log files, which are redirected to the copy-on-write device.
 After the VM terminated, the copy-on-write device, containing all the temporary modifications, is discarded, while the original disk image is unmodified.
 
-However, device mapper snapshots are an inappropriate solution to track changes for three reasons:
+However, device mapper snapshots are inadequate to track changes for three reasons:
 first, they require temporary storage to hold the modified blocks.
 The required storage grows linearly with the size of modified data.
 Second, the current implementation uses a static space allocation for redirected writes.

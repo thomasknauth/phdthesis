@@ -9,7 +9,7 @@ The synthetic workloads only vary some of the workload parameters mentioned earl
 For example, we vary the maximum number of VM instances per host, but do not vary the runtime distribution's shape $\sigma$ parameter.
 The first part also looks at workloads modeled based on cluster trace data published by Google~\footnote{\url{http://code.google.com/p/googleclusterdata/wiki/TraceVersion2}}.
 The mix of synthetic and real-world workloads allows us to explore a wide range of parameters and demonstrate the viability of our approach in a production setting at the same time.
-The evaluation's second part varies a set of parameters different to the first part.
+In the evaluation's second part we vary an extended set of parameters which make our model more realistic such as the host machine's capacity and VM sizes.
 
 %% first, we compare the \nAlg algorithms against each other.
 %% Second, we use the better algorithm S2 to quantify savings across a wide range of parameters.
@@ -542,7 +542,8 @@ Considering only a single instance size simplifies the problem of resource alloc
 The maximum number of instance a host can accommodates only depends on the host's capacity.
 With multiple VMs sizes,
 the maximum instance count per host depends on the instances' size.
-A related problem is fragmentation, where resources are unused because they are too small to fit a particular VM.
+A related problem is fragmentation:
+resources are unused because they are too small to fit a particular VM.
 
 %% Multiple instance sizes are sensible,
 %% because customers can better match their computational needs to the offered resource types.
@@ -556,6 +557,8 @@ Our simulated instances occupy 1, 2, 4, or 8 resources.
 We expect savings to decrease, because of the fragmentation issue.
 With different resource sizes, the scheduler has to discard all hosts with insufficient resources.
 The remaining hosts with sufficient resources are ranked according to their score.
+
+\pagebreak
 
 Due to multiple instance sizes,
 we have to adapt the instance inter-arrival time accordingly to keep the overall system load within appropriate bounds.
