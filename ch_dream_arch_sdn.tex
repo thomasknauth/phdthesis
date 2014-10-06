@@ -263,7 +263,7 @@ it is much more complicated to have the controller act as an end point for the c
 At least for TCP it is unnecessary to have the controller reply to packets to avoid failed connection attempts.
 Higher level protocols, e.g., TCP, are more forgiving when it comes to transmission delays.
 For example, with the default settings on a recent Linux distribution,
-the client reports a failure to establish a TCP connection only after 63 seconds (cf. Table~\ref{tab:dream:tcp-resend-interval});
+the client fails to establish a TCP connection only after 63 seconds (cf. Table~\ref{tab:dream:tcp-resend-interval});
 much more lenient than the 3 seconds to resolve the MAC address.
 During this time the initial SYN packet is retransmitted 6 times with increasing intervals.
 One minute should be sufficient to resume even the largest VMs.
