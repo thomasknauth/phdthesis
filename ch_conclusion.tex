@@ -1,10 +1,56 @@
 \chapter{Conclusion}
 \label{chapter:conclusion}
 
-If you have come this far, you must have either been really, really interested in the material or,
-a more likely alternative,
-you've just browsed the main content and skipped over the gory details.
-To conclude we summarize the three major topics of this thesis and reiterate possible future work.
+Energy efficiency in data centers and energy efficient computing will remain on the agenda in the foreseeable future.
+Especially providers of internet-scale services have a monetary interest to decrease their energy use in the absence of clean and cheap energy sources.
+The focus of this thesis was to develop techniques and tools to improve the energy efficiency in cloud infrastructures.
+In particular, the underlying research question was \emph{if and how hardware virtualization and related technologies can help to decrease the energy consumption}.
+Our primary goal was to vacate physical servers and save energy by powering them off.
+
+\newthought{As an introduction} to the topic,
+we analyzed usage data of a 50 machine cluster with respect to its energy efficiency (Chapter~\ref{chapter:cluster-trace}).
+Given the cluster's low utilization,
+we proposed techniques to automatically and transparently power cycle the servers based on their actual usage.
+In the context of infrastructure clouds,
+we proposed novel VM types and schedulers (Chapter~\ref{chapter:lease-times}).
+By optimizing the assignment of virtual to physical machines,
+fewer live servers are required to handle the same workload.
+We further developed new technologies for truly on-demand cloud computing (Chapter~\ref{chapter:dreamserver}) to switch off idle VMs as a precursor to powering off physical servers.
+Last, we built tools for fast and efficient data synchronization (Chapter~\ref{chapter:dsync}).
+Frequent data synchronization is necessary when turning servers off:
+state stored on local hard disks becomes inaccessible once the server is offline.
+Replicating the state to other live servers ensures the data's uninterrupted availability.
+
+Each of the topics is individually summarized in the following sections together with proposals for future work.
+A brief outlook on the future of energy efficient computing is given at the very end.
+
+\section{Research Cluster Usage}
+
+In Chapter~\ref{chapter:cluster-trace} we analyzed a research cluster of 50 servers according to its usage and energy efficiency.
+More than four years of data revealed an average usage of only 15.09\%.
+Accordingly, the energy efficiency is poor,
+as the servers are permanently powered on even if nobody uses them.
+
+The workloads and usage patterns suggest that power can be saved with minimal inconvenience to the users by putting unused servers into a low-power mode.
+An automated solution, which in its current form only works for virtual environments,
+can be set up to automatically and transparently transition the servers into and out of the low-power mode.
+
+\subsection{Future Work}
+
+We want to conduct a detailed analysis of the network traffic within the cluster.
+This will allows us to better estimate the achievable power savings.
+Even though servers are idle, i.e., no user is logged in,
+they still receive periodic messages over the network.
+Waking the server up for each message will leads to minimal energy savings.
+Exact knowledge about the traffic and its patterns will allow us to determine when waking up the server is strictly necessary.
+
+%% To answer this question, we started by examining the energy use and utilization of a 50-node research cluster in Chapter~\ref{chapter:cluster-trace}.
+%% We found that the overall usage was low at 15.09\% and made suggestions on how to improve the energy efficiency of this cluster in the future.
+%% In Chapter~\ref{chapter:lease-times} we introduces a new virtual machine type, \emph{timed instances},
+%% to optimize the scheduling within infrastructure clouds.
+%% Knowing a VM's runtime we co-located VMs with similar termination times.
+%% This maximizes the time physical servers are eligible for shutoff,
+%% which decreases the energy consumption.
 
 \section{Online Scheduling with Known Resource Reservation Times}
 
@@ -35,39 +81,36 @@ For example, in the case of virtual machine scheduling,
 the user's request must be processed as soon as possible to provide a satisfactory user experience.
 On the other hand, planning does not have to operate within those tight time constraints.
 In planning, all the inputs are known a priori and the time to come up with a good schedule is measured in minutes to hours, sometimes days.
-The research question then becomes: how much does scheduling improve if we allow for a certain slack time.
+The research question then becomes:
+how much does scheduling improve if we allow for a certain slack time.
 Instead of processing every resource request as it arrives,
-they are collected over the course of several minutes.
-This gives the scheduler more time to compute an assignment as well as enables the scheduler to look at multiple requests and schedule them jointly.
+requests are collected over the course of several minutes.
+This gives the scheduler more time to compute an assignment as well as enables consider multiple requests at once.
 
 \section{On-Demand Resource Provisioning in Cloud Environments}
 
 Virtualization in cloud data centers is used to isolate customers from each other and to provide a self-contained execution environment.
 These virtual machines can be suspended,
 halting their execution and storing all their associated state on persistent storage.
-Suspending an idle VM frees up resources to be used by other, active instances.
-It can also be seen as a precursor to powering off the physical server,
-once all VMs have been either migrated away or have been suspended.
+Suspending an idle VM frees up resources to be used by other active instances.
+Once all VMs are either migrated away or suspended,
+the physical server is shut down to save energy.
 
-Irrespective of the reason to suspend the VM,
-the goal is to maintain its network presence and have it ready for processing when needed.
+A challenge with suspending VMs is to do so transparently, i.e.,
+their network presence must be maintained.
 To this end, we proposed an overall architecture to monitor incoming requests,
-as well as, technology to speed up resuming the virtual machine.
-We presented two alternative architectures to detect idleness and activity at the network layer:
-our first solution is based on an application-layer HTTP proxy,
-while the second, more generic solution uses Software Defined Networking to monitor network traffic.
+either using an application-layer proxy or an alternative SDN-based solution.
+In cases where the VM must be resumed,
+our modifications to the QEMU virtual machine monitor ensure that VM is responsible again quickly.
 
-Based on the presumed (absence of) activity, a centralized component manages the virtual machine's life cycle;
-suspending them when idle, and resuming them on renewed activity.
-To minimize the resume latency,
-we have optimized the resume implementation of the open-source machine emulator QEMU.
-Our benchmarks revealed end-to-end resume latencies for the initial request as low as 0.8 seconds in the best case.
-Depending on the application, we also observed worst case resume latencies of more than 2 seconds.
+Our benchmarks revealed best case end-to-end request latencies as low as 0.8 seconds for the first request after a resume.
+Depending on the application running within the VM,
+we also observed worst case resume latencies of more than 2 seconds.
 
 \subsection{Future work}
 
 In the area of on-demand resource provisioning we want to expand from only managing virtual resources to managing the power of physical machines.
-In the beginning we presented a usage analysis of a 50 node research cluster.
+In Chapter~\ref{chapter:cluster-trace} we presented a usage analysis of a 50 node research cluster.
 Before actually deploying our solution to manage the power of those 50 servers,
 we first have to perform a more detailed network traffic analysis.
 A deep understanding of the applications using the network is essential to estimate the potential for powering down servers.
@@ -76,25 +119,20 @@ Discerning between essential and non-essential packets is important to power off
 
 \section{Efficient Block-Level Synchronization of Binary Data}
 
-When turning off physical servers, for example, to save energy,
-one naturally loses access to the locally stored on-disk data.
-If that data is important and not accessible elsewhere, for example,
-non-replicated local state of a virtual machine,
-the data must be copied to keep it accessible while the server is off.
+When turning off physical servers to save energy,
+the server's locally attached disks and all the data on them are no longer accessible.
+In the case of a cloud infrastructure,
+that state might include virtual machine disks.
+To be able to start the VMs again on an alternative host,
+the local state must be replicated to another live server.
 
-If the transfer happens periodically,
-an old version of the data will already exist at the destination.
-The question then becomes how to identify the differences to minimize the overall volume of data to transfer.
-Schemes that rely on checksum computations to identify matching blocks at the source and destination impose an overhead that is equal to the total data size.
-If possible, we would like to avoid computing checksums by tracking modifications as they happen.
-When it is time to synchronize,
-the synchronization process is guided by the recorded modifications.
-
-With our ``dsync'' system we implemented this tracking functionality at the block-device layer.
+With our ``dsync'' system, we presented a tool to efficiently synchronize data at the block-level.
+Instead of relying on computationally expensive checksums to determine the updated state,
+``dsync'' actively tracks modifications.
 While some recent file systems poses similar functionality by means of differential snapshots,
 implementing it at the block device layer makes this technique independent of the file system.
 Regardless of whether a particular file system supports it out-of-the box,
-dsync brings delta snapshots to a wider audience.
+dsync enables delta updates generically for all block devices.
 
 We implemented the modification tracking functionality as a Linux kernel module.
 The additional code is small, few hundred lines of code,
