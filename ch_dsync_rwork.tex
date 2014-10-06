@@ -28,7 +28,7 @@ This feature is, however, still considered experimental.
 Besides the file system, support for block tracking can be implemented higher up still in the software stack.
 VMware ESX Server, since version 4, implements a feature called \emph{changed block tracking} which allows to track changes to virtual machine disks~\cite{vmware-vsphere-data-protection}.
 The purpose is the same as with {\dsync}: knowledge of the changes improves the performance when backing up virtual machine disks.
-Implementing support for efficient, differential backups at the block-device level, like {\dsync} does,
+Implementing support for efficient, differential backups at the block device level, like {\dsync} does,
 is more general, because it works regardless of the file system and application running on top.
 
 If updates must be replicated more timely to reduce the inconsistency window,
