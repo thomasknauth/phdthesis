@@ -35,7 +35,7 @@ However, tracking keystrokes or mouse movements is not applicable to virtual mac
 Any such activity, for example when interacting with a remote desktop,
 invariably translates into network traffic.
 
-The network switches, as an intermediate element between the clients and servers,
+The network switches, as intermediate elements between the clients and servers,
 forward traffic based on installed \emph{flow entries}.
 A flow entry is a rule which tells the switch's data plane how to forward traffic.
 With OpenFlow, each flow entry has two timeouts associated with it:
@@ -123,7 +123,7 @@ Because each flow entry can have a different timeout,
 it is possible to assign timeouts on a per-VM basis.
 If domain-specific knowledge or historic information for certain VMs exists,
 it can be used to adapt the idle timeout to the specific circumstances.
-In this way, the number of suspend/resume cycles can fine tuned and adapted based on the concrete workload.
+In this way, an administrator can fine tune the number of suspend/resume cycles based on the workload.
 
 \subsection{Resuming VMs}
 
@@ -155,7 +155,7 @@ Migrating a VM between different physical hosts,
 likely also changes the physical switch ports the VM is reachable on.
 Gratuitous ARP messages proactively inform the network infrastructure about the topology change.
 
-The gratuitous ARP broadcast is visible to the OpenFlow controller as a packet-in message.
+The gratuitous ARP broadcast is visible to the OpenFlow controller as a \emph{packet-in} message.
 Upon receiving the gratuitous ARP message,
 the controller installs the appropriate flow entries to allow traffic from and to the VM.
 As a last step, the controller forwards all queued packets destined for the instance.
@@ -255,7 +255,7 @@ One second later, the router would send a second ARP request.
 By that time, the VM was up, answered the request, and everything proceeded as normal.
 The VM might have been, and was, up after only 500ms.
 However, because the packet was only resent after 1 second,
-this resend interval put a lower bound on the achievable resume latency.
+this resend interval puts a lower bound on the achievable resume latency.
 
 The controller can reply to ARP requests because the protocol itself is stateless.
 For stateful protocols, e.g., TCP,
@@ -266,7 +266,7 @@ For example, with the default settings on a recent Linux distribution,
 the client fails to establish a TCP connection only after 63 seconds (cf. Table~\ref{tab:dream:tcp-resend-interval});
 much more lenient than the 3 seconds to resolve the MAC address.
 During this time the initial SYN packet is retransmitted 6 times with increasing intervals.
-One minute should be sufficient to resume even the largest VMs.
+One minute should be sufficient to resume VMs even if they have a lot of state.
 
 \begin{marginfigure}
   \begin{tabular}{ll}
@@ -334,7 +334,7 @@ However, the OpenFlow switch is missing the appropriate flow entries to forward 
 Because the switch does not know what to do with the TCP SYN packet,
 it forwards it to the OpenFlow controller.
 The controller recognizes the packet as being destined for a VM that is currently resuming.
-Instead of forwarding, the controller puts the packet into a local queue.
+Instead of forwarding, the controller enqueues the packet locally.
 
 At some later point in time, the controller picks up gratuitous ARP replies sent by the resuming VM.
 The gratuitous ARP packets signal the end of the resume process, i.e.,
@@ -357,7 +357,7 @@ This concludes the small detour into Software Defined Networking.
 We described how {\sn} uses missing flow entries as triggers to resume VM instances.
 Conversely, VM instances are suspended when flow entries are removed due to inactivity.
 As SDN operates at the lower layers of the network stack, e.g., layer 2 and 3,
-the ability to monitor activity at these layers makes {\sn} more widely applicable than the previous reverse proxy solution.
+the ability to monitor activity at these layers makes {\sn} more widely applicable than the alternative reverse proxy solution.
 
 %% Each handler must make sure that other handlers also interested in the event are called by returning an appropriate status code.
 %% This architecture prevents us from simply blocking in the event handler until the VM is resumed.
@@ -408,7 +408,7 @@ the ability to monitor activity at these layers makes {\sn} more widely applicab
 % by having the OF controller reply to basic network recovery protocols instead of waking up the VM.
 
 % Some applications, such as ssh, have multiple mechanisms to test if a connection is still live.
-% Either through an application-layer message, which in the case of ssh is encrypted and, hence, not spoofable.
+% Either through an application layer message, which in the case of ssh is encrypted and, hence, not spoofable.
 
 % TCP connections have a built-in keep-alive mechanism.
 % On Linux, the default keep-alive interval is two hours.

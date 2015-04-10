@@ -12,22 +12,21 @@ In the following sections,
 we present two possible idleness detectors realized with different technologies.
 We start with the reverse proxy solution, which interposes messages at the HTTP level,
 before presenting the more generic solution based on Software Defined Networking.
-What both solutions have in common is that they must be placed somewhere along the communication path between client and server.
+Both solutions have in common that the activity detector must be placed somewhere in between the client and the server.
 This is necessary because we want to detect idleness solely by observing the communication between the two parties.
 In particular, our idleness detector works without any modifications to the hypervisor or guest operating systems.
 
-\subsection{Reverse-Proxy}
+\subsection{Reverse Proxy}
 
-The reverse-proxy is the central component strategically positioned between the end user and the backend services.
-A reverse-proxy, as opposed to a forward-proxy, is located close to the origin servers.
-%% The reverse-proxy, for example, distributes requests among a set of equivalent backend servers which would make it a load-balancing proxy.
-A common use case for a reverse-proxy is load balancing by
-distributing requests among a set of functionally equivalent backend servers.
+The reverse proxy is the central component strategically positioned between the end user and the backend services.
+A reverse proxy, as opposed to a forward proxy, is located close to the origin servers.
+%% The reverse proxy, for example, distributes requests among a set of equivalent backend servers which would make it a load-balancing proxy.
+A common use case for a reverse proxy is load balancing by distributing requests among a set of functionally equivalent backend servers.
 
 \begin{figure}
 \begin{center}
   \includegraphics{figs/dream/arch-single-column}
-  \caption[{\sn} architecture based on a reverse-proxy]{{\sn} architecture.
+  \caption[{\sn} architecture based on a reverse proxy]{{\sn} architecture.
 Requests pass through a proxy (1) which is aware of the on/off state of backend servers.
 If the backend server is up, the proxy forwards the request immediately (2).
 Otherwise, the proxy resumes the backend (3) and waits until the server is up again before forwarding the request (2).
@@ -85,7 +84,7 @@ The more aggressive the strategy is, i.e., the more frequent a backend server is
 the higher the savings.
 However, more frequent suspend/resume cycles may negatively impact the service's latency and, ultimately, user experience.
 
-%% Determining (in)activity by monitoring application-layer requests is one example,
+%% Determining (in)activity by monitoring application layer requests is one example,
 %% although this currently restricts the applicability of our prototype to monitor services communicating over HTTP.
 \newthought{Monitoring requests} with an application-specific proxy is one possibility to determine service (in)activity.
 However, this restricts the applicability of our prototype to services communicating over HTTP.
@@ -102,7 +101,7 @@ have been previously used to switch off idle desktop and laptop computers~\cite[
 {\sn} extends the reach of these concepts to virtualized services running in anonymous data centers.
 Instead of ``unplugging'' physical office desktops to conserve energy,
 we ``power off'' virtual machines to efficiently reuse resources.
-Because memory is often limiting consolidation of virtual machines,
+Because memory often limits the consolidation of virtual machines,
 techniques have been developed to relief the memory pressure through, for example, page sharing~\cite{barker2012sharing} and compression~\cite{tuduce2005adaptive}.
 Explicitly suspending inactive VM's by writing their in-memory state to disk,
 is another technique to free up physical memory to reuse for other purposes.
@@ -125,7 +124,7 @@ resuming the VM eagerly incurs a high, tens of seconds, penalty which must be av
 Eager and lazy resume are similar to the two live migration algorithms \emph{pre-copy}~\cite[-4cm]{clark2005livemigration} and \emph{post-copy}~\cite[-0.5cm]{hines2009post}.
 During a pre-copy migration, the VM runs on the migration source until almost all the VM's state has been copied to the destination.
 With a post-copy migration, only a very small part of the VM's state is copied to the destination before the execution is switched.
-If the VM, executing at the destination, access state which has not yet been copied,
+If the VM, executing at the destination, accesses state that has not yet been copied,
 the VM is briefly paused to fetch the missing state from the source.
 The main distinction between live migration and suspend/resume is that the former is a memory-to-memory transfer,
 whereas the latter involves writing and reading data to and from disk.

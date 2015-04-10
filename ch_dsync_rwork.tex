@@ -13,7 +13,8 @@ but less generic than {\dsync}.
 While {\dsync} operates on arbitrary block devices,
 {\tt lvmsync} only works for partitions managed by the logical volume manager~(LVM).
 {\tt lvmsync} extracts the modifications that happened to an LVM partition since the last snapshot.
-To provide snapshots, LVM has to keep track of the modified blocks, which is stored as meta-data.
+To provide snapshots, LVM has to keep track of the modified blocks,
+which are stored as meta-data.
 {\tt lvmsync} uses this meta-data to identify and extract the changed blocks.
 
 File systems, such as ZFS, and only recently btrfs,
@@ -59,8 +60,7 @@ During the backup process many files and related meta-data are read.
 To improve system performance, Linux uses a page cache, which keeps recently accessed files in main memory.
 By reading large amounts of data,
 which will likely \emph{not} be accessed again in the near future,
-the pages cached on behalf of other processes
-must be evicted.
+the pages cached on behalf of other processes are evicted from the cache.
 The above mentioned patch reduces cache pollution to some extent.
 The operating system is advised, via the \verb+fadvise+ system call,
 that pages, accessed as part of the \texttt{rsync} invocation,

@@ -23,7 +23,7 @@ We analytically determine the reduction in running VMs based on the workload tra
 \end{enumerate}
 
 The evaluation's second, much shorter, part examines the end-to-end resume latency for our SDN-based idleness detector.
-We also provide an detailed latency breakdown for the individual steps of our SDN-based setup.
+We also provide a detailed latency breakdown for the individual steps of our SDN-based setup.
 
 \subsection{Hardware and Software Setup}
 
@@ -37,12 +37,12 @@ The second machine serves as the networked storage target for experiments which 
 The two machines are connected via a single switched gigabit Ethernet line.
 
 Some measurements involve a third machine,
-which hosts the reverse-proxy (cf. Figure~\ref{fig:dream:arch}) and runs the RUBiS workload generator.
+which hosts the reverse proxy (cf. Figure~\ref{fig:dream:arch}) and runs the RUBiS workload generator.
 This setup most closely resembles the overall {\sn} architecture.
 %% Measuring the time it takes the requests to pass through the proxy on their way to the backend server gives the complete end-to-end latency.
 %% However, as the time to successfully answer the request is dominated by the time it takes to resume the instance,
 %% most of the measurements do not make use of the full setup.
-We use the reverse-proxy setup only to measure the impact of lazy resume on the VM's continued execution performance.
+We use the reverse proxy setup only to measure the impact of lazy resume on the VM's continued execution performance.
 Otherwise, we issue resume commands directly on the virtual machine host.
 This excludes the delays associated with communicating over the network,
 but the network delays are independent of the resume techniques and not essential to our analysis.
@@ -145,7 +145,7 @@ Lazy resume benefits from the higher IOPS count,
 because the previously sequential I/O pattern of eager resume is replaced by an I/O pattern with significantly less spatial locality.
 In addition, the SSD's higher sequential read bandwidth is apparent in the graph.
 The \emph{hdd/eager} curve has a steeper slope than the \emph{ssd/eager} curve,
-indicating that the resume time increases faster for hdd/eager than it does for ssd/eager with larger checkpoints.
+indicating that the resume time increases faster for hdd/eager than it does for ssd/eager as the checkpoint size increases.
 For example, it takes 8.6 seconds to resume a $1.5\,\textrm{GB}$ checkpoint stored on an SSD.
 Restoring an equivalently sized checkpoint from HDD takes 15.3 seconds.
 
@@ -176,8 +176,8 @@ although we have not done any measurements yet.
 
 The reduction in the time to answer the first HTTP request demonstrates an important benefit of lazy resume.
 The improvement is enabled by deferring work, reading data from disk, to the future.
-Instead of a large penalty at the beginning, there are many smaller penalties distributed over a larger time frame.
-The smaller penalties are page faults occurring whenever the guest accesses a region of its memory that has not been read from disk yet.
+Instead of a large penalty at the beginning, there are many smaller penalties distributed over a longer time frame.
+The frequent small penalties are page faults occurring whenever the guest accesses a memory location that has not been read from disk yet.
 
 \begin{figure}
   \includegraphics{figs/dream/20131031141316-latency-direct-cdf-annotated}
@@ -225,7 +225,7 @@ the latency distribution shows little divergence between the two resume strategi
 %% The 95th percentile latency for hdd/eager is 65~ms, compared to 6000~ms for hdd/lazy, i.e.,
 %% an increase of two orders of magnitude.
 The reason why eager and lazy resume perform similar is that lazy resume employs a background thread to pre-fault guest pages before they are accessed by the VM itself.
-The pre-faulting access pages sequentially to maximize I/O throughput.
+Pre-faulting accesses are sequential to maximize I/O throughput.
 This improves the guest's performance because a page is already present in memory when a guest eventually accesses it.
 Even the different storage technologies do not have a large impact on the latency distribution,
 i.e., the curves for HDD and SSD also look almost identical.
@@ -349,18 +349,18 @@ Lower is better. Error bars show one standard deviation.}
 %% let us first look at the baseline resume time for each appliance.
 Figure~\ref{fig:dream:resumetime-bar-hdd-direct} shows the times to resume from local HDD.
 %% The difference between the appliances is already apparent:
-We can make a number of observations:
+We observe the following:
 first, pure lazy resume from HDD is always slower than eager resume.
 However, the measurements were done with fresh instances which had a small memory footprint.
-Referring back to Figure~\ref{fig:dream:resumetime-vs-statesize-direct},
-we see that an eager resume can take up to 15 seconds or more.
+Earlier, in Figure~\ref{fig:dream:resumetime-vs-statesize-direct},
+we saw that an eager resume can take up to 15 seconds or more.
 Hence, eager resume will only be faster than pure lazy resume for small checkpoint sizes up to a few hundred megabytes.
 The hybrid resume decreases the initial delay for some applications, e.g., Django, Jenkins, and Rubis,
 while for other applications, e.g., Trac, it has no positive effect.
 Again, this must be viewed in light of the comparatively small checkpoint size.
 The VM checkpoints vary between $230\,\textrm{MB}$ for Trac, to $490\,\textrm{MB}$ for Jenkins,
 whereas a long running VM accumulates more state, up to the VM's configured maximum memory size, e.g., $2\,\textrm{GB}$.
-The eager resume times for a $2\,\textrm{GB}$ checkpoint in our setup is over 20 seconds.
+The eager resume time for a $2\,\textrm{GB}$ checkpoint in our setup is over 20 seconds.
 Compared to this baseline, lazy and hybrid resume for any of the applications are faster than the 20 second baseline.
 
 %% Switching from eager to lazy resume on HDDs, in Figure~\ref{fig:dream:resumetime-bar-hdd-direct}, we see
@@ -380,7 +380,7 @@ compared to lazy resume times of 0.7 and 2.2 seconds.
 When combining local SSDs with hybrid resume,
 we are able to push the resume time below one second, for the Django, Jenkins, and Rubis applications.
 Looking at the difference between lazy and hybrid,
-it becomes apparent that even SSDs benefit from sequential access:
+it becomes apparent that even SSDs benefit from access locality due to sequential access:
 hybrid is faster than lazy resume across all applications.
 
 With SSDs we are getting very close to what is possibly achievable with qemu at the moment.
@@ -425,7 +425,7 @@ Lower is better. Error bars show one standard deviation.}
 \end{figure*}
 
 Moving from local to remote storage the resulting response times are higher but analogous compared to resuming from local storage.
-The extra hard- and software components introduce initial delay.
+The extra hard- and software components introduce an additional delay.
 Also, the gigabit LAN interface limits the throughput when resuming from SSD,
 i.e., the local SSD connected via SATA offers a higher throughput than can be effectively transmitted over gigabit Ethernet.
 Spinning disks impede pure lazy resume because of their low IOPS count.
@@ -441,7 +441,7 @@ However, we explicitly do not advocate to employ the techniques presented here i
 We set our target on lower-end cloud customers,
 where infrequent access warrants the shutdown of VMs to save resources and money.
 If ones business model depends on a speedy browsing experience,
-it is reasonable to pay more than customers with more flexible requirements.
+it is reasonable to pay more than customers with less demanding requirements.
 
 %% The results for resuming from spinning disks are shown in Figure~\ref{fig:dream:resumetime-bar-hdd-nbd}.
 %% Compared to the resume times for locally attached spinning disks,
@@ -487,11 +487,11 @@ Suspending idle instances reduces the accumulated VM runtime by 46\%.}
 We finish the evaluation by analyzing the potential of periodically suspending idle VMs.
 The overall goal is to reduce the total number of running VMs.
 Explicitly decommissioning idle instances either results in multiplexing a larger number of instances with the same physical hardware or the ability to turn of vacant physical servers, e.g., to save energy.
-In our motivation we already hinted at the savings power savings potential of lower end services that motivated our work.
+In our motivation we already hinted at the power saving potential of lower end services that motivated our work.
 Figure~\ref{fig:dream:timeout-vs-savings} illustrated the accumulated idle time of a single service over an extended time period.
 Pushing this idea further, we now analytically quantify the savings across a set of VMs.
 To this end, we randomly selected 80 days of traffic from the Dresden trace.
-We pretend that each of the 80 days represents an independent service and is hosted in a separate VM.
+We pretend that each of the 80 days represents an independent service and that each service is hosted in a separate VM.
 We further assume that each VM instance is suspended after 60 seconds of inactivity.
 The result of this analysis is represented in Figure~\ref{fig:dream:savings}.
 
@@ -527,7 +527,7 @@ Please note, that we use a virtual software switch running on the VM host only b
 Similarly, the evaluated scenario with a router in front of the virtual machines is one possible setup,
 resembling configurations used by major cloud providers, for example, Amazon.
 Figure~\ref{fig:sloth:eval-setup} shows a graphical representation of the setup.
-The memory images of suspended VMs are stored on locally-attached SSD at the VM host. 
+The memory images of suspended VMs are stored on an SSD that is directly attached to the VM host. 
 
 %% Our evaluation focuses on the end-to-end latency clients experience when connecting to a sleeping VM.
 %% In addition, we provide a breakdown for the SDN-specific components.
@@ -550,7 +550,7 @@ We now present end-to-end measurements for our SDN-based idleness detector,
 which can handle any application layer protocol, not just HTTP.
 We determined the resume speed for 8 different applications:
 6 HTTP services, an SSH, and an email server.
-The VMs hosting an SSH or email server demonstrate the possibility to use an application-layer protocols other than HTTP.
+The VMs hosting an SSH or email server demonstrate the possibility to use application layer protocols other than HTTP.
 For the SSH benchmarks, we measure the time until a remote command invocation returns, e.g.,
 a simple \texttt{ssh 192.168.2.2 date}.
 With the e-mail server we measure the time to send an e-mail via SMTP.
@@ -577,7 +577,7 @@ Includes the time spent in the OpenFlow components and to re-instantiate a virtu
 
 \newthought{To better understand} the impact of the OpenFlow infrastructure on the total latency,
 we also recorded timing information at a finer granularity.
-Figure~\ref{fig:sloth:timeline} shows the timing of various events happening to execute a remote command with ssh.
+Figure~\ref{fig:sloth:timeline} shows the timing of various events during the execution of a remote command with ssh.
 The times are in milliseconds and relative to the client sending the first packet at $t=0\,\textrm{ms}$.
 As ssh uses TCP for reliable communication, the initial packet is a TCP SYN packet to establish a connection via a three-way handshake.
 The SYN packet arrives at the router which issues an ARP request for the VM's MAC address.
@@ -615,11 +615,12 @@ Comparing this with a configuration where VMs are running continuously,
 {\sn}'s overhead solely stems from the time taken to resume the VM.
 Even if VM's are not suspended,
 the switch must contact the controller after the flow entries have expired due to inactivity.
-Compared to an alternative architecture without OpenFlow components, for example,
-using an application-level proxy instead,
-we expect the end-to-end resume latency to decrease slightly by the time it takes for two round trips between the switch and controller.
+The SDN solution requires a communication step between the switch and the controller to reactivate a VM.
+No coordination with another entity is required for the reverse proxy.
+Hence, we expect the end-to-end resume latency to be slightly lower for the reverse proxy than for the SDN solution.
+
 On the other hand,
-an application-layer proxy may have to actively poll if the VM is up again,
+an application layer proxy may have to actively poll if the VM is up again,
 as the VM does not announce its presence at the application layer, as it does, for example,
 at the network link layer by generating gratuitous ARP messages.
 Further investigation is necessary to better understand the trade-offs.

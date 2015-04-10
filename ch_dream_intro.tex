@@ -54,7 +54,8 @@ This allows low-end customers to deploy their services ``in the cloud'' without 
 Temporarily switching off idle services has benefits for the cloud provider and customer:
 the cloud provider saves resources while the service is off,
 requiring fewer physical machines to host services.
-The unused servers can be powered, saving energy and thus reducing the providers operational costs.
+The unused servers can be powered off,
+saving energy and thus reducing the provider's operational costs.
 On the other side, the customer saves money because he is not billed for periods when his service is suspended.
 The customer essentially trades quality of service for reduced cost:
 by accepting a small latency increase for some requests,
@@ -92,7 +93,7 @@ Applying existing techniques and adapting them to the open-source virtual machin
 {\sn} resumes stateful VMs in less than one second from local storage,
 and in slightly more than one second from remote storage.
 
-We also present to alternative solutions to monitor the service activity.
+We also present two alternative solutions to monitor the service's activity.
 To resume VMs on incoming requests, {\sn} must be somehow interposed between the client and the service,
 such that it sees the flow of requests.
 One solution is to proxy requests and adapt the proxy's behavior according to our needs.
@@ -100,15 +101,15 @@ This works well for HTTP-based services and covers many use cases as the hyper t
 There exists a large variety of proxy software and the overall integration of proxies into the Internet's architecture is established and mature.
 
 \pagebreak
-However, not all services run over HTTP and a more generic approach working for \emph{any} application-layer protocol would clearly be preferable.
+However, not all services run over HTTP and a more generic approach working for \emph{any} application layer protocol would clearly be preferable.
 This is why we developed an alternative to the proxy-based solution:
 with the recent rise of Software Defined Networking~(SDN) there now exists a mechanism to effortlessly expose and react to network-level events.
 We use the event notification framework provided by SDN to monitor the in- and outgoing network traffic of each service.
 Based on the perceived network (in)activity,
 we determine when to switch a service on and off.
 Observing activity at a lower network layer,
-data link layer as opposed to application layer HTTP proxy,
-the SDN approach is more generic and supports arbitrary application layer protocols.
+the data link layer as opposed to the application layer,
+makes the SDN approach more generic by supporting arbitrary application layer protocols.
 
 %% To this end, we modified existing open-source components, Apache and qemu/kvm,
 %% to support the on-demand provisioning of virtual machines.

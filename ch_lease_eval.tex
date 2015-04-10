@@ -216,7 +216,7 @@ which makes $s^i$ an upper bound.
 But even if we cannot determine the optimal solution,
 we can establish a lower bound, i.e.,
 the optimal solution cannot be lower.
-We define a solutions lower bound by looking at the minimally required number of physical servers for a certain workload.
+We define a solution's lower bound by looking at the minimally required number of physical servers for a certain workload.
 For example, to run 100 VMs,
 when each physical machine can host 8 VMs,
 a minimum of $\lceil 100/8 \rceil = 13$ physical machines is needed.
@@ -240,7 +240,7 @@ Without migrations, the minimum often becomes infeasible.
 Figure~\ref{fig:lease:infeasible} illustrates this with an example.
 At $t=0$, only PM\,2 has a free slot for scheduling the incoming VM (orange),
 after which no further VMs arrive.
-At $t=3$, each PM only host a single VM,
+At $t=3$, each PM only hosts a single VM,
 for a total of two active physical servers.
 Given a VM/PM ratio of 4,
 hosting two VMs theoretically only requires a single PM.
@@ -252,9 +252,9 @@ but still useful to estimate the quality of our schedulers.
 
 Figure~\ref{fig:lease:maximal} shows how close our S2 scheduler is, on average,
 to the maximal possible savings.
-The plots the percentage of savings achieved compared to the theoretically maximal savings.
-100\% means that the scheduler scheduled the VMs optimally, i.e.,
-it could not have used fewer machines.
+The plot shows the percentage of savings achieved relative to the theoretically maximal savings.
+100\% means that the scheduler assigned the VMs optimally, i.e.,
+it could not have used fewer physical machines.
 Results of less than 100\% leave room for interpretation as there are two possible explanations:
 first, there is a large gap between the lower bound and actually valid solutions.
 Alternatively, the scheduler missed opportunities for optimization and the solution it arrived at is far away from the optimum.
@@ -265,7 +265,7 @@ As the number of physical machines grows,
 the achieved savings grow for mean instance runtimes of 120 and 240 minutes.
 This trend is much less pronounced or even reversed for mean runtimes of 480 minutes.
 Under certain conditions, for example, 1000 PMs, a mean runtime of 120min,and 2 VM per PM,
-the scheduler achieve close to 100\% of the maximum possible savings.
+the scheduler achieves close to 100\% of the maximum possible savings.
 In other words, the scheduler operates close to the optimum.
 Even though the savings in this example, rightmost blue bar of the first plot,
 are only around 5\% (cf. Figure~\ref{fig:lease:savings}),
@@ -646,7 +646,7 @@ To simulate this behavior we introduced \emph{batch requests}.
 With batch requests enabled,
 the number of instances requested instance varies uniformly between 1 and 10.
 Batch instances are identical in their configuration, i.e.,
-each occupies the same number of resources.
+each instance in a batch occupies the same number of resources.
 
 With only one instance per request,
 the scheduler treats each instance independently.

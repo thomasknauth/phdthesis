@@ -127,7 +127,7 @@ Virtual machines enter the system randomly following according to some probabili
 Entering the system is synonymous with ``a customer requests a new virtual machine instance''.
 Virtual machines are hosted by \emph{physical machines (PM)}.
 Each PM can host a certain number of VMs simultaneously.
-The exact number of depends on the PM's available resources and the resources requested by the VMs.
+The exact number of VMs depends on the PM's available resources and the resources requested by the VMs.
 A valid scheduler must honor this maximum, i.e., we do not oversubscribe resources.
 Each VM has a \emph{run time},
 alternatively called \emph{lease time} or \emph{reservation time}.
@@ -143,7 +143,7 @@ Two events cause the configuration to change:
 (i) a VM entering and (ii) a VM leaving the system.
 For the first case,
 the scheduler defines how the configuration changes, i.e.,
-is assigns the VM to an available PM.
+it assigns the VM to an available PM.
 When a VM expires, the configuration changes independently of the scheduler.
 The resources previously used by the expired VM become immediately available again.
 More formally, a \emph{scheduler} can be viewed as a mathematical function that,
@@ -153,7 +153,7 @@ A single simulation \emph{run} consists of individual \emph{rounds}.
 The first step during each round is to generate,
 according to a workload model explained in the next section,
 a list of VM requests.
-The scheduler takes this list of requested VMs and assigns them to PM's.
+The scheduler takes this list of requested VMs and assigns them to PMs.
 
 Note, that the scheduler has access to the entire list of VMs to be scheduled during a single round.
 This allows for optimizations which require knowledge about other, ``concurrent'' requests.
@@ -178,7 +178,7 @@ We make the simplifying assumption of ignoring fractional energy costs for serve
 We focus on the machine uptime instead, because energy consumption between 1\% and 100\% utilization increases linearly,
 and we only want to eliminate the excessive energy wastage at 0\% utilization.
 Further, even if a server is populated with a large number of VMs,
-the server's actual utilization is still close to zero, if all the VM's are idle too.
+the server's actual utilization is still close to zero, if all the VMs are idle too.
 Figure~\ref{fig:lease:nr-vms-vs-cpu-utilization} illustrates this:
 we first measured the server's idle CPU utilization which was, unsurprisingly, zero.
 Then we started 24 virtual machines, each with one virtual CPU and $512\,\textrm{MiB}$ RAM.
@@ -220,7 +220,7 @@ with a trough of requests at night.
 Online Data-Intensive services~(OLDI)~\cite{meisner2011power} is a second, web-related workload class.
 As described by \citeauthor{meisner2011power}, OLDI services show a diurnal load pattern where the peak load is three times higher than the trough load.
 We use this as the basis for our simulated workloads, which also have a factor of three difference between peak and trough.
-For more examples on time-varying workloads see, for example, \citet{feitelson2014workload}. 
+For more examples on time-varying workloads see, for example, \citet{feitelson2014workload}~\cite{feitelson2014workload}.
 %% \note{One sentence why peak/trough ratio is important. The higher the ratio, the higher the potential savings, right?}
 
 \begin{figure}

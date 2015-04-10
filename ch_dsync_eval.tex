@@ -6,7 +6,7 @@ Each and every tool has an intended use case,
 is only available on certain platforms or
 works at a different layer of abstraction.
 The evaluation section focuses on the question of how quickly each tool synchronizes a single file or block device.
-As mentioned earlier, under Linux, the loopback device can turn any file in a block device,
+As mentioned earlier, under Linux, the loopback device can turn any file into a block device,
 hence we consider the scenario of synchronizing a single file or block device equivalent.
 However, while a loopback device allows to treat a file like a block device,
 it adds noticeable CPU overhead as Figure~\ref{fig:dsync:loopback-cpu-overhead} clearly shows.
@@ -72,20 +72,22 @@ rsync uses the secure shell protocol (ssh) to securely establish an encrypted ne
 If encryption is undesirable,
 there are two options:
 replace ssh by its insecure and unencrypted sibling, rsh.
-Alternatively, use the drop-in ssh replacement mentioned earlier which supports unencrypted transfers.
+Alternatively, use the drop-in ssh replacement mentioned earlier,
+which also supports unencrypted transfers.
 
 While rsync and scp share the same transport mechanism,
 rsync is much smarter than scp when it comes to minimizing the amount of information exchanged to synchronize the two directories.
 To this end, rsync employs several heuristics:
 for example, two files are assumed unchanged if their modification time stamp and size match.
-For potentially updated files, \texttt{rsync} computes block-wise checksums at the source and destination.
+For potentially updated files, rsync computes block-wise checksums at the source and destination.
 In addition to block-wise checksums, the sender computes rolling checksums.
-This allows \texttt{rsync} to efficiently handle shifted content, e.g., a line deleted from a configuration file.
+This allows rsync to efficiently handle shifted content, e.g., a line deleted from a configuration file.
 However, for binary files the checksum computation and detection of shifted content creates a huge computational overhead.
-For example, computing the non-overlapping checksums for a single $32\,\textrm{GiB}$ input file takes more than 8 minutes on our test setup.
+For example, only computing the non-overlapping checksums for a single $32\,\textrm{GiB}$ input file takes about 8 minutes on our test setup.
+In total, however, rsync takes 31 minutes to complete its job.
 The interested reader can find an in-depth description of the rsync algorithm in~\citet{tridgell1996rsync}.
 
-While \texttt{rsync} does an excellent job at minimizing the amount of data transferred to synchronize two files,
+While rsync does an excellent job at minimizing the amount of data transferred to synchronize two files,
 we posit that an increase in transferred data is acceptable if it reduces the synchronization time.
 rsync was initially developed with high latency and low bandwidth links in mind.
 At least within a single data center links are low latency and high bandwidth,
@@ -156,9 +158,10 @@ may be used as modification heuristics.
 
 On the other hand, although ZFS has many desirable features, it is not equally available on all platforms.
 As already mentioned, ZFS is tightly integrated with the Solaris operating system.
-Hence, alternatives, like {\dsync}, constitute an alternative on platforms where ZFS is unavailable.
+Hence, other tools, like {\dsync},
+constitute an alternative on platforms where ZFS is unavailable.
 Also, as ZFS relies on copy-on-write snapshots to identify deltas,
-it incurs a disk space overhead proportional to amount of modified data.
+it incurs a disk space overhead proportional to the amount of modified data.
 
 Because of its many appealing features,
 ZFS has been ported to systems other than Solaris~\cite{LinuxZFS, FreeBSD-ZFS}.
@@ -175,21 +178,20 @@ We can only add anecdotal evidence to this, by reporting one failed benchmark ru
 While being file-system agnostic makes {\dsync} more versatile,
 exactly because it requires no file-system specific knowledge,
 it also constrains the operation of {\dsync} at the same time.
-All the file-system level meta-data, e.g., modification time stamps,
-which are available to tools like, e.g., \texttt{rsync},
+All the file-system level meta-data, e.g., modification time stamps that are available to tools like, e.g., rsync,
 are unavailable to {\dsync}.
-The synchronization target is tacitly assumed to be older than the source.
+Further, the synchronization target is tacitly assumed to be older than the source.
 
 \item Instead of computing block-level checksums at the time of synchronization,
 {\dsync} tracks the per-block modification status at runtime.
-This obviates the need for checksum calculation between two subsequent synchronizations at the expense of some tracking meta-data.
+This obviates the need to calculate checksums between two subsequent synchronizations at the expense of some tracking meta-data.
 \end{enumerate}
 
 \noindent %
 In addition to the kernel extensions, we implemented two userspace programs:
-One to extract modified blocks based on the tracked information, called \verb+dmextract+.
+one to extract modified blocks based on the tracked information, called \verb+dmextract+.
 Extracting modified blocks is done at the synchronization source.
-The equivalent tool, which is run at the synchronization target, is called \verb+dmmerge+.
+The equivalent tool, which runs at the synchronization target, is called \verb+dmmerge+.
 \verb+dmmerge+ reads a stream consisting of block numbers interleaved with block data.
 The stream is merged with the target block device.
 The actual network transfer is handled either by \verb+ssh+, if encryption is required,
@@ -199,7 +201,7 @@ or \verb+nc+, if encryption is unnecessary.
 While ZFS, for example, is tightly bound to the Solaris platform,
 rsync has a high computational overhead due to the checksum computation.
 For any job, picking the right tool is important.
-In this sense, dsync presents a novel way to periodically synchronize two block devices with low overhead.
+In this sense, dsync presents a new alternative with a unique combination of characteristics to periodically synchronize two block devices with low overhead.
 
 \begin{table*}
   \begin{tabular}{lllll}
@@ -274,7 +276,7 @@ we recorded all block level updates to the virtual machine image.
 The modified block numbers were the input to the second stage of the experiment.
 % where we timed how long each synchronization method takes based on the observed update pattern.
 The second stage used the recorded block modification pattern while measuring the synchronization time.
-Splitting the experiment into two phases allows us to perform and repeat them independently.
+Splitting the experiment into two phases allowed us to perform and repeat them independently.
 
 \paragraph{Microsoft Research Traces}
 
@@ -287,7 +289,7 @@ Each operation in the original trace was assigned to exactly one range,
 depending on the operation's offset.
 Further analysis showed that the first range, i.e., the first $32\,\textrm{GiB}$ of the original volume,
 had the highest number of write operations, close to 1.1~million;
-more than twice as many operations than the second ``busiest'' range.
+more than twice as many operations as the second ``busiest'' range.
 
 In addition to splitting the original trace along the space axis,
 we also split it along the time axis.
@@ -463,11 +465,11 @@ is busy computing and comparing checksums for the remaining $1400\,\textrm{s}$ (
 The network traffic during that time is minimal at less than $5\,\textrm{MB/s}$.
 \texttt{copy}'s execution profile taxes the CPU much less:
 utilization oscillates between 0\% and 15\%.
-On the other hand, it can be visually determined that \texttt{copy} generates much more traffic volume than either \texttt{rsync} or {\dsync}.
+On the other hand, it can be visually determined that \texttt{copy} has a higher traffic volume than either \texttt{rsync} or {\dsync}.
 \texttt{copy} generates about $90\,\textrm{MB/s}$ of network traffic on average.
 {\dsync}'s execution profile uses double the CPU power of \texttt{copy},
 but only incurs a fraction of the network traffic.
-{\dsync}'s network throughput is limited by the random read-rate at the sender side.
+{\dsync}'s network throughput is limited by the random read-rate at the sender.
 
 \begin{figure*}[t]
   \includegraphics{figs/dsync/cpu-utilization}
@@ -511,7 +513,7 @@ would decrease the synchronization time even further.
   \vspace{-0.2cm}
 \end{figure*}
 
-Until now we kept the modification ratio fixed at 10\%,
+\newthought{Until now we kept} the modification ratio fixed at 10\%,
 which seemed like a reasonable change rate.
 Next we explored the effect of varying the percentage of modified blocks.
 The data size was fixed at $8\,\textrm{GiB}$ and we randomly modified 10\%, 50\%, and 90\% percent of the blocks.
@@ -624,7 +626,7 @@ that a purely synthetic workload of random block modifications artificially cons
 Although we already observed a 5x improvement in total synchronization time over \texttt{rsync},
 the gain over \texttt{copy} was less impressive.
 To highlight the difference in spatial locality between the synthetic and RUBiS benchmark,
-we plotted the number of consecutive modified blocks for each;
+we plotted the number of consecutively modified blocks for each;
 this is illustrated in Figure~\ref{fig:dsync:consecutive-blocks-cdf}.
 
 We observe that 80\% of the modifications involve only a single block (36k blocks at $x=1$ in Figure~\ref{fig:dsync:consecutive-blocks-cdf}).
@@ -644,7 +646,7 @@ the total number of modified blocks jumps from 2k to 15k moving from 4 to 5 cons
 %% 16 kilobyte happens to be the size of the XXX data structure,
 %% which is likely responsible for the high percentage of 4 consecutive blocks.
 
-Now that we have highlighted the spatial distribution of updates,
+\newthought{Now that we have} highlighted the spatial distribution of updates,
 Figure~\ref{fig:dsync:synctime-vs-blocks-rubis-hdd} illustrates the results for our RUBiS workload.
 We present numbers for the HDD case only because this workload is less constrained by the number of I/O operations per second.
 %% This time, we present numbers only for the HDD case.
@@ -753,7 +755,8 @@ For the scenarios investigated here, {\dsync} always outperformed \texttt{rsync}
 In fact, we believe, that {\dsync} will always be faster than \texttt{rsync}.
 Our reasoning is that the operations performed by \texttt{rsync} are a superset of {\dsync}'s operations.
 \texttt{rsync} must read, transmit, and merge all the updated blocks; as does {\dsync}.
-However, to determine the updated blocks \texttt{rsync} must read \emph{every} block and compute its checksum at the source \emph{and} destination.
+However, to determine the updated blocks,
+\texttt{rsync} must read \emph{every} block and compute its checksum at the source \emph{and} destination.
 But the file's size is not the only factor determining \texttt{rsync}'s runtime.
 While we expect large files to take more time to synchronize than small files,
 the file's divergence also influences the computational overhead.

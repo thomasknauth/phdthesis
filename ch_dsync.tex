@@ -18,11 +18,11 @@ From time to time the data must be copied between two locations, for example,
 backups for disaster recovery or migration of virtual machines.
 While in the former case the source and destination will sit in different data centers,
 the latter may only involve servers in the same rack or data center.
-Indiscriminately copying the all the data is one option to synchronize the two replica.
+Indiscriminately copying all the data is one option to synchronize the two replicas.
 However, because we perform the synchronization periodically, e.g., once per day,
 only a fraction of the data will have changed since the last synchronization.
 
-A plain copy might be acceptable if the data sets were small,
+A plain copy might be acceptable if the data sets are small,
 but today even a single consumer hard disk stores up to $4\,\textrm{TB}$ of data.
 Just sequentially reading through the content of a single disk,
 takes more than six hours~\footnote{Assuming an ideal sequential read throughput of $170\,\textrm{MB/s}$,
@@ -54,7 +54,7 @@ The task at hand is to periodically synchronize two data sets and to do so effic
 The qualifier ``periodically'' is important because there is little to optimize for a one-off synchronization,
 except, possibly, compressing the data.
 With periodic synchronizations, on the other hand,
-we can exploit the typical case where the majority data is unchanged between two successive synchronization runs.
+we can exploit the typical case where the majority of the data is unchanged between two successive synchronization runs.
 
 In the personal computing sphere there exist many solutions to perform backups of personal data.
 For example, Dropbox~\footnote{\url{http://www.dropbox.com}}, a recent, popular service to replicate directory structures between devices,
@@ -68,7 +68,7 @@ the application must still determine exactly which parts of modified file have c
 
 Change detection typically involves the computation of checksums for a given input.
 For example, the modified file is split into non-overlapping $4\,\textrm{KiB}$ blocks and a checksum computed for each block.
-By comparing the checksums block by block between the file's old and new version,
+By comparing the checksums of each block between the file's old and new version,
 we can determine the modified blocks.
 Merkle trees are a generalization of the same concept,
 which combines the per-block checksums into a hierarchical \emph{hash tree}.
@@ -79,7 +79,7 @@ To compute the checksums, the entire file must be read from disk.
 This potentially destroys the system's file cache, consumes disk I/O bandwidth, and CPU cycles.
 While daemon-like applications, such as Dropbox, can rely on storing checksums locally between sync operations,
 on-demand tools, such as \emph{rsync},
-must effectively compute the checksums twice, i.e., at the source and destination.
+must compute the checksums at the source and destination on each invocation.
 
 The task of monitoring individual files for changes can be generalized to monitoring directories, directory trees or even entire file systems.
 Because a file system is an abstraction built on top of block devices,
@@ -117,7 +117,7 @@ The Linux kernel comes with a subsystem to create arbitrary new virtual block de
 The \emph{device mapper}, allows for example, to combine multiple physical devices into a single logical device.
 Besides aggregation, the device mapper also supports various RAID configurations.
 Another feature, which only partially solves our problem, are snapshots.
-All write to a snapshotted device are redirected to a special copy-on-write device.
+All writes to a snapshotted device are redirected to a special copy-on-write device.
 This leaves the original data unmodified and can be used, for example, to create ephemeral virtual machine disks.
 A snapshot block device is created based on a VM disk template and used as a disk by the VM.
 The VM can modify the disk, i.e., to write log files, which are redirected to the copy-on-write device.
@@ -141,7 +141,7 @@ but it is a convenient place to start implementing the sought functionality.
 The device mapper's functionality is split into separate \emph{targets}.
 For example, there exists one target for each supported RAID level 0, 1, and 5.
 Each target implements a predefined interface laid out in the \verb+target_type+~\footnote{\url{http://lxr.linux.no/linux+v3.6.2/include/linux/device-mapper.h\#L130}} structure.
-The structure contains a set of 17 function pointers for operations related to the concrete target.
+The structure contains a set of 17 function pointers for operations related to the specific target.
 The target-independent part of the device mapper calls the target-dependent code via the function pointers stored in this structure.
 
 The most important functions for our purposes are: (1)~the constructor (\verb+ctr+),
@@ -174,10 +174,9 @@ the mapping function is effectively an identity function.
 The example restricts accesses to the underlying device to the first $2^{20}$ sectors, i.e.,
 creating a device smaller than the original.
 
-The device mapper has convenient access to all the information we need to track block modifications.
-It interfaces at exactly with the block device layer; exactly what we are interested in.
+The device mapper has convenient access to all the information we need to track block modifications and it interfaces with the block device layer; exactly what we are interested in.
 Every access to a mapped device passes through the \verb+map+ function.
-Out of the available device mapper targets, we picked modified the behavior of the linear target.
+Out of the available device mapper targets, we modified the behavior of the \emph{linear} target.
 
 \subsection{Use Case: Track Modifications of Virtual Machine Disk}
 
@@ -342,10 +341,10 @@ The complementing tool for block integration, \verb+dmmerge+,
 %It reads, from standard input,
 reads 
 a stream of information as produced by \verb+dmextract+
-from standard input,
+from standard input.
 A single parameter points to the block device into which the changed blocks shall be integrated.
 
-Following the Unix philosophy of chaining together multiple programs which each serve a single purpose well,
+Following the Unix philosophy of chaining together multiple programs that each serve a single purpose well,
 a command line to perform a remote backup may look like the following:
 \begin{verbatim}
 # dmextract mydev | \
@@ -361,8 +360,8 @@ a command line to perform a remote backup may look like the following:
 %% 	\end{Verbatim}
 
 This extracts the modifications from \verb+mydev+ on the local host,
-copies the information over a secure channel to a remote host,
-and merges the information on the remote host into an identically named device.
+sends the information over a secure channel to a remote host,
+and merges the modifications into an identically named device on the remote host.
 
 \input{ch_dsync_eval.tex}
 \input{ch_dsync_rwork.tex}
@@ -377,4 +376,4 @@ but this required periodically synchronizing the copies.
 With {\dsync} we developed a low-level tool to efficiently synchronize data at the block device layer.
 {\dsync} reduces the overall synchronization time, does not require expensive checksum calculations,
 and minimizes disk and network I/O.
-Hence, it is a viable alternative to existing tools.
+Hence, {\dsync} is a novel addition with a unique set of properties to the existing set of bulk data synchronization tools.

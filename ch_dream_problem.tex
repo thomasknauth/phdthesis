@@ -115,7 +115,9 @@ For example, Google\footnote{\url{http://goo.gl/5zPQrt}}
 and Microsoft\footnote{\url{http://goo.gl/NZEOLN}}
 %% http://weblogs.asp.net/scottgu/archive/2013/06/03/windows-azure-announcing-major-improvements-for-dev-test-in-the-cloud.aspx
 have already announced that they would charge customers of their respective cloud offerings by the minute.
-Other researchers have already speculated whether the current model of selling fixed-size resource bundles by the hour may soon be replaced by a market where individual resources are traded for even shorter time frames~\cite{ben2012resource, agmon-ben-yehuda2014ginseng}.
+Other researchers have already speculated whether the current model of
+selling fixed-size resource bundles by the hour may soon be replaced
+by a market where individual resources are traded freely and acquire/release cycles are even shorter~\cite{ben2012resource, agmon-ben-yehuda2014ginseng}.
 
 \newthought{The techniques to detect idleness} are not limited to virtual machines running in the cloud,
 but can equally well be applied to physical machines in home and office networks, as well as, server clusters.
@@ -172,6 +174,7 @@ as he only pays for the time when the VM is actually up.
 The provider's motivation is to be able to host a larger number of services using fewer physical resources:
 suspended VMs do not occupy precious resources, such as RAM,
 which the provider can use for other, active VMs instead.
+
 To realize this idea, we need a mechanism to reactivate virtual machines within a short time frame, ideally sub-second,
 and to monitor the virtual machine activity.
 The next section describes our {\sn} architecture and how we achieved those goals.

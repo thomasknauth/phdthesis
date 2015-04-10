@@ -6,28 +6,28 @@ They were the first to investigate techniques for speeding up the resume of susp
 Experimenting with different resume strategies,
 \citeauthor{zhang2011workingset} found that an entirely lazy resume could decreases the VM's performance to the point where customers considered it unusable.
 Working set prediction helped to resume the VM faster and with minimal performance impact on the guest's workload.
-We apply their findings and present an implementation for the open-source virtual machine emulator qemu.
-The key difference of {\sn} to \citeauthor{zhang2011workingset} initial work is our use of a different predictor.
+We applied their findings and presented an implementation for the open-source virtual machine emulator qemu.
+The key difference of {\sn} to \citeauthor{zhang2011workingset}'s initial work is our use of a different predictor.
 Tracing the execution past the point where the VM is suspended makes little sense in our case.
 An idle VM, accessing a minimum of pages,
 is a bad predictor for pages accessed upon the next incoming request.
 Instead, we use the pages accessed during resume $N$ as the predicted pages for resume $N+1$.
 
 Our modifications to qemu are exclusively in the userspace part,
-which makes our system more akin to \citeauthor{zhang2011workingset} earlier work based on VMware's Workstation product.
-In later work~\cite{zhang2013esx}, \citeauthor{zhang2013esx} required access to core parts of the memory managements to implement their ideas,
+which makes our system more akin to \citeauthor{zhang2011workingset}'s earlier work based on VMware's Workstation product.
+In later work~\cite{zhang2013esx}, \citeauthor{zhang2013esx} required access to core parts of the hypervisor's memory management to implement their ideas,
 which was only possible with VMware's ESXi virtualization software.
-We feel that the our current prototype works sufficiently without access to privileged kernel-level information.
+We feel that our current prototype works well enough without access to privileged kernel-level information.
 
 We also set us apart from \citeauthor{zhang2011workingset} by using a different hard- and software setup.
 In addition to spinning disks, we use SSDs,
 to see how much a higher IOPS count helps lazy resume.
 We also presented data for local and remote storage to further diversify the environment.
-Our application mix is also different from in that we focus on web services instead of CPU-intensive benchmarks.
+Our application mix is also different in that we focus on web services instead of CPU-intensive benchmarks.
 We primarily care about a swift initial response,
 instead of the resume/suspend cycle's impact on the turn-around time of a standardized benchmark.
 
-In later work, \citet{zhang2013esx} moved away from predicting pages accessed by the VM.
+In later work, \citet{zhang2013esx} moved away from predicting page accesses.
 Instead, they proposed to track the causal relationship between accesses and use this as a heuristic for prefetching.
 The implementation is more elaborate and requires modifications to the core parts of the hypervisor.
 The evaluation section of their Halite system reports, among other things,
@@ -73,7 +73,7 @@ The details are, however, geared towards clusters of virtual machines running id
 the web servers of a three-tiered web service.
 As we focus on small services from different customers that explicitly do not span multiple machines,
 the techniques to quickly instantiate almost identical instances, have no direct application in our scenario.
-Snowflock~\cite{lagar2009snowflock} and Potemkin~\cite{vrable2005scalability} are two more systems with similar goals.
+Snowflock~\cite{lagar2009snowflock} and Potemkin~\cite{vrable2005scalability} are two additional systems with similar goals.
 
 An interesting direction for future work would be to exploit commonality of instances to reduce the amount data to read from disk when resuming a guest.
 Previous work, for example by \citeauthor{gupta2010difference}~\cite{gupta2010difference} on page sharing between VMs,
@@ -141,4 +141,4 @@ but requires SDN-compliant switches, either in hard- or software.
 
 While SDN has been used to implement various networking functions such as firewalls~\cite{wang2013firewall},
 load balancers~\cite{wang2011openflow}, and network anomaly detectors~\cite{mehdi2011revisiting},
-we are not aware of any prior work where SDN is used to control the life cycle of VMs like in Sloth.
+we are not aware of any prior work where SDN is used to control the life cycle of VMs.
