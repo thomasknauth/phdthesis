@@ -130,7 +130,7 @@ During its initial phase, rsync computes checksums for non-overlapping blocks at
 blockmd5sync, just like rsync's initial phase, must read the entire input once,
 hence they should progress at the same rate.
 Any difference in turnaround time is either due to the computational complexity of the hash,
-MD5 vs. rsync's rolling checksum, or the additional time required by blockmd5sync to transmit the data for blocks with mismatching checksums.
+MD5 vs. rsync's rolling checksum, or the additional time required by blockmd5sync to transmit the data for updated blocks.
 
 Comparing blockmd5sync to dsync, we expect dsync to synchronize faster because it does not compute any checksums.
 On the other hand, checksum computation is performed in parallel to the data transfer and computation may have a negligible impact on the net synchronization time.
@@ -510,7 +510,6 @@ would decrease the synchronization time even further.
     For comparison, \texttt{rsync} synchronizes the same data stored on SSD in 5, 21, and 41 minutes for 10\%, 50\%, and 90\% updated blocks, respectively.
     A plain copy consistently took 1.5-2.0 minutes (HDD) and 1.5 minutes (SSD).}
   \label{fig:dsync:synctime-vs-randomupdates}
-  \vspace{-0.2cm}
 \end{figure*}
 
 \newthought{Until now we kept} the modification ratio fixed at 10\%,
@@ -536,7 +535,7 @@ In Figure~\ref{fig:dsync:rsync-vs-updaterate} we see that as the percentage of c
 \texttt{rsync}'s runtime also increases linearly.
 In this particular case, the time to synchronize a single $8\,\textrm{GiB}$ file increases from 390 seconds for 10\% updated blocks to 2400 seconds for 90\% updated blocks.
 As already pointed out by rsync's inventor in his doctoral thesis,
-rsync's performance decreases for very large files~\cite[-1.2cm]{tridgell1999efficient}.
+rsync's performance decreases for very large files~\cite{tridgell1999efficient}.
 What is interesting here is that the performance is also related to the number of changes.
 
 While we would expect the synchronization time to increase because more data must be transferred,
