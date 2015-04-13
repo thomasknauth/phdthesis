@@ -19,7 +19,7 @@ Consumers have come to accept this and recharging stations for modern-day gadget
 not just smartphones, are ubiquitous nowadays.
 
 Similar trends are observable with laptop computers.
-While laptop batteries barely used to last for 3 to 4 hours a few years ago,
+While laptop batteries barely lasted for 3 to 4 hours a few years ago,
 they now last for an entire business day, 8 hours, and more.
 This is also reflected in research publications:
 while researchers used to worry about rich multi-media applications draining the battery of their laptop~\cite{DBLP:conf/osdi/WeiserWDS94},
@@ -181,11 +181,11 @@ a device consumes $0\,\textrm{Watt}$ at 0\% utilization and maximum power at 100
 with linearly increasing values in between.
 However, that is rarely the case.
 
-One reason, why real-world circuits are not power proportional is that their total power draw often consists of a \emph{static} and \emph{dynamic} component.
+One reason why real-world circuits are not power proportional is that their total power draw often consists of a \emph{static} and \emph{dynamic} component.
 As the terms imply,
 the static energy consumption is constant over time, and, in particular,
 independent of the actual utilization.
-The dynamic part, varies over time and is influenced, among other things,
+The dynamic part varies over time and is influenced, among other things,
 by available energy saving modes and the device's actual utilization.
 
 %% \cite{holzle2010brawny}
@@ -407,8 +407,8 @@ That is, a data center with an almost ideal PUE of 1.05 can still be wholly inef
 %% even a data center with a perfect PUE of 1.0 can still waste a lot of energy.
 %% Not so much in the auxilliary infrastructure, but in the actual IT resources themselves.
 
-According to \citeauthor{hamilton2009cooperative}~\cite{hamilton2009cooperative} the largest energy consumer within a typical data center is the server,
-which accounts for roughly 60\% of the data center's overall consumption.
+According to \citeauthor{hamilton2009cooperative}~\cite{hamilton2009cooperative} the largest energy consumer within a typical data center are the servers,
+which account for roughly 60\% of the data center's overall consumption.
 This means that the energy efficiency of the servers is key to an overall energy efficient data center.
 Unfortunately, servers are exceptionally inefficient at the low utilization levels typically seen in data centers.
 Figure~\ref{fig:intro:load-vs-efficiency} illustrates this by plotting the power consumption of three different servers against their load level.
@@ -437,7 +437,7 @@ In 2007, when Google published this data,
 a typical server consumed 50\% of peak power at 0\% utilization (cf. red line in Figure~\ref{fig:intro:load-vs-efficiency}).
 For example, a standard server might consume $300\,\textrm{W}$ at 100\% utilization and half of that,
 $150\,\textrm{W}$, at 0\% load.
-The high baseline consumption is compounded by the fact that the typical operation region of a server within Google's data centers is between 10-40\%.
+The high baseline consumption is compounded by the fact that the typical operating region of a server within Google's data centers is between 10-40\%.
 Figure~\ref{fig:intro:google-server-utilization} shows the distribution of load levels among 5000 servers at Google.
 This underutilization is not just a phenomenon at Google but a systemic problem in the IT industry~\cite{cloud-factories}.
 
@@ -623,21 +623,21 @@ Reducing the number of active servers significantly reduces the overall energy c
 Waiting a few seconds for a server to come up when it is needed,
 is an acceptable tradeoff if it enables us to save energy.
 
-\newthought{For completeness the next section} briefly mentions previous work done at the level of individual server components, i.e.,
+\newthought{For completeness, the next section} summarizes previous work done at the level of individual server components, i.e.,
 CPU, memory, disk, and network cards.
 As the material is not required to follow the remainder of the thesis,
 the next section can be safely skipped by the busy reader without missing any relevant material.
 
 \subsection{Component-wise Energy Savings}
 
-Besides research into full-system low-power modes the same concept is of course applicable to individual components within the server.
+Besides research into full-system low-power modes the same concept also applies to individual components within the server.
 The main components constituting a modern server are CPU, memory, disks, and network cards.
-We briefly look at their evolution in terms of energy efficiency in the following.
+We briefly look at their evolution in terms of energy efficiency in the following sections.
 
 \newthought{Processors have supported} multiple power modes starting from as early as Intel's 486 processors~\footnote{\url{http://www.hardwaresecrets.com/article/Everything-You-Need-to-Know-About-the-CPU-C-States-Power-Saving-Modes/611}}.
 By progressively lowering the frequency, reducing the supply voltage,
 or cutting the clock frequency all together of on-chip components,
-the CPU enters deeper and deeper power savings modes,
+the CPU enters deeper and deeper power saving modes,
 called \emph{C-states}.
 The typical tradeoff between reduced energy consumption and wakeup latencies also applies to CPUs:
 higher C-states yield higher energy savings but also incur longer transition delays.
@@ -694,6 +694,7 @@ it might be desirable to have more than a single rotational speed per disk and t
 Using simulations, researchers have, at least theoretically,
 investigated the potential benefit of variable spinning speeds~\cite{zhu2005hibernator}.
 However, we do not know of any purchasable disk drive that allows to dynamically change the rotational speed.
+
 As with the other components, transitioning the drive between active and idle mode takes on the order of seconds.
 The motor must first spin up the idle platters to 7200 rounds per minutes before the disk can service any requests again.
 This can take up to 10 seconds and is a major contributor to long resume times of physical machines~\footnote{\url{https://01.org/suspendresume/blogs/tebrandt/2013/hard-disk-resume-optimization-simpler-approach}}.
@@ -710,16 +711,16 @@ This consumes around $6\,\textrm{W}$ during typical operation and $0.6\,\textrm{
 \footnote{\url{http://www.intel.com/content/dam/www/public/us/en/documents/product-specifications/ssd-dc-s3700-spec.pdf}}.
 Even though SSDs consume less energy,
 their price per gigabyte is considerably higher than for HDDs,
-which must also be taken in account when making a purchasing decision.
+which must also be taken into account when making a purchasing decision.
 
-\newthought{The last component worth mentioning} inside the server is the network card.
+\newthought{The last relevant component} inside the server is the network card.
 For our purposes we only focus on conventional one gigabit networking equipment.
 Although 10 gigabit network cards and switches are available and offer 10 times the throughput of 1 gigabit network cards per port,
 the cards themselves are also at least ten times as expensive.
 As far as power goes, a typical one gigabit network card consumes around $2\,\textrm{W}$.
 While some cards consume less power when idle,
 for other cards there is virtually no difference~\cite{haehnel2013gige-networking}.
-According to the study by \citeauthor{haehnel2013gige-networking},
+According to a study by \citeauthor{haehnel2013gige-networking},
 network cards are also not power-proportional.
 One model used in their study had a baseline idle consumption of $1.4\,\textrm{W}$,
 while consuming $1.75\,\textrm{W}$ under full load.
@@ -730,11 +731,11 @@ clearly far from power-proportional.
 
 Previous work on energy efficiency in data centers has focused on the servers because they consume the majority of energy among the IT equipments.
 Low utilization values exacerbate the energy waste,
-because server operate at a low efficiency when they are only lightly loaded.
+because servers operate at a low efficiency when they are only lightly loaded.
 We would like to switch off servers, as this would yield a large reduction in energy consumption.
-Unfortunately, this is not possible for request parallel workloads due to their stringent requirements on request latencies.
-That is, turning servers on and off takes seconds,
-while request latencies are measured in milliseconds.
+Unfortunately, this is not possible for request parallel workloads due to their stringent requirements on request latencies:
+turning servers on and off takes seconds,
+while response latencies are measured in milliseconds.
 
 However, not every data center runs Google-style workloads,
 and turning unused servers off is still a viable strategy to save energy for other, more forgiving, workloads.
